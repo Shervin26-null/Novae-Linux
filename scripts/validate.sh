@@ -134,11 +134,12 @@ else:
 
 ast.parse(pathlib.Path("scripts/patch-grub.py").read_text())
 grub_fixture = '''set default=archlinux
+# Use graphics-mode output
 if loadfont "${prefix}/fonts/unicode.pf2" ; then
- insmod all_video
- set gfxmode="auto"
- terminal_input console
- terminal_output console
+    insmod all_video
+    set gfxmode="auto"
+    terminal_input console
+    terminal_output console
 fi
 menuentry "Arch Linux install medium" --id archlinux { }
 '''
@@ -271,4 +272,3 @@ if [[ "${NOVAE_BUILD_VALIDATION:-false}" == "true" ]]; then
 fi
 
 echo "Validation completed."
-PY

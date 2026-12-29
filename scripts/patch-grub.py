@@ -1,28 +1,55 @@
 #!/usr/bin/env python3
-"""Apply the Novae theme to the upstream Archiso GRUB template."""
+"""Apply Novae GRUB branding to Archiso configurations."""
 import pathlib
+import re
 import sys
+
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: patch-grub.py GRUB_CONFIG")
 
 path = pathlib.Path(sys.argv[1])
 text = path.read_text()
-old = '''# Use graphics-mode output
-if loadfont "${prefix}/fonts/unicode.pf2" ; then
-    insmod all_video
-    set gfxmode="auto"
-    terminal_input console
-    terminal_output console
-fi'''
-new = '''# Use Novae's themed graphical menu; entries sit below the artwork's logo.
-if loadfont "${prefix}/fonts/unicode.pf2" ; then
-    insmod all_video
-    insmod gfxterm
-    set gfxmode="auto"
-    terminal_input console
-    terminal_output gfxterm
-    set theme="${prefix}/themes/novae/theme.txt"
-fi'''
-if old not in text:
-    raise SystemExit("Could not locate the expected Archiso GRUB graphics block")
-text = text.replace(old, new)
+
+theme = '    set theme="${prefix}/themes/novae/theme.txt"'
+
+if 'themes/novae/theme.txt' not in text:
+    pattern = re.compile(
+        r'(?ms)^(?P<i>[ \t]*)if[ \t]+loadfont[ \t]+'
+        r'["\']?\$\{prefix\}/fonts/unicode\.pf2["\']?[ \t]*;[ \t]*then[ \t]*\n'
+        r'(?P<body>.*?)'
+        r'^(?P=i)fi[ \t]*$'
+    )
+    match = pattern.search(text)
+
+    if not match:
+        raise SystemExit("Could not locate Archiso GRUB loadfont block")
+
+    indent = match.group("i")
+    body = match.group("body")
+    lines = [
+        line for line in body.splitlines()
+        if not line.strip().startswith("terminal_output ")
+        and "themes/novae/theme.txt" not in line
+    ]
+
+    for required in ("insmod all_video", "insmod gfxterm"):
+        if not any(line.strip() == required for line in lines):
+            lines.append(indent + "    " + required)
+
+    if not any(line.strip().startswith("set gfxmode=") for line in lines):
+        lines.append(indent + '    set gfxmode="auto"')
+
+    if not any(line.strip().startswith("terminal_input ") for line in lines):
+        lines.append(indent + "    terminal_input console")
+
+    lines.append(indent + "    terminal_output gfxterm")
+    lines.append(indent + theme)
+
+    replacement = (
+        indent + 'if loadfont "${prefix}/fonts/unicode.pf2" ; then\n'
+        + "\n".join(lines) + "\n" + indent + "fi"
+    )
+    text = text[:match.start()] + replacement + text[match.end():]
+
 text = text.replace("Arch Linux", "Novae Linux").replace("ArchISO", "Novae Live")
 path.write_text(text)

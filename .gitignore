@@ -1,7 +1,0 @@
-*.iso
-*.iso.sha256
-*.squashfs
-out/
-work/
-*.pkg.tar.zst
-*.log
