@@ -1,0 +1,9 @@
+pkgbase = novae-release
+	pkgdesc = Novae Linux release identity metadata
+	pkgver = 0.1
+	pkgrel = 1
+	url = https://github.com/Shervin26-null/Novae-Linux
+	arch = any
+	license = GPL-3.0-or-later
+
+pkgname = novae-release

@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=Novae
+Description=Novae Linux violet login theme
+Author=Novae Linux Project
+Copyright=GPL-3.0-or-later
+Type=sddm-theme
+Version=0.1
+Website=https://github.com/Shervin26-null/Novae-Linux
+MainScript=Main.qml
+ConfigFile=theme.conf

@@ -1,0 +1,7 @@
+[General]
+TitleAlignment=Center
+TitleVerticalAlignment=Center
+Animation=100
+ActiveTextColor=255,255,255,255
+InactiveTextColor=205,190,222,255
+UseTextShadow=false

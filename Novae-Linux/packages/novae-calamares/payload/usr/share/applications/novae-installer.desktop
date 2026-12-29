@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Novae Linux
+Comment=Install Novae Linux to your computer
+Exec=pkexec calamares
+Icon=novae
+Terminal=false
+Categories=System;

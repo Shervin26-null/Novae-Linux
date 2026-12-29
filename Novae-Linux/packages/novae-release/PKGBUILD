@@ -1,0 +1,12 @@
+pkgname=novae-release
+pkgver=0.1
+pkgrel=1
+pkgdesc='Novae Linux release identity metadata'
+url='https://github.com/Shervin26-null/Novae-Linux'
+arch=('any')
+license=('GPL-3.0-or-later')
+backup=('etc/novae-release' 'etc/novae-issue')
+package() {
+  install -Dm0644 "$startdir/os-release" "$pkgdir/etc/novae-release"
+  install -Dm0644 "$startdir/issue" "$pkgdir/etc/novae-issue"
+}

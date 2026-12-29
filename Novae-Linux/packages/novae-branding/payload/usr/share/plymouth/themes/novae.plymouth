@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Novae
+Description=Novae Linux purple space boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/novae
+ScriptFile=/usr/share/plymouth/themes/novae/novae.script

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+marker="${XDG_CONFIG_HOME:-$HOME/.config}/.novae-wallpaper-applied"
+[[ -e "$marker" ]] && exit 0
+if command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+  sleep 3
+  plasma-apply-wallpaperimage --fill-mode preserveAspectCrop /usr/share/backgrounds/novae/novae-wallpaper.png
+  install -d "$(dirname "$marker")"
+  : > "$marker"
+fi
