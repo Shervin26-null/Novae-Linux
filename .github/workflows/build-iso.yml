@@ -2,43 +2,142 @@ name: Build Novae Linux ISO
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   ISO_NAME: novae-linux
+  RELEASE_TAG: v0.1.${{ github.run_number }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Build inside archlinux:latest
         shell: bash
         run: |
           set -Eeuo pipefail
+
           docker pull archlinux:latest
+
           docker run --privileged --rm \
             -e CI=true \
             -e SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
             -v "$GITHUB_WORKSPACE:/work" \
             -w /work \
-            archlinux:latest bash ./scripts/ci-build.sh
+            archlinux:latest \
+            bash ./scripts/ci-build.sh
 
-      - name: Upload ISO and checksums
-        uses: actions/upload-artifact@v4
+      - name: Install ZIP utilities
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install -y zip unzip
+
+      - name: Create two-volume maximum-compression ZIP
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          mkdir -p release
+
+          mapfile -t ISOS < <(find out -maxdepth 1 -type f -name '*.iso')
+
+          if [ "${#ISOS[@]}" -ne 1 ]; then
+            echo "ERROR: Expected exactly one ISO, found ${#ISOS[@]}"
+            exit 1
+          fi
+
+          ISO="${ISOS[0]}"
+          ARCHIVE="Novae-Linux-${RELEASE_TAG}"
+
+          echo "Building release: ${RELEASE_TAG}"
+          echo "Source ISO: ${ISO}"
+
+          zip -s 1900m -9 -j \
+            "release/${ARCHIVE}.zip" \
+            "$ISO"
+
+          if [ ! -f "release/${ARCHIVE}.z01" ] || \
+             [ ! -f "release/${ARCHIVE}.zip" ]; then
+            echo "ERROR: Expected exactly two ZIP volumes."
+            echo "The compressed ISO may be too small to require splitting."
+            exit 1
+          fi
+
+          VOLUME_COUNT=$(find release -maxdepth 1 -type f \
+            \( -name "${ARCHIVE}.z[0-9][0-9]" \
+            -o -name "${ARCHIVE}.zip" \) | wc -l)
+
+          if [ "$VOLUME_COUNT" -ne 2 ]; then
+            echo "ERROR: Expected exactly two volumes, found ${VOLUME_COUNT}"
+            exit 1
+          fi
+
+          echo "ARCHIVE=${ARCHIVE}" >> "$GITHUB_ENV"
+
+          ls -lh release/
+
+      - name: Verify split ZIP archive
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          unzip -t "release/${ARCHIVE}.zip"
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+          import os
+
+          archive = Path("release") / (os.environ["ARCHIVE"] + ".zip")
+
+          with zipfile.ZipFile(archive) as z:
+              if z.testzip() is not None:
+                  raise SystemExit("ZIP integrity verification failed")
+
+              files = z.namelist()
+              if len(files) != 1 or not files[0].endswith(".iso"):
+                  raise SystemExit("Unexpected ZIP contents")
+
+          print("Split ZIP integrity verified.")
+          PY
+
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          cd release
+
+          sha256sum \
+            "${ARCHIVE}.z01" \
+            "${ARCHIVE}.zip" \
+            > SHA256SUMS
+
+          cat SHA256SUMS
+
+      - name: Publish permanent GitHub Release
+        uses: softprops/action-gh-release@v3
         with:
-          name: novae-linux-iso
-          path: |
-            out/*.iso
-            out/*.sha256
-            out/build-manifest.txt
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 30
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: Novae Linux ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          draft: false
+          prerelease: true
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            release/${{ env.ARCHIVE }}.z01
+            release/${{ env.ARCHIVE }}.zip
+            release/SHA256SUMS

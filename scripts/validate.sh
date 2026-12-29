@@ -31,13 +31,97 @@ with tempfile.TemporaryDirectory() as td:
     patched=cfg.read_text()
     if 'terminal_output gfxterm' not in patched or 'themes/novae/theme.txt' not in patched or 'Arch Linux' in patched:
         raise SystemExit('GRUB theme patch validation failed')
+def strip_jsonc(source):
+    """Remove JSONC // and /* */ comments and trailing commas safely."""
+    out = []
+    i = 0
+    in_string = False
+    escaped = False
+    while i < len(source):
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ''
+        if in_string:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == '\\':
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            i += 1
+            continue
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == '/' and nxt == '/':
+            i += 2
+            while i < len(source) and source[i] not in '\r\n':
+                i += 1
+            continue
+        if ch == '/' and nxt == '*':
+            i += 2
+            while i + 1 < len(source) and source[i:i+2] != '*/':
+                # Preserve line endings for useful parser line/column errors.
+                if source[i] in '\r\n':
+                    out.append(source[i])
+                i += 1
+            if i + 1 >= len(source):
+                raise ValueError('unterminated block comment')
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+
+    uncommented = ''.join(out)
+    # Remove trailing commas before } or ], without touching quoted strings.
+    out = []
+    i = 0
+    in_string = False
+    escaped = False
+    while i < len(uncommented):
+        ch = uncommented[i]
+        if in_string:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == '\\':
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            i += 1
+            continue
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == ',':
+            j = i + 1
+            while j < len(uncommented) and uncommented[j].isspace():
+                j += 1
+            if j < len(uncommented) and uncommented[j] in '}]':
+                i += 1
+                continue
+        out.append(ch)
+        i += 1
+    return ''.join(out)
+
+# Recursively validate every strict .json file and every .jsonc file.
+# JSONC comments (// and /* */) and trailing commas are accepted.
 for p in root.rglob('*.json'):
-    try: json.loads(p.read_text())
-    except Exception as e: raise SystemExit(f'Invalid JSON {p}: {e}')
+    if p.is_symlink(): continue
+    try:
+        json.loads(p.read_text())
+    except Exception as e:
+        raise SystemExit(f'Invalid JSON {p}: {e}')
 for p in root.rglob('*.jsonc'):
     if p.is_symlink(): continue
-    try: json.loads(p.read_text())
-    except Exception as e: raise SystemExit(f'Invalid JSONC {p}: {e}')
+    try:
+        json.loads(strip_jsonc(p.read_text()))
+    except Exception as e:
+        raise SystemExit(f'Invalid JSONC {p}: {e}')
 for p in root.rglob('*.svg'):
     try: ET.parse(p)
     except Exception as e: raise SystemExit(f'Invalid SVG {p}: {e}')
