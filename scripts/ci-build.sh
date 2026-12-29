@@ -75,7 +75,7 @@ if grep -q '^HOOKS=' "$ROOTFS/etc/mkinitcpio.conf"; then
   sed -i -E 's/(udev|systemd)([[:space:]])/\1 plymouth\2/' "$ROOTFS/etc/mkinitcpio.conf"
 fi
 arch-chroot "$ROOTFS" systemctl enable NetworkManager.service sddm.service
-arch-chroot "$ROOTFS" mkinitcpio -P
+arch-chroot "$ROOTFS" mkinitcpio -P -S autodetect
 
 # Create the offline filesystem image and make it part of the live ISO.
 mkdir -p profile/airootfs/opt/novae
