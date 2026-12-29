@@ -250,9 +250,17 @@ do
 done
 
 if command -v makepkg >/dev/null 2>&1; then
-    (cd packages/novae-branding && makepkg --printsrcinfo >/dev/null)
-    (cd packages/novae-release && makepkg --printsrcinfo >/dev/null)
-    (cd packages/novae-calamares && makepkg --printsrcinfo >/dev/null)
+    for package in novae-branding novae-release novae-calamares; do
+        if [[ "$EUID" -eq 0 ]]; then
+            id novae-builder >/dev/null 2>&1 || {
+                echo "ERROR: novae-builder user does not exist" >&2
+                exit 1
+            }
+            runuser -u novae-builder -- sh -c                 "cd '$ROOT/packages/$package' && makepkg --printsrcinfo >/dev/null"
+        else
+            (cd "$ROOT/packages/$package" && makepkg --printsrcinfo >/dev/null)
+        fi
+    done
 fi
 
 if [[ "${NOVAE_BUILD_VALIDATION:-false}" == "true" ]]; then

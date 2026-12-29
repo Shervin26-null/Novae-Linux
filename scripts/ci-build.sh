@@ -53,7 +53,7 @@ ROOTFS="$ROOT/work/target-root"
 rm -rf "$ROOTFS"
 mkdir -p "$ROOTFS" "$ROOT/work" "$ROOT/out"
 TARGET_PACKAGES=(
-  base linux linux-firmware mkinitcpio networkmanager sudo bash-completion
+  base linux-firmware mkinitcpio networkmanager sudo bash-completion
   plasma-desktop plasma-workspace plasma-nm konsole dolphin ark kate
   sddm sddm-kcm qt6-virtualkeyboard kitty fastfetch grub aurorae efibootmgr os-prober
   plymouth polkit polkit-kde-agent pipewire pipewire-alsa pipewire-pulse wireplumber
@@ -70,12 +70,35 @@ rm -f "$ROOTFS/etc/os-release" "$ROOTFS/etc/issue"
 ln -s /etc/novae-release "$ROOTFS/etc/os-release"
 ln -s /etc/novae-issue "$ROOTFS/etc/issue"
 arch-chroot "$ROOTFS" novae-apply-system-config
-# Plymouth is added to the installed initramfs; no progress bar is configured.
-if grep -q '^HOOKS=' "$ROOTFS/etc/mkinitcpio.conf"; then
-  sed -i -E 's/(udev|systemd)([[:space:]])/\1 plymouth\2/' "$ROOTFS/etc/mkinitcpio.conf"
-fi
+# Configure a portable installed-system initramfs.
+python3 - "$ROOTFS/etc/mkinitcpio.conf" <<'PYEDIT'
+import pathlib, re, sys
+
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+pattern = re.compile(r'(?m)^HOOKS=\(([^)]*)\)')
+m = pattern.search(s)
+if not m:
+    raise SystemExit("ERROR: Could not find HOOKS in target mkinitcpio.conf")
+
+hooks = [h for h in m.group(1).split() if h != "autodetect"]
+if "plymouth" not in hooks:
+    for anchor in ("udev", "systemd"):
+        if anchor in hooks:
+            hooks.insert(hooks.index(anchor) + 1, "plymouth")
+            break
+
+s = pattern.sub("HOOKS=(" + " ".join(hooks) + ")", s, count=1)
+p.write_text(s)
+print("Target initramfs hooks:", " ".join(hooks))
+PYEDIT
+
+# Install the kernel only after Novae's initramfs configuration is ready.
+# Pacman's automatic mkinitcpio hook will now use the Novae configuration.
+pacstrap -K -C /etc/pacman.conf "$ROOTFS" linux
+
 arch-chroot "$ROOTFS" systemctl enable NetworkManager.service sddm.service
-arch-chroot "$ROOTFS" mkinitcpio -P -S autodetect
+arch-chroot "$ROOTFS" mkinitcpio -P
 
 # Create the offline filesystem image and make it part of the live ISO.
 mkdir -p profile/airootfs/opt/novae
