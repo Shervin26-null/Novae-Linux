@@ -72,3 +72,9 @@ f2fs-tools
 
 # Live boot splash
 plymouth
+
+# UEFI Shell
+edk2-shell
+edk2-ovmf
+memtest86+
+memtest86+-efi

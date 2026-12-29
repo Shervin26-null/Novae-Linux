@@ -42,8 +42,25 @@ rm -rf "$AUR_DIR"
 git clone https://aur.archlinux.org/calamares.git "$AUR_DIR"
 chown -R novae-builder:novae-builder "$AUR_DIR"
 su novae-builder -c "cd '$AUR_DIR' && makepkg --syncdeps --noconfirm --cleanbuild"
-CALAMARES_PKG="$(find "$AUR_DIR" -maxdepth 1 -type f -name 'calamares-*.pkg.tar.zst' -print -quit)"
-[[ -n "$CALAMARES_PKG" ]] || { echo 'AUR Calamares build did not produce a package.' >&2; exit 1; }
+CALAMARES_PKG=""
+
+while IFS= read -r -d '' candidate; do
+    pkg_name="$(pacman -Qp --print-format '%n' "$candidate" 2>/dev/null || true)"
+    if [[ "$pkg_name" == "calamares" ]]; then
+        CALAMARES_PKG="$candidate"
+        break
+    fi
+done < <(
+    find "$AUR_DIR" -maxdepth 1 -type f \
+        -name 'calamares-*.pkg.tar.zst' -print0
+)
+
+[[ -n "$CALAMARES_PKG" ]] || {
+    echo 'ERROR: Actual Calamares runtime package was not produced.' >&2
+    exit 1
+}
+
+echo "Selected Calamares runtime package: $CALAMARES_PKG"
 rm -f packages/novae-calamares/*.pkg.tar.zst
 chown -R novae-builder:novae-builder packages/novae-calamares
 su novae-builder -c "cd '$ROOT/packages/novae-calamares' && makepkg --noconfirm --nodeps --skipchecksums"
