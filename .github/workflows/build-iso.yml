@@ -43,7 +43,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zip unzip
 
-      - name: Create two-volume maximum-compression ZIP
+      - name: Create split ZIP archive
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -63,25 +63,28 @@ jobs:
           echo "Building release: ${RELEASE_TAG}"
           echo "Source ISO: ${ISO}"
 
-          zip -s 1900m -9 -j \
-            "release/${ARCHIVE}.zip" \
-            "$ISO"
+          # Remove stale volumes from previous attempts.
+          find release -maxdepth 1 -type f \
+            \( -name "${ARCHIVE}.z[0-9]*" -o -name "${ARCHIVE}.zip" \) \
+            -delete
 
-          if [ ! -f "release/${ARCHIVE}.z01" ] || \
-             [ ! -f "release/${ARCHIVE}.zip" ]; then
-            echo "ERROR: Expected exactly two ZIP volumes."
-            echo "The compressed ISO may be too small to require splitting."
+          # Keep each release asset below GitHub's 2 GB limit.
+          zip -s 1900m -9 -j "release/${ARCHIVE}.zip" "$ISO"
+
+          mapfile -t VOLUMES < <(
+            find release -maxdepth 1 -type f \
+              \( -name "${ARCHIVE}.z[0-9]*" -o -name "${ARCHIVE}.zip" \) \
+              -printf '%f\n' | sort -V
+          )
+
+          if [ ! -f "release/${ARCHIVE}.zip" ] || \
+             [ "${#VOLUMES[@]}" -lt 1 ]; then
+            echo "ERROR: ZIP archive volumes were not created correctly."
             exit 1
           fi
 
-          VOLUME_COUNT=$(find release -maxdepth 1 -type f \
-            \( -name "${ARCHIVE}.z[0-9][0-9]" \
-            -o -name "${ARCHIVE}.zip" \) | wc -l)
-
-          if [ "$VOLUME_COUNT" -ne 2 ]; then
-            echo "ERROR: Expected exactly two volumes, found ${VOLUME_COUNT}"
-            exit 1
-          fi
+          echo "Created ${#VOLUMES[@]} ZIP volume(s):"
+          printf '  %s\n' "${VOLUMES[@]}"
 
           echo "ARCHIVE=${ARCHIVE}" >> "$GITHUB_ENV"
 
@@ -92,25 +95,22 @@ jobs:
         run: |
           set -Eeuo pipefail
 
+          # Info-ZIP reads all preceding .zNN volumes from the same directory.
           unzip -t "release/${ARCHIVE}.zip"
 
-          python3 - <<'PY'
-          from pathlib import Path
-          import zipfile
-          import os
+          mapfile -t CONTENTS < <(
+            unzip -Z1 "release/${ARCHIVE}.zip"
+          )
 
-          archive = Path("release") / (os.environ["ARCHIVE"] + ".zip")
+          if [ "${#CONTENTS[@]}" -ne 1 ] || \
+             [[ "${CONTENTS[0]}" != *.iso ]]; then
+            echo "ERROR: Unexpected ZIP archive contents."
+            printf '%s\n' "${CONTENTS[@]}"
+            exit 1
+          fi
 
-          with zipfile.ZipFile(archive) as z:
-              if z.testzip() is not None:
-                  raise SystemExit("ZIP integrity verification failed")
-
-              files = z.namelist()
-              if len(files) != 1 or not files[0].endswith(".iso"):
-                  raise SystemExit("Unexpected ZIP contents")
-
-          print("Split ZIP integrity verified.")
-          PY
+          echo "Split ZIP integrity verified."
+          echo "ISO entry: ${CONTENTS[0]}"
 
       - name: Generate SHA-256 checksums
         shell: bash
@@ -119,10 +119,18 @@ jobs:
 
           cd release
 
-          sha256sum \
-            "${ARCHIVE}.z01" \
-            "${ARCHIVE}.zip" \
-            > SHA256SUMS
+          mapfile -t VOLUMES < <(
+            find . -maxdepth 1 -type f \
+              \( -name "${ARCHIVE}.z[0-9]*" -o -name "${ARCHIVE}.zip" \) \
+              -printf '%f\n' | sort -V
+          )
+
+          if [ "${#VOLUMES[@]}" -lt 1 ]; then
+            echo "ERROR: No ZIP volumes found for checksum generation."
+            exit 1
+          fi
+
+          sha256sum "${VOLUMES[@]}" > SHA256SUMS
 
           cat SHA256SUMS
 
@@ -138,6 +146,6 @@ jobs:
           make_latest: true
           fail_on_unmatched_files: true
           files: |
-            release/${{ env.ARCHIVE }}.z01
+            release/${{ env.ARCHIVE }}.z[0-9]*
             release/${{ env.ARCHIVE }}.zip
             release/SHA256SUMS
