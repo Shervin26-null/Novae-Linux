@@ -1,0 +1,1117 @@
+[
+  {
+    "path": ".github/workflows/build-iso.yml",
+    "size": 1013,
+    "sha256": "31b21c27255b49f5a5c91a533f8735b582f6dcc1254af8552280885e3beb1762"
+  },
+  {
+    "path": ".gitignore",
+    "size": 61,
+    "sha256": "007f7e202c6b4288a65900b31cc9ab8b2f15e5d6e59330eac51018fc114d5d13"
+  },
+  {
+    "path": "AGENTS.md",
+    "size": 3861,
+    "sha256": "db3e7c55c41d36a31f0b6a183d26d0a0f15b95a524791d434aa5ffbf80a2ce54"
+  },
+  {
+    "path": "LICENSE",
+    "size": 35149,
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  },
+  {
+    "path": "README.md",
+    "size": 6055,
+    "sha256": "551a945ea7ddbaafe8baf96f037f69fe63788fd4d49b0e87078dd84cab1edd83"
+  },
+  {
+    "path": "VALIDATION.md",
+    "size": 1540,
+    "sha256": "fc665d9d0c1d655a13e3dc1ddad3750cc75e003cb1c721e93a429b74e8242161"
+  },
+  {
+    "path": "branding/calamares/branding.desc",
+    "size": 974,
+    "sha256": "c7e19c4647ac4fb4e1b4599bc491299f6c8cf84f72f76ba54030d2f82cf7c646"
+  },
+  {
+    "path": "branding/calamares/config/branding/novae/branding.desc",
+    "size": 974,
+    "sha256": "c7e19c4647ac4fb4e1b4599bc491299f6c8cf84f72f76ba54030d2f82cf7c646"
+  },
+  {
+    "path": "branding/calamares/config/branding/novae/slideshow.qml",
+    "size": 858,
+    "sha256": "ead93c8c714ff564bd8b3fa1fc619cec2e74a64658b5a87f350814cc2a84a01d"
+  },
+  {
+    "path": "branding/calamares/config/modules/bootloader.conf",
+    "size": 189,
+    "sha256": "56bdf949e5ed8e232a38c905586f04baede5a339da58053f852313a726f33eb6"
+  },
+  {
+    "path": "branding/calamares/config/modules/displaymanager.conf",
+    "size": 48,
+    "sha256": "032291fe6011fa460d9ba8372a08a35774c11348ba8cc8e7c952ae305b995e41"
+  },
+  {
+    "path": "branding/calamares/config/modules/grubcfg.conf",
+    "size": 305,
+    "sha256": "62455b4012c15cb9fbe2fba042d710ab8a066134fa09dc62a06341a4d060af6c"
+  },
+  {
+    "path": "branding/calamares/config/modules/initcpio.conf",
+    "size": 18,
+    "sha256": "d54a850037703aeedda4fe9f7815fabcdb2c06ba3f144be4b1b45fecfb0ae319"
+  },
+  {
+    "path": "branding/calamares/config/modules/initcpiocfg.conf",
+    "size": 73,
+    "sha256": "24ea94eb91facf0115d808af25d034759eb4b10074fb7f74fe434dcccb846865"
+  },
+  {
+    "path": "branding/calamares/config/modules/partition.conf",
+    "size": 405,
+    "sha256": "b0efa0797e14bae562b4bd24492abc6649e3367dd0f8cc46d02795a393540631"
+  },
+  {
+    "path": "branding/calamares/config/modules/services-systemd.conf",
+    "size": 153,
+    "sha256": "01392c9a8904b10c898096656ca68aa100d7fc34c97907bb668ce60b8eebb7f3"
+  },
+  {
+    "path": "branding/calamares/config/modules/unpackfs.conf",
+    "size": 104,
+    "sha256": "85d6151fb6c481e6f0eff749629ae38e70941fa1dd5e67ae39ddd60c970da05f"
+  },
+  {
+    "path": "branding/calamares/config/modules/users.conf",
+    "size": 115,
+    "sha256": "e30ee06906bf910188a97031c9637b82fcb57f2a7b5d90daede4fe47e2b6795a"
+  },
+  {
+    "path": "branding/calamares/config/settings.conf",
+    "size": 708,
+    "sha256": "cddfa802590500e3ceaff928f8159fd0a8354dabf733df54a9a1c607bbda26c1"
+  },
+  {
+    "path": "branding/calamares/slideshow.qml",
+    "size": 858,
+    "sha256": "ead93c8c714ff564bd8b3fa1fc619cec2e74a64658b5a87f350814cc2a84a01d"
+  },
+  {
+    "path": "branding/grub/grub.cfg",
+    "size": 264,
+    "sha256": "825d9c2e33b3c64ae41b4aacc848bec3735924dbcb5065d0fbd180f03b10f19a"
+  },
+  {
+    "path": "branding/grub/novae-grub-background.webp",
+    "size": 69856,
+    "sha256": "f15878335830cfc94da4134556324bccb6a24d4ed25a7459c49bfb687defc1ff"
+  },
+  {
+    "path": "branding/grub/theme.txt",
+    "size": 618,
+    "sha256": "3e81f5e368c00f664f6b01f2b9d6cc45e6418cdff6552546b39a5af69e2f4b49"
+  },
+  {
+    "path": "branding/logos/novae-icon.svg",
+    "size": 393,
+    "sha256": "500522571ce4e307bf178fd52ae9aadecf64141a809741f72df9862ea5168420"
+  },
+  {
+    "path": "branding/logos/novae-logo.svg",
+    "size": 378,
+    "sha256": "471950281f70e92b7ef849b3984a2e3656502a500dfbf2cf003a4af62306abed"
+  },
+  {
+    "path": "branding/plymouth/novae.plymouth",
+    "size": 204,
+    "sha256": "05163756f8540ade6aa9cf2dea0d17a807ce82aa6ad50752b96d53f7b562d7e8"
+  },
+  {
+    "path": "branding/plymouth/novae.script",
+    "size": 927,
+    "sha256": "8c4f9dfc39f9e79b7e360a9293edbe1931e8943144036c3ed91a937255e963f1"
+  },
+  {
+    "path": "branding/previews/index.html",
+    "size": 10741,
+    "sha256": "afda0770630a26730adbd0903740b0787c92ee04635c265cd8ae735d5ed52b07"
+  },
+  {
+    "path": "branding/previews/svg/alldesktops-5d51db96.png",
+    "size": 59600,
+    "sha256": "d83abbadf897f4d1a2cf891c584546f42bb4c1a96ebc64684e1ff55321c6e8d3"
+  },
+  {
+    "path": "branding/previews/svg/alldesktops-eee6aa09.png",
+    "size": 61134,
+    "sha256": "9ea734e856b259baeeb355bcf89df2138a1032f3a196c327cee15567a2890928"
+  },
+  {
+    "path": "branding/previews/svg/background-57116d38.png",
+    "size": 50131,
+    "sha256": "b1d1c03ce73b710ee5d33dc19bb1697aea4bcf98a02ad6c936dc808f4744126e"
+  },
+  {
+    "path": "branding/previews/svg/background-5962ee93.png",
+    "size": 49334,
+    "sha256": "5887ae7804de1318d7c20954e548421a149c3f866c2d2d39f23ec96416435aeb"
+  },
+  {
+    "path": "branding/previews/svg/background-75c6a5fe.png",
+    "size": 48156,
+    "sha256": "53aaccaaae1ca7cf9771ac41498ae01b0be7f1aef4759cfe9c7c7f68fd2c6e07"
+  },
+  {
+    "path": "branding/previews/svg/background-f378d2c5.png",
+    "size": 51701,
+    "sha256": "1a84305ebca72c17ed290f8c47aae4ec7a1eeda890eb4ca9e6f45b43b1b34092"
+  },
+  {
+    "path": "branding/previews/svg/close-7b5bba45.png",
+    "size": 35698,
+    "sha256": "e8fb235cefd982eac1b43ca45db97bfbc78a7364a0adfc2d867a358002a2991e"
+  },
+  {
+    "path": "branding/previews/svg/close-f413c4e7.png",
+    "size": 35515,
+    "sha256": "2a59ff6e57c0d58a621349be7f5f921240fcb3c7761fef2ec7fb5b47efcfb931"
+  },
+  {
+    "path": "branding/previews/svg/decoration-b5f11965.png",
+    "size": 9721,
+    "sha256": "fae449fcb5903e25604d7606506341e1bf1f25803e4813d5513eac3d7876f6ea"
+  },
+  {
+    "path": "branding/previews/svg/decoration-f7b5f273.png",
+    "size": 9929,
+    "sha256": "ce57a83ead7c72f3aff36785beaa27d53bd30ac0735be041bb4edfec7bc0dbb6"
+  },
+  {
+    "path": "branding/previews/svg/decorationbutton-529515a5.png",
+    "size": 26094,
+    "sha256": "67c87134ec932a753461409936900974b0bd37846f117cffdbc3d5cbd4b3dd56"
+  },
+  {
+    "path": "branding/previews/svg/help-8eb634a2.png",
+    "size": 49036,
+    "sha256": "f8c2ce48dafe1a593c0252d5e829e9d461211ab945aa9bd687437cd9eed70197"
+  },
+  {
+    "path": "branding/previews/svg/help-af937282.png",
+    "size": 47906,
+    "sha256": "3d3f78c47c27d55e201797d7198cea26145dda32499c32630362a95a1dc787c1"
+  },
+  {
+    "path": "branding/previews/svg/keepabove-531779bc.png",
+    "size": 32172,
+    "sha256": "994d059e2266d36b7f6dd91f3cc3574e6716a825ac2d0fe1cd7c60877d518235"
+  },
+  {
+    "path": "branding/previews/svg/keepabove-ff86c90c.png",
+    "size": 31692,
+    "sha256": "2b2ab02a47e343ba2eaee6c80c7272011c7529c1f7c2b655e109a871fc8fdcba"
+  },
+  {
+    "path": "branding/previews/svg/keepbelow-220b7e2d.png",
+    "size": 31814,
+    "sha256": "b91bf92356c968198a2413dbcd5efeab5c90c338f75f43fd42da58b8ac6d3565"
+  },
+  {
+    "path": "branding/previews/svg/keepbelow-b731cea0.png",
+    "size": 32104,
+    "sha256": "46b2beb82f41689680487e8553cbbd7ab6d8cedeb139b1e81069eae077e94fe8"
+  },
+  {
+    "path": "branding/previews/svg/line-5d7efba4.png",
+    "size": 1208,
+    "sha256": "c6ea55159d6b78b5872b2eb4cd3a4c68c5ebe534fed52a6df25e70e84b0e03e8"
+  },
+  {
+    "path": "branding/previews/svg/line-c791d11c.png",
+    "size": 1210,
+    "sha256": "d66b07e6c548a764b4d1fa9ef7282350647665051fdaf2945ffb85fee6bdcf72"
+  },
+  {
+    "path": "branding/previews/svg/maximize-94e0a85c.png",
+    "size": 30922,
+    "sha256": "c3128313641adb262c14f0c6f6bce73aa7ee718eb116c357d060fdf4cc9dc875"
+  },
+  {
+    "path": "branding/previews/svg/maximize-f960833d.png",
+    "size": 31367,
+    "sha256": "9664388f483b77e1065e6ab9aac8cfba09cc5f46e11fb3454c241b2f3562dfd6"
+  },
+  {
+    "path": "branding/previews/svg/minimize-b2ea65eb.png",
+    "size": 21071,
+    "sha256": "97e7d8056e624d6f5acb9d01f4fc68c2136d751a8178f9509da0b42e7b2c02f9"
+  },
+  {
+    "path": "branding/previews/svg/minimize-bbec5d1c.png",
+    "size": 20879,
+    "sha256": "39c5fcd6b2d3823937020f21447464b5237c22571be8bea05dfde9d016fd8854"
+  },
+  {
+    "path": "branding/previews/svg/novae-icon-50052257.png",
+    "size": 100376,
+    "sha256": "c1ae5fe2f9b21ea5c2c6b10686583fe7393de3b54e33e23628ba4db13de1eb4e"
+  },
+  {
+    "path": "branding/previews/svg/novae-logo-47195028.png",
+    "size": 92951,
+    "sha256": "82e2e9d96fa8a987b36dcf4b71528545ac25d674e82c50379b8591b666877343"
+  },
+  {
+    "path": "branding/previews/svg/panel-background-5063a28c.png",
+    "size": 35032,
+    "sha256": "013aa2113eafa39671bf97d563012ab55404e23bf6f3f92ab7cfe0fe1598219c"
+  },
+  {
+    "path": "branding/previews/svg/panel-background-ad19ffdc.png",
+    "size": 37294,
+    "sha256": "3b5bedb3054ee2587a63fc6e8e19b86ba922a15d09ab536d98d072e0beeda86e"
+  },
+  {
+    "path": "branding/previews/svg/restore-8628ee7f.png",
+    "size": 29798,
+    "sha256": "2ce608231ec03d0487e2541adcd3fd64978e05095fc1d27f9cb632c7e5be7640"
+  },
+  {
+    "path": "branding/previews/svg/restore-c38b4f0e.png",
+    "size": 29275,
+    "sha256": "c6a6edbdb96ec5e32e88fb60d8822bef98e906caa60172969503e40b0a230418"
+  },
+  {
+    "path": "branding/previews/svg/shade-0d841478.png",
+    "size": 28460,
+    "sha256": "35bccdf857182b229077cdb15a9ba16af1d248a2c11d6bd5f5740ed1dad47aaf"
+  },
+  {
+    "path": "branding/previews/svg/shade-a4c6a43d.png",
+    "size": 28664,
+    "sha256": "8035083b588548d947d7f054f35eb4fe7964a9794a8af5f5ba3bf33b539fd05d"
+  },
+  {
+    "path": "branding/previews/svg/tooltip-2a82ff9c.png",
+    "size": 42175,
+    "sha256": "3685610c9c7d94aa786fcc338e355e6e69da37b53ee7e8a03f65051b397a2c70"
+  },
+  {
+    "path": "branding/previews/svg/tooltip-df8324d7.png",
+    "size": 42447,
+    "sha256": "aec1d0dcebbcb5725c1fc0644c887726ea2feaada32d2684227efb3487f1294d"
+  },
+  {
+    "path": "branding/sddm/10-novae.conf",
+    "size": 140,
+    "sha256": "54053d34fd73d490376a98948933eaecbec6ea2eb3d6adee1f4a956aafde7948"
+  },
+  {
+    "path": "branding/sddm/Novae/Main.qml",
+    "size": 2627,
+    "sha256": "5b0a786d16d6a78500de486b5843d1d731326cd088f14de97a755942c3074770"
+  },
+  {
+    "path": "branding/sddm/Novae/background.webp",
+    "size": 69856,
+    "sha256": "f15878335830cfc94da4134556324bccb6a24d4ed25a7459c49bfb687defc1ff"
+  },
+  {
+    "path": "branding/sddm/Novae/logo.svg",
+    "size": 378,
+    "sha256": "471950281f70e92b7ef849b3984a2e3656502a500dfbf2cf003a4af62306abed"
+  },
+  {
+    "path": "branding/sddm/Novae/metadata.desktop",
+    "size": 251,
+    "sha256": "e80c508f22f0ef8e485c0f5939e15057250d7e5e797ff0f03f6a8b2320fa7245"
+  },
+  {
+    "path": "branding/sddm/Novae/theme.conf",
+    "size": 73,
+    "sha256": "4266f783241a06f2b435aca8abdcccbe2ab27a8f20d0bc1f9a36fcd4542f5fc7"
+  },
+  {
+    "path": "branding/wallpapers/Novae/metadata.json",
+    "size": 191,
+    "sha256": "15e0ae994cafe8a9af67d823e07080caf2ce9d2619fb517a71c63e596ac78b32"
+  },
+  {
+    "path": "branding/wallpapers/novae-wallpaper.webp",
+    "size": 119268,
+    "sha256": "7aaa0077ee2b2438137eef06fe3174dca0f0f5c087bbf834cee8185f14033c9e"
+  },
+  {
+    "path": "fastfetch/config.jsonc",
+    "size": 1063,
+    "sha256": "b871036e9b0554eb31c95da0aded45c3a20a94b1472e974098e550122b2eed12"
+  },
+  {
+    "path": "fastfetch/novae.txt",
+    "size": 392,
+    "sha256": "c3f7081e128e4298764a97a718f5f82d85e37af6fd9efd8ddf55ac268bae0623"
+  },
+  {
+    "path": "kitty/NovaeDark.conf",
+    "size": 532,
+    "sha256": "9042b5f23ac03bf1044217314a9bee3141eeb46810fb0842a2bef19134cf4202"
+  },
+  {
+    "path": "kitty/NovaeLight.conf",
+    "size": 532,
+    "sha256": "757ff8b8fc3cfe744885f52b243ab1fa2c3db1943524c99fe96c34d7e078ecb5"
+  },
+  {
+    "path": "kitty/kitty.conf",
+    "size": 114,
+    "sha256": "220cb9e3c6bb7e381496cf90cf0e6f509c3c2fc2286266c052ca88c9b4694d42"
+  },
+  {
+    "path": "kitty/novae-theme",
+    "size": 436,
+    "sha256": "d8d72465a57bb6598584ee05fe8b1b3824090d3a00ece315b7ce881241b7b98b"
+  },
+  {
+    "path": "packages/novae-branding/.SRCINFO",
+    "size": 408,
+    "sha256": "c9d6c17e3b06c28183eccd0747f5ebf8bdef008ad5363f0c158d544b443c5686"
+  },
+  {
+    "path": "packages/novae-branding/PKGBUILD",
+    "size": 523,
+    "sha256": "24f4b9fb0ff5cf63e0446696e676ad5a14754d3d33aaf8726e2f86d3d65abf4a"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/profile.d/novae-fastfetch.sh",
+    "size": 364,
+    "sha256": "8b673070145ffbc0deb0e5bfc132f06b7bbe7043207d5e2cebeca6e661444678"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/sddm.conf.d/10-novae.conf",
+    "size": 140,
+    "sha256": "54053d34fd73d490376a98948933eaecbec6ea2eb3d6adee1f4a956aafde7948"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/skel/.config/autostart/novae-first-login.desktop",
+    "size": 166,
+    "sha256": "b812f7eaa9fd127bc3269bebe867e9315176e18cd381930d842fdc2130cbe80d"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/skel/.config/fastfetch/config.jsonc",
+    "size": 1063,
+    "sha256": "b871036e9b0554eb31c95da0aded45c3a20a94b1472e974098e550122b2eed12"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/skel/.config/kdeglobals",
+    "size": 98,
+    "sha256": "205c08eca5f7a933d69bb1a6966c2b5051ef9f7a138a4458f19ae309ba7bb4f6"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/skel/.config/kitty/current-theme.conf",
+    "size": 532,
+    "sha256": "9042b5f23ac03bf1044217314a9bee3141eeb46810fb0842a2bef19134cf4202"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/skel/.config/kitty/kitty.conf",
+    "size": 114,
+    "sha256": "220cb9e3c6bb7e381496cf90cf0e6f509c3c2fc2286266c052ca88c9b4694d42"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/skel/.config/kwinrc",
+    "size": 119,
+    "sha256": "d31d4ecb3d7bc9aff08ab2589b75a42617afa286629b5a01e498dae9c4b6b089"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/skel/.config/plasmarc",
+    "size": 23,
+    "sha256": "351cc786fec4814cbe09e3e412b7c823c2764b5ac73a38d7e4e8e7e51d30f79a"
+  },
+  {
+    "path": "packages/novae-branding/payload/etc/sudoers.d/90-novae-wheel",
+    "size": 25,
+    "sha256": "65ae53cdc6fd4d323e8bab7796c0f743744d181897a349bccdc2e4259cf60cfc"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/bin/novae-apply-system-config",
+    "size": 1223,
+    "sha256": "ef38e9e6b9854889e9c2070e57c48a5465973ab2600dea0118d3e8815d26c788"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/bin/novae-first-login",
+    "size": 375,
+    "sha256": "228ee4bd5ea02da244963a788cd3ee70d85daa7302ca9af8b5f895bd0ad5786f"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/bin/novae-theme",
+    "size": 436,
+    "sha256": "d8d72465a57bb6598584ee05fe8b1b3824090d3a00ece315b7ce881241b7b98b"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/NovaeDarkrc",
+    "size": 162,
+    "sha256": "bb80dfec493088551f058ff124df46c8fd550dbda656f67c418d9402b71f1933"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/alldesktops.svg",
+    "size": 446,
+    "sha256": "5d51db96ae8d96ecb5634121f09399f559c9ddc46e5adb7843ef13c14a66bcf5"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/close.svg",
+    "size": 410,
+    "sha256": "f413c4e76adc4b62665a854bf3923f3cb7e32ad3a587f74a1f434b0d28e54af4"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/decoration.svg",
+    "size": 1014,
+    "sha256": "f7b5f273de41cc08dffcf1b09f2190e7acff21c17dba8028acdabe5abc35e973"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/decorationbutton.svg",
+    "size": 235,
+    "sha256": "529515a54aba1e2b6d87e62c2d0844850f445ed9276facbb697c3d3e500c243b"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/help.svg",
+    "size": 444,
+    "sha256": "af937282e131df760ee181d02741f7106861fcbaef853f2809c1fc00ef268ad1"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/keepabove.svg",
+    "size": 404,
+    "sha256": "ff86c90cc0da45895f1248d9a4380d0d82812a93742f1896b459345e297b4621"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/keepbelow.svg",
+    "size": 404,
+    "sha256": "220b7e2d1e754f602a2ee5e368eda47eb3e8cb8b187eb8c15479c529bd13acf1"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/maximize.svg",
+    "size": 436,
+    "sha256": "94e0a85c28203364ba920236846124b10d3dab41b1212edc9e19bd94683b2e42"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/metadata.desktop",
+    "size": 302,
+    "sha256": "3890f693a0adc72f5002a87556339dc03f78352dd0d1b04d4099e3176a853f39"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/minimize.svg",
+    "size": 378,
+    "sha256": "bbec5d1c1044b71471a551c12b55af4fc794bca604e57c7601dd63682b36aef8"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/restore.svg",
+    "size": 412,
+    "sha256": "c38b4f0e28e185cee948b8177741a3332344622b4c59653428beb2bc1fbab380"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeDark/shade.svg",
+    "size": 388,
+    "sha256": "0d841478f3940cd19783157f64677a6f7e4235760e76d3bc1ec0a92dfee5ceed"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/NovaeLightrc",
+    "size": 158,
+    "sha256": "4abf791836cdef075d235bdf4767babced7a2c34cc452644b81444be6b9d1a4b"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/alldesktops.svg",
+    "size": 446,
+    "sha256": "eee6aa09194560c9cff9881bc3f618b89fbdb14db9bfb0d71d9c399610f23dcc"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/close.svg",
+    "size": 410,
+    "sha256": "7b5bba453658ec588b387588d950abc851f6a06ee58040dca1914db09e277315"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/decoration.svg",
+    "size": 1014,
+    "sha256": "b5f11965c1c8951d31d331240012e2ffe510db8bb6f56081cf44508cf11a8aae"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/decorationbutton.svg",
+    "size": 235,
+    "sha256": "529515a54aba1e2b6d87e62c2d0844850f445ed9276facbb697c3d3e500c243b"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/help.svg",
+    "size": 444,
+    "sha256": "8eb634a2a3b34de40d7d170acf22e1e7ff9ece625f6051eb4981995e66268973"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/keepabove.svg",
+    "size": 404,
+    "sha256": "531779bcdd82d3a744fb06d2cbdbac9b425e205d4e79aa002965e221addca093"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/keepbelow.svg",
+    "size": 404,
+    "sha256": "b731cea0f8e79f4d3cb0afca231862ff7c90afb64491ea625a64c07ff9ec1094"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/maximize.svg",
+    "size": 436,
+    "sha256": "f960833d62fe7d2ad67da84e5dc1ce79f836f0078b9bbfdec690910fffc18fae"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/metadata.desktop",
+    "size": 304,
+    "sha256": "d02e2ff72e701d979d145a18c230dab4d9007ebff8311df3348721bcd30ddf46"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/minimize.svg",
+    "size": 378,
+    "sha256": "b2ea65eb6c1ad73648e881b47f4364f1d84f08184b6031195d4d0b8d6deb8563"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/restore.svg",
+    "size": 412,
+    "sha256": "8628ee7fb738bc42222c16f804b0da28563226a12d095dfe9fa34eb28aba72f9"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/aurorae/themes/NovaeLight/shade.svg",
+    "size": 388,
+    "sha256": "a4c6a43d19a252b5c89211cc9de296418a2657c283e8ea54dbdc34f9839296de"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/backgrounds/novae/novae-wallpaper.webp",
+    "size": 119268,
+    "sha256": "7aaa0077ee2b2438137eef06fe3174dca0f0f5c087bbf834cee8185f14033c9e"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/color-schemes/NovaeDark.colors",
+    "size": 2387,
+    "sha256": "488d447fa48f76bf2896e341445cb9cc75906f443f012ef1431d2bca52132f40"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/color-schemes/NovaeLight.colors",
+    "size": 2349,
+    "sha256": "f7de0b1a895e2a855b174db4888df2a192521c6530d5af00471872194b9436a7"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/fastfetch/config.jsonc",
+    "size": 1063,
+    "sha256": "b871036e9b0554eb31c95da0aded45c3a20a94b1472e974098e550122b2eed12"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/fastfetch/novae.txt",
+    "size": 392,
+    "sha256": "c3f7081e128e4298764a97a718f5f82d85e37af6fd9efd8ddf55ac268bae0623"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/theme.txt",
+    "size": 618,
+    "sha256": "3e81f5e368c00f664f6b01f2b9d6cc45e6418cdff6552546b39a5af69e2f4b49"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/icons/hicolor/scalable/apps/novae.svg",
+    "size": 378,
+    "sha256": "471950281f70e92b7ef849b3984a2e3656502a500dfbf2cf003a4af62306abed"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/kitty/themes/NovaeDark.conf",
+    "size": 532,
+    "sha256": "9042b5f23ac03bf1044217314a9bee3141eeb46810fb0842a2bef19134cf4202"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/kitty/themes/NovaeLight.conf",
+    "size": 532,
+    "sha256": "757ff8b8fc3cfe744885f52b243ab1fa2c3db1943524c99fe96c34d7e078ecb5"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/novae/novae-logo.svg",
+    "size": 378,
+    "sha256": "471950281f70e92b7ef849b3984a2e3656502a500dfbf2cf003a4af62306abed"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/pixmaps/novae-logo.svg",
+    "size": 378,
+    "sha256": "471950281f70e92b7ef849b3984a2e3656502a500dfbf2cf003a4af62306abed"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeDark/dialogs/background.svg",
+    "size": 172,
+    "sha256": "f378d2c57ff6cba90fd37b5a1fe5b06f9fd24bf0793c2a86892e7300ba3711e9"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeDark/metadata.json",
+    "size": 269,
+    "sha256": "fdc86eadd5f4c15bbdcbd4f8174d85b87c146193582afc05443f818c8dde0834"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeDark/widgets/background.svg",
+    "size": 225,
+    "sha256": "5962ee93df02f98b7e0881e62f4f018aa3b03b537940b42b1417e1a64e45b7fb"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeDark/widgets/line.svg",
+    "size": 124,
+    "sha256": "5d7efba4318962e1bb0ff968fad7684d796be1b12049ef0971e7c8770efd1cfa"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeDark/widgets/panel-background.svg",
+    "size": 206,
+    "sha256": "ad19ffdc83a23ab50c027b91d1398411fd77814ac87be09bf33c95c2c1eaf78a"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeDark/widgets/tooltip.svg",
+    "size": 190,
+    "sha256": "2a82ff9c0ec23b15db000d9fbd6ae1d68e7688b11f8b5e298e41d1883b6ae200"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeLight/dialogs/background.svg",
+    "size": 172,
+    "sha256": "57116d382ee61d058da33e161eaab66809ad4b4177b4826e313d1d7d0d0606f2"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeLight/metadata.json",
+    "size": 272,
+    "sha256": "1039a5fe0fc605bcdb7e66382bb2e06992336af9d6c232a33d1138d5798bfe42"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeLight/widgets/background.svg",
+    "size": 225,
+    "sha256": "75c6a5fed49e9ae4c67b87c9882a92a44bf70ae53f6a9202dbac2d44841a8d18"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeLight/widgets/line.svg",
+    "size": 124,
+    "sha256": "c791d11ceae390788819a9ebd74db0e895c4029d7a9c98a2d93917babfc334a6"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeLight/widgets/panel-background.svg",
+    "size": 206,
+    "sha256": "5063a28c0cf654d16566f16fa8841b9cfb2494bd7260bbe9b26b0ff288aa0b72"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/desktoptheme/NovaeLight/widgets/tooltip.svg",
+    "size": 190,
+    "sha256": "df8324d7a67f039850a83cf4dc43ba0603ff6f2720b41826b628f0edadc4c9c2"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/look-and-feel/org.novae.novaedark/contents/defaults",
+    "size": 169,
+    "sha256": "ea7fd6f6679d46c84682f8faadb81ae6b4dbcb480ffb1fa553ce7a087b95545c"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/look-and-feel/org.novae.novaedark/metadata.json",
+    "size": 264,
+    "sha256": "7fa13cd880ba0a04dd8e3be16d2d7b1e789ff62145b2ca37162fa23857a83df3"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/look-and-feel/org.novae.novaelight/contents/defaults",
+    "size": 172,
+    "sha256": "a6c19bd4f8043961ce77d637c7b6f56f55f4d60547c7b22d012eeec6d67d6dd6"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plasma/look-and-feel/org.novae.novaelight/metadata.json",
+    "size": 267,
+    "sha256": "90db7a1ee6e5d8c93f91dad1ee9509f36cc46f4f953971d6e3e886acf767ac38"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plymouth/themes/novae/novae.plymouth",
+    "size": 204,
+    "sha256": "05163756f8540ade6aa9cf2dea0d17a807ce82aa6ad50752b96d53f7b562d7e8"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plymouth/themes/novae/novae.script",
+    "size": 927,
+    "sha256": "8c4f9dfc39f9e79b7e360a9293edbe1931e8943144036c3ed91a937255e963f1"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/plymouth/themes/novae.plymouth",
+    "size": 204,
+    "sha256": "05163756f8540ade6aa9cf2dea0d17a807ce82aa6ad50752b96d53f7b562d7e8"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/sddm/themes/novae/Main.qml",
+    "size": 2627,
+    "sha256": "5b0a786d16d6a78500de486b5843d1d731326cd088f14de97a755942c3074770"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/sddm/themes/novae/background.webp",
+    "size": 69856,
+    "sha256": "f15878335830cfc94da4134556324bccb6a24d4ed25a7459c49bfb687defc1ff"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/sddm/themes/novae/logo.svg",
+    "size": 378,
+    "sha256": "471950281f70e92b7ef849b3984a2e3656502a500dfbf2cf003a4af62306abed"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/sddm/themes/novae/metadata.desktop",
+    "size": 251,
+    "sha256": "e80c508f22f0ef8e485c0f5939e15057250d7e5e797ff0f03f6a8b2320fa7245"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/sddm/themes/novae/theme.conf",
+    "size": 73,
+    "sha256": "4266f783241a06f2b435aca8abdcccbe2ab27a8f20d0bc1f9a36fcd4542f5fc7"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/wallpapers/Novae/metadata.json",
+    "size": 191,
+    "sha256": "15e0ae994cafe8a9af67d823e07080caf2ce9d2619fb517a71c63e596ac78b32"
+  },
+  {
+    "path": "packages/novae-calamares/.SRCINFO",
+    "size": 279,
+    "sha256": "69c8b873c89b0d57110732b59ae0902936f49f8f8b7bc8f7390279c83c01ac4f"
+  },
+  {
+    "path": "packages/novae-calamares/PKGBUILD",
+    "size": 314,
+    "sha256": "0f56d1a40a0c2bc576ce4090277979580c3b8dd6d8412b60011ad34830fc23ce"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/applications/novae-installer.desktop",
+    "size": 170,
+    "sha256": "909d87ebba98e07997c96330663ab28e8c37a44e1a89077653ac1bd8de1929f2"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/calamares/branding/novae/branding.desc",
+    "size": 974,
+    "sha256": "c7e19c4647ac4fb4e1b4599bc491299f6c8cf84f72f76ba54030d2f82cf7c646"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/calamares/branding/novae/slideshow.qml",
+    "size": 858,
+    "sha256": "ead93c8c714ff564bd8b3fa1fc619cec2e74a64658b5a87f350814cc2a84a01d"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/bootloader.conf",
+    "size": 189,
+    "sha256": "56bdf949e5ed8e232a38c905586f04baede5a339da58053f852313a726f33eb6"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/displaymanager.conf",
+    "size": 48,
+    "sha256": "032291fe6011fa460d9ba8372a08a35774c11348ba8cc8e7c952ae305b995e41"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/grubcfg.conf",
+    "size": 305,
+    "sha256": "62455b4012c15cb9fbe2fba042d710ab8a066134fa09dc62a06341a4d060af6c"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/initcpio.conf",
+    "size": 18,
+    "sha256": "d54a850037703aeedda4fe9f7815fabcdb2c06ba3f144be4b1b45fecfb0ae319"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/initcpiocfg.conf",
+    "size": 73,
+    "sha256": "24ea94eb91facf0115d808af25d034759eb4b10074fb7f74fe434dcccb846865"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/partition.conf",
+    "size": 405,
+    "sha256": "b0efa0797e14bae562b4bd24492abc6649e3367dd0f8cc46d02795a393540631"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/services-systemd.conf",
+    "size": 153,
+    "sha256": "01392c9a8904b10c898096656ca68aa100d7fc34c97907bb668ce60b8eebb7f3"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/unpackfs.conf",
+    "size": 104,
+    "sha256": "85d6151fb6c481e6f0eff749629ae38e70941fa1dd5e67ae39ddd60c970da05f"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/users.conf",
+    "size": 115,
+    "sha256": "e30ee06906bf910188a97031c9637b82fcb57f2a7b5d90daede4fe47e2b6795a"
+  },
+  {
+    "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/settings.conf",
+    "size": 708,
+    "sha256": "cddfa802590500e3ceaff928f8159fd0a8354dabf733df54a9a1c607bbda26c1"
+  },
+  {
+    "path": "packages/novae-release/.SRCINFO",
+    "size": 217,
+    "sha256": "667e398a4d5ef0f9450f1912005f5f9ecc2b5df91be13f9221a4fb38c006fa07"
+  },
+  {
+    "path": "packages/novae-release/PKGBUILD",
+    "size": 376,
+    "sha256": "ca747ec6fe8d18396f6a3889be56365575a4069410e2306bc186490d563053bd"
+  },
+  {
+    "path": "packages/novae-release/issue",
+    "size": 54,
+    "sha256": "43728b69f7760c53143f0965a3e6471b597d1ceb6949266abef7277ed5c686e2"
+  },
+  {
+    "path": "packages/novae-release/os-release",
+    "size": 409,
+    "sha256": "cdbf706e331f9bed3586563c85e63c0145e72d68e591a2522f7174ae5d8c0176"
+  },
+  {
+    "path": "profile/airootfs/etc/vconsole.conf",
+    "size": 10,
+    "sha256": "2c09b43e51de87a82ff5eeb1c599ce25800b8d34810f14044bf73644e9f7b742"
+  },
+  {
+    "path": "profile/airootfs/root/customize_airootfs.sh",
+    "size": 383,
+    "sha256": "d3b043801e2ff5452fd46e7e5652b3551b564531e6e9a4bdef84a4d67abda050"
+  },
+  {
+    "path": "profile/packages.x86_64",
+    "size": 905,
+    "sha256": "679ea764b17afbb9090edfa2424f5d559cae6a1203658eab15b9f02d5b1d203a"
+  },
+  {
+    "path": "profile/profiledef.sh",
+    "size": 407,
+    "sha256": "383d78f2a59d01e4c2c17d0e1410263c7786890bf8f8387e517a09cecc119cf9"
+  },
+  {
+    "path": "scripts/ci-build.sh",
+    "size": 9160,
+    "sha256": "b44a7cb9fac3dd1701ec3bacb296c2f8dcbce54a20dcd11fb953d3c645ee0853"
+  },
+  {
+    "path": "scripts/patch-grub.py",
+    "size": 906,
+    "sha256": "b2cf7d92864d2c023ea315169f7d80e0f75a65e9613cd79b0339f4d66fcca26b"
+  },
+  {
+    "path": "scripts/sync-branding.sh",
+    "size": 3892,
+    "sha256": "565705c3b2b806986ed31cd9937a5aae4476ca30efbc5389732c995d0e63e93c"
+  },
+  {
+    "path": "scripts/validate.sh",
+    "size": 5913,
+    "sha256": "b27e999a9371b6a5cc573dd8ae18e4be02dea62c7fbf3fb27f12b4d4b5e33575"
+  },
+  {
+    "path": "themes/NovaeDark/NovaeDark.colors",
+    "size": 2387,
+    "sha256": "488d447fa48f76bf2896e341445cb9cc75906f443f012ef1431d2bca52132f40"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/NovaeDarkrc",
+    "size": 162,
+    "sha256": "bb80dfec493088551f058ff124df46c8fd550dbda656f67c418d9402b71f1933"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/alldesktops.svg",
+    "size": 446,
+    "sha256": "5d51db96ae8d96ecb5634121f09399f559c9ddc46e5adb7843ef13c14a66bcf5"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/close.svg",
+    "size": 410,
+    "sha256": "f413c4e76adc4b62665a854bf3923f3cb7e32ad3a587f74a1f434b0d28e54af4"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/decoration.svg",
+    "size": 1014,
+    "sha256": "f7b5f273de41cc08dffcf1b09f2190e7acff21c17dba8028acdabe5abc35e973"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/decorationbutton.svg",
+    "size": 235,
+    "sha256": "529515a54aba1e2b6d87e62c2d0844850f445ed9276facbb697c3d3e500c243b"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/help.svg",
+    "size": 444,
+    "sha256": "af937282e131df760ee181d02741f7106861fcbaef853f2809c1fc00ef268ad1"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/keepabove.svg",
+    "size": 404,
+    "sha256": "ff86c90cc0da45895f1248d9a4380d0d82812a93742f1896b459345e297b4621"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/keepbelow.svg",
+    "size": 404,
+    "sha256": "220b7e2d1e754f602a2ee5e368eda47eb3e8cb8b187eb8c15479c529bd13acf1"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/maximize.svg",
+    "size": 436,
+    "sha256": "94e0a85c28203364ba920236846124b10d3dab41b1212edc9e19bd94683b2e42"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/metadata.desktop",
+    "size": 302,
+    "sha256": "3890f693a0adc72f5002a87556339dc03f78352dd0d1b04d4099e3176a853f39"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/minimize.svg",
+    "size": 378,
+    "sha256": "bbec5d1c1044b71471a551c12b55af4fc794bca604e57c7601dd63682b36aef8"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/restore.svg",
+    "size": 412,
+    "sha256": "c38b4f0e28e185cee948b8177741a3332344622b4c59653428beb2bc1fbab380"
+  },
+  {
+    "path": "themes/NovaeDark/aurorae/themes/NovaeDark/shade.svg",
+    "size": 388,
+    "sha256": "0d841478f3940cd19783157f64677a6f7e4235760e76d3bc1ec0a92dfee5ceed"
+  },
+  {
+    "path": "themes/NovaeDark/plasma/desktoptheme/NovaeDark/dialogs/background.svg",
+    "size": 172,
+    "sha256": "f378d2c57ff6cba90fd37b5a1fe5b06f9fd24bf0793c2a86892e7300ba3711e9"
+  },
+  {
+    "path": "themes/NovaeDark/plasma/desktoptheme/NovaeDark/metadata.json",
+    "size": 269,
+    "sha256": "fdc86eadd5f4c15bbdcbd4f8174d85b87c146193582afc05443f818c8dde0834"
+  },
+  {
+    "path": "themes/NovaeDark/plasma/desktoptheme/NovaeDark/widgets/background.svg",
+    "size": 225,
+    "sha256": "5962ee93df02f98b7e0881e62f4f018aa3b03b537940b42b1417e1a64e45b7fb"
+  },
+  {
+    "path": "themes/NovaeDark/plasma/desktoptheme/NovaeDark/widgets/line.svg",
+    "size": 124,
+    "sha256": "5d7efba4318962e1bb0ff968fad7684d796be1b12049ef0971e7c8770efd1cfa"
+  },
+  {
+    "path": "themes/NovaeDark/plasma/desktoptheme/NovaeDark/widgets/panel-background.svg",
+    "size": 206,
+    "sha256": "ad19ffdc83a23ab50c027b91d1398411fd77814ac87be09bf33c95c2c1eaf78a"
+  },
+  {
+    "path": "themes/NovaeDark/plasma/desktoptheme/NovaeDark/widgets/tooltip.svg",
+    "size": 190,
+    "sha256": "2a82ff9c0ec23b15db000d9fbd6ae1d68e7688b11f8b5e298e41d1883b6ae200"
+  },
+  {
+    "path": "themes/NovaeDark/plasma/look-and-feel/org.novae.novaedark/contents/defaults",
+    "size": 169,
+    "sha256": "ea7fd6f6679d46c84682f8faadb81ae6b4dbcb480ffb1fa553ce7a087b95545c"
+  },
+  {
+    "path": "themes/NovaeDark/plasma/look-and-feel/org.novae.novaedark/metadata.json",
+    "size": 264,
+    "sha256": "7fa13cd880ba0a04dd8e3be16d2d7b1e789ff62145b2ca37162fa23857a83df3"
+  },
+  {
+    "path": "themes/NovaeLight/NovaeLight.colors",
+    "size": 2349,
+    "sha256": "f7de0b1a895e2a855b174db4888df2a192521c6530d5af00471872194b9436a7"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/NovaeLightrc",
+    "size": 158,
+    "sha256": "4abf791836cdef075d235bdf4767babced7a2c34cc452644b81444be6b9d1a4b"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/alldesktops.svg",
+    "size": 446,
+    "sha256": "eee6aa09194560c9cff9881bc3f618b89fbdb14db9bfb0d71d9c399610f23dcc"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/close.svg",
+    "size": 410,
+    "sha256": "7b5bba453658ec588b387588d950abc851f6a06ee58040dca1914db09e277315"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/decoration.svg",
+    "size": 1014,
+    "sha256": "b5f11965c1c8951d31d331240012e2ffe510db8bb6f56081cf44508cf11a8aae"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/decorationbutton.svg",
+    "size": 235,
+    "sha256": "529515a54aba1e2b6d87e62c2d0844850f445ed9276facbb697c3d3e500c243b"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/help.svg",
+    "size": 444,
+    "sha256": "8eb634a2a3b34de40d7d170acf22e1e7ff9ece625f6051eb4981995e66268973"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/keepabove.svg",
+    "size": 404,
+    "sha256": "531779bcdd82d3a744fb06d2cbdbac9b425e205d4e79aa002965e221addca093"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/keepbelow.svg",
+    "size": 404,
+    "sha256": "b731cea0f8e79f4d3cb0afca231862ff7c90afb64491ea625a64c07ff9ec1094"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/maximize.svg",
+    "size": 436,
+    "sha256": "f960833d62fe7d2ad67da84e5dc1ce79f836f0078b9bbfdec690910fffc18fae"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/metadata.desktop",
+    "size": 304,
+    "sha256": "d02e2ff72e701d979d145a18c230dab4d9007ebff8311df3348721bcd30ddf46"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/minimize.svg",
+    "size": 378,
+    "sha256": "b2ea65eb6c1ad73648e881b47f4364f1d84f08184b6031195d4d0b8d6deb8563"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/restore.svg",
+    "size": 412,
+    "sha256": "8628ee7fb738bc42222c16f804b0da28563226a12d095dfe9fa34eb28aba72f9"
+  },
+  {
+    "path": "themes/NovaeLight/aurorae/themes/NovaeLight/shade.svg",
+    "size": 388,
+    "sha256": "a4c6a43d19a252b5c89211cc9de296418a2657c283e8ea54dbdc34f9839296de"
+  },
+  {
+    "path": "themes/NovaeLight/plasma/desktoptheme/NovaeLight/dialogs/background.svg",
+    "size": 172,
+    "sha256": "57116d382ee61d058da33e161eaab66809ad4b4177b4826e313d1d7d0d0606f2"
+  },
+  {
+    "path": "themes/NovaeLight/plasma/desktoptheme/NovaeLight/metadata.json",
+    "size": 272,
+    "sha256": "1039a5fe0fc605bcdb7e66382bb2e06992336af9d6c232a33d1138d5798bfe42"
+  },
+  {
+    "path": "themes/NovaeLight/plasma/desktoptheme/NovaeLight/widgets/background.svg",
+    "size": 225,
+    "sha256": "75c6a5fed49e9ae4c67b87c9882a92a44bf70ae53f6a9202dbac2d44841a8d18"
+  },
+  {
+    "path": "themes/NovaeLight/plasma/desktoptheme/NovaeLight/widgets/line.svg",
+    "size": 124,
+    "sha256": "c791d11ceae390788819a9ebd74db0e895c4029d7a9c98a2d93917babfc334a6"
+  },
+  {
+    "path": "themes/NovaeLight/plasma/desktoptheme/NovaeLight/widgets/panel-background.svg",
+    "size": 206,
+    "sha256": "5063a28c0cf654d16566f16fa8841b9cfb2494bd7260bbe9b26b0ff288aa0b72"
+  },
+  {
+    "path": "themes/NovaeLight/plasma/desktoptheme/NovaeLight/widgets/tooltip.svg",
+    "size": 190,
+    "sha256": "df8324d7a67f039850a83cf4dc43ba0603ff6f2720b41826b628f0edadc4c9c2"
+  },
+  {
+    "path": "themes/NovaeLight/plasma/look-and-feel/org.novae.novaelight/contents/defaults",
+    "size": 172,
+    "sha256": "a6c19bd4f8043961ce77d637c7b6f56f55f4d60547c7b22d012eeec6d67d6dd6"
+  },
+  {
+    "path": "themes/NovaeLight/plasma/look-and-feel/org.novae.novaelight/metadata.json",
+    "size": 267,
+    "sha256": "90db7a1ee6e5d8c93f91dad1ee9509f36cc46f4f953971d6e3e886acf767ac38"
+  }
+]

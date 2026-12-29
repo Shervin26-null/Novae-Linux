@@ -1,0 +1,9 @@
+{
+  "KPlugin": {
+    "Authors": [{ "Name": "Novae Linux Project" }],
+    "Id": "Novae",
+    "License": "GPL-3.0-or-later",
+    "Name": "Novae Space"
+  },
+  "X-KDE-PluginInfo-Name": "Novae"
+}

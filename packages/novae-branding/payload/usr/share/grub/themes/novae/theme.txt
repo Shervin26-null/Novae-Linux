@@ -1,0 +1,32 @@
+# Novae GRUB theme — menu is intentionally below the centered header mark.
+desktop-image: "background.png"
+title-color: "#d8a2ff"
+message-color: "#eee4ff"
+message-bg-color: "#100820"
+terminal-font: "unicode"
+
++ boot_menu {
+  left = 5%
+  top = 43%
+  width = 42%
+  height = 43%
+  item_font = "unicode"
+  item_color = "#d8c0f0"
+  selected_item_color = "#ffffff"
+  item_height = 38
+  item_padding = 8
+  item_spacing = 6
+  icon_width = 0
+  icon_height = 0
+  scrollbar = false
+}
+
++ label {
+  top = 93%
+  left = 5%
+  width = 40%
+  height = 24
+  text = "dream • build • explore"
+  color = "#c99aff"
+  font = "unicode"
+}

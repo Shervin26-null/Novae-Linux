@@ -1,0 +1,33 @@
+---
+componentName: novae
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 980px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: "Novae Linux"
+  shortProductName: "Novae"
+  version: "0.1"
+  shortVersion: "0.1"
+  versionedName: "Novae Linux 0.1"
+  shortVersionedName: "Novae 0.1"
+  bootloaderEntryName: "Novae Linux"
+  productUrl: "https://github.com/Shervin26-null/Novae-Linux"
+  supportUrl: "https://github.com/Shervin26-null/Novae-Linux/issues"
+  knownIssuesUrl: "https://github.com/Shervin26-null/Novae-Linux/issues"
+  releaseNotesUrl: "https://github.com/Shervin26-null/Novae-Linux"
+  donateUrl: ""
+images:
+  productLogo: "novae-logo.png"
+  productIcon: "novae-icon.png"
+  productWelcome: "novae-installer.png"
+style:
+  SidebarBackground: "#100820"
+  SidebarText: "#f4eaff"
+  SidebarTextCurrent: "#ffffff"
+  SidebarBackgroundCurrent: "#5c20a0"
+slideshow: "slideshow.qml"
+slideshowAPI: 2

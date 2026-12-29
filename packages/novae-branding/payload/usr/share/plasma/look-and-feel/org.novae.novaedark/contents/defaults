@@ -1,0 +1,7 @@
+[kdeglobals][General]
+ColorScheme=NovaeDark
+[plasmarc][Theme]
+name=NovaeDark
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__NovaeDark

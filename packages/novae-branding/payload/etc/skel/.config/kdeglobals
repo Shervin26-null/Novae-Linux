@@ -1,0 +1,6 @@
+[General]
+ColorScheme=NovaeDark
+[KDE]
+LookAndFeelPackage=org.novae.novaedark
+[Icons]
+Theme=breeze
