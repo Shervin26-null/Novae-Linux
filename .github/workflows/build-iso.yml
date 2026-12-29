@@ -95,22 +95,30 @@ jobs:
         run: |
           set -Eeuo pipefail
 
-          # Info-ZIP reads all preceding .zNN volumes from the same directory.
-          unzip -t "release/${ARCHIVE}.zip"
+          echo "Reconstructing split ZIP for verification..."
 
+          # Convert all split volumes into one standard ZIP.
+          zip -s 0 "release/${ARCHIVE}.zip" \\
+            --out "release/${ARCHIVE}-verify.zip"
+
+          # Verify the reconstructed standard ZIP.
+          unzip -t "release/${ARCHIVE}-verify.zip"
+
+          # Ensure exactly one ISO is stored in the archive.
           mapfile -t CONTENTS < <(
-            unzip -Z1 "release/${ARCHIVE}.zip"
+            unzip -Z1 "release/${ARCHIVE}-verify.zip"
           )
 
-          if [ "${#CONTENTS[@]}" -ne 1 ] || \
+          if [ "${#CONTENTS[@]}" -ne 1 ] || \\
              [[ "${CONTENTS[0]}" != *.iso ]]; then
-            echo "ERROR: Unexpected ZIP archive contents."
-            printf '%s\n' "${CONTENTS[@]}"
+            echo "ERROR: Unexpected ZIP contents."
+            printf '%s\\n' "${CONTENTS[@]}"
             exit 1
           fi
 
-          echo "Split ZIP integrity verified."
-          echo "ISO entry: ${CONTENTS[0]}"
+          rm -f "release/${ARCHIVE}-verify.zip"
+
+          echo "Split ZIP integrity verified successfully."
 
       - name: Generate SHA-256 checksums
         shell: bash
