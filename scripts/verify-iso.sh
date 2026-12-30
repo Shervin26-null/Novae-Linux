@@ -8,7 +8,7 @@ image=$media/novae/x86_64/airootfs.sfs
 initrd=$media/novae/boot/x86_64/initramfs-linux.img
 for f in "$iso" "$image" "$initrd" "$media/novae/boot/x86_64/vmlinuz-linux" \
     "$media/boot/grub/grub.cfg" "$media/boot/grub/themes/novae/"{theme.txt,background.png} \
-    "$media/EFI/BOOT/BOOTX64.EFI" "$media/boot/syslinux/isolinux.bin" "$log"; do
+    "$media/EFI/BOOT/BOOTx64.EFI" "$media/boot/syslinux/isolinux.bin" "$log"; do
     [[ -s $f ]] || fail "missing $f"
 done
 grub-script-check "$media/boot/grub/grub.cfg"
