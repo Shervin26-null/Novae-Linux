@@ -7,6 +7,13 @@ cd "$ROOT"
 export MAKEFLAGS="-j$(nproc)"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 
+# Archiso and the build container share pacman's normal download cache.
+# Locally rebuilt packages can keep a filename across different commits.
+prune_iso_downloads() {
+    rm -f -- /var/cache/pacman/pkg/{novae-*,linux-novae-*,calamares-*}.pkg.tar.* \
+        /var/cache/pacman/pkg/*.part
+}
+prune_iso_downloads
 pacman -Syu --noconfirm --needed archiso arch-install-scripts diffutils syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub ttf-dejavu imagemagick librsvg python-yaml rsync git pacman-contrib sudo
 
 # Accept exactly the three verified packages from this run's kernel job.
@@ -54,10 +61,10 @@ AUR_DIR="$ROOT/work/aur-calamares"
 mkdir -p "$ROOT/work"
 rm -rf "$AUR_DIR"
 git clone https://aur.archlinux.org/calamares.git "$AUR_DIR"
-chown -R novae-builder:novae-builder "$AUR_DIR"
-
-su novae-builder -c \
-    "cd '$AUR_DIR' && PKGDEST='$AUR_DIR' makepkg --syncdeps --noconfirm --cleanbuild"
+cal_cache="$ROOT/work/iso-cache/calamares"
+mkdir -p "$cal_cache"
+chown -hR novae-builder:novae-builder "$AUR_DIR" "$cal_cache"
+runuser -u novae-builder -- bash "$ROOT/scripts/build-calamares.sh" "$AUR_DIR" "$cal_cache"
 CALAMARES_PKG=""
 
 while IFS= read -r -d '' candidate; do
@@ -127,3 +134,8 @@ bash scripts/verify-iso.sh "$ISO" "$WORK" "$ROOT/work/mkarchiso.log"
     cat "$kernel_dir/build-inputs"
     echo 'Single offline root, zstd level 15, 1 MiB blocks.'
 } | tee "$ROOT/out/build-manifest.txt"
+
+# Keep a single version of each downloaded upstream package.
+prune_iso_downloads
+paccache -r -k 1 -c /var/cache/pacman/pkg
+du -sh /var/cache/pacman/pkg "$cal_cache"

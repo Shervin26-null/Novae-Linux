@@ -73,20 +73,61 @@ jobs:
           name: linux-novae-${{ github.run_id }}
           path: work/kernel-packages
 
+      - name: Restore pacman and Archiso downloads
+        id: pacman_restore
+        uses: actions/cache/restore@v6
+        with:
+          path: work/iso-cache/pacman
+          key: iso-pacman-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: iso-pacman-v1-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Restore Calamares sources, compiler cache and package
+        id: calamares_restore
+        uses: actions/cache/restore@v6
+        with:
+          path: work/iso-cache/calamares
+          key: iso-calamares-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: iso-calamares-v1-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Build inside archlinux:latest
+        id: iso_build
         shell: bash
         run: |
           set -Eeuo pipefail
-
+          mkdir -p work/iso-cache/{pacman,calamares}
           docker pull archlinux:latest
 
           docker run --privileged --rm \
             -e CI=true \
             -e SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
             -v "$GITHUB_WORKSPACE:/work" \
+            -v "$GITHUB_WORKSPACE/work/iso-cache/pacman:/var/cache/pacman/pkg" \
             -w /work \
             archlinux:latest \
             bash ./scripts/ci-build.sh
+
+          # Save each cache only when its reusable contents have changed.
+          sudo chown -hR "$(id -u):$(id -g)" work/iso-cache
+          cd work/iso-cache
+          packages=$(find pacman -type f -name '*.pkg.tar.*' -printf '%f %s\n' |
+            LC_ALL=C sort | sha256sum | cut -d' ' -f1)
+          installer=$(sha256sum calamares/runtime/{inputs,digest} | sha256sum | cut -d' ' -f1)
+          echo "pacman=iso-pacman-v1-${RUNNER_OS}-${RUNNER_ARCH}-$packages" >> "$GITHUB_OUTPUT"
+          echo "calamares=iso-calamares-v1-${RUNNER_OS}-${RUNNER_ARCH}-$installer" >> "$GITHUB_OUTPUT"
+
+      - name: Save updated pacman downloads
+        if: steps.pacman_restore.outputs.cache-matched-key != steps.iso_build.outputs.pacman
+        uses: actions/cache/save@v6
+        with:
+          path: work/iso-cache/pacman
+          key: ${{ steps.iso_build.outputs.pacman }}
+
+      - name: Save updated Calamares cache
+        if: steps.calamares_restore.outputs.cache-matched-key != steps.iso_build.outputs.calamares
+        uses: actions/cache/save@v6
+        with:
+          path: work/iso-cache/calamares
+          key: ${{ steps.iso_build.outputs.calamares }}
 
       - name: Install ZIP utilities
         shell: bash
