@@ -34,8 +34,7 @@ jobs:
             ~/.cache/ccache/
           key: novae-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('kernel/linux-novae/PKGBUILD', 'kernel/linux-novae/novae.config', 'kernel/linux-novae/config.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            novae-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('kernel/linux-novae/PKGBUILD', 'kernel/linux-novae/novae.config', 'kernel/linux-novae/config.py') }}-
-            novae-ccache-v1-${{ runner.os }}-${{ runner.arch }}-
+            novae-
 
       - name: Build kernel and headers in Arch Linux
         shell: bash
