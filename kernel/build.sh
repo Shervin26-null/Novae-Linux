@@ -31,4 +31,8 @@ df -h /work
 # Runtime-only firmware belongs in the ISO, not in this build container.
 runuser -u novae-builder -- env SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
     MAKEFLAGS="-j$(nproc)" PKGDEST="$out" bash "$root/kernel/make-packages.sh" "$scratch" "$root"
+
+# Allow the GitHub Actions runner to archive the persistent build cache.
+chmod -R a+rX "$scratch" "$HOME/.cache/ccache" 2>/dev/null || true
+
 ls -lh "$out"
