@@ -79,7 +79,7 @@ A successful publication creates a [tagged release](https://github.com/Shervin26
 
 ## One filesystem for live use and offline installation
 
-The design follows [Pers-OS’s overlay approach](https://github.com/PersOS-Projects/Pers-OS/blob/main/build.sh). Novae stages its own packages, desktop, kernel presets and installer files. The [Calamares source](branding/calamares/config/modules/unpackfs.conf) uses the Novae directory on the boot medium.
+Novae uses its own overlay-based build approach. It stages its own packages, desktop, kernel presets and installer files. The [Calamares source](branding/calamares/config/modules/unpackfs.conf) uses the Novae directory on the boot medium.
 
 1. `scripts/stage-profile.sh` combines the releng boot templates, `profile/airootfs` and `overlay/`. Archiso creates one `novae/x86_64/airootfs.sfs` with Zstandard level 15 and 1 MiB blocks.
 2. On live boot, a systemd service creates the temporary account and SDDM autologin in the writable layer. The installation source remains read-only.
