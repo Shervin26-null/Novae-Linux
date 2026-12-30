@@ -14,7 +14,7 @@ The first two packages come from one compilation. The headers require the exact 
 
 The kernel job restores up to 3 GB of ccache data from `~/.cache/ccache/` into `/ccache` in the build container. The Actions cache also preserves the kernel build directory, including its generated build files and any signing material it contains. Cache ownership returns to the runner when the container exits.
 
-The kernel recipe passes `CC="ccache gcc"` and `HOSTCC="ccache gcc"` to Make on the command line so recursive builds use the wrapper. ccache checks the compiler contents. The runtime and installed headers do not require ccache.
+The kernel recipe passes `CC="/usr/lib/ccache/bin/gcc"` and `HOSTCC="/usr/lib/ccache/bin/gcc"` to Make on the command line so recursive builds use the wrapper. ccache checks the compiler contents. The runtime and installed headers do not require ccache.
 
 Before compiling Linux, [the cache test](tests/check-ccache.sh) builds two small C files twice in a temporary cache. It expects two hits on the second pass and recompiles after changing one file. These checks do not contribute to the real kernel statistics. The log section **Kernel compilation statistics for this run** shows the kernel cache hits and misses. A cold build may have zero hits. The job reports an error if no cacheable compiler calls reach the mounted cache.
 

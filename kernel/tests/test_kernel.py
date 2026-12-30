@@ -113,7 +113,7 @@ class KernelTests(unittest.TestCase):
                      "test", self.tmp, cwd=RECIPE, env={**os.environ, "SOURCE_DATE_EPOCH": "1"})
         self.assertEqual(result.returncode, 0, result.stderr)
         for name in ("target", "host"):
-            self.assertEqual((src / name).read_text().strip(), "command line|ccache gcc")
+            self.assertEqual((src / name).read_text().strip(), "command line|/usr/lib/ccache/bin/gcc")
 
     def test_compiler_cache_workflow(self):
         workflow = yaml.safe_load((ROOT / ".github/workflows/build-iso.yml").read_text())

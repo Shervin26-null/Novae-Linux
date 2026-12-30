@@ -24,7 +24,7 @@ _kver="$pkgver-novae-$pkgrel"
 # Kbuild assigns these variables in its Makefile. Command-line assignments
 # also reach recursive makes, including those building host-side tools.
 _kernel_make() {
-    make -s CC="ccache gcc" HOSTCC="ccache gcc" "$@"
+    make -s CC="/usr/lib/ccache/bin/gcc" HOSTCC="/usr/lib/ccache/bin/gcc" "$@"
 }
 
 prepare() {
