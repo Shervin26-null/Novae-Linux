@@ -17,7 +17,7 @@ if grep -q '^COMPRESSXZ=' /etc/makepkg.conf; then
 else
     echo 'COMPRESSXZ=(xz -c -z - --threads=0 -9e)' >> /etc/makepkg.conf
 fi
- arch-install-scripts syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub imagemagick librsvg python-yaml rsync git pacman-contrib sudo
+pacman -S --noconfirm --needed arch-install-scripts syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub imagemagick librsvg python-yaml rsync git pacman-contrib sudo
 
 # Build reproducible package artifacts as an unprivileged user.
 if ! id novae-builder >/dev/null 2>&1; then useradd --create-home --uid 1001 --groups wheel novae-builder; fi
