@@ -7,7 +7,17 @@ cd "$ROOT"
 export MAKEFLAGS="-j$(nproc)"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 
-pacman -Syu --noconfirm --needed archiso arch-install-scripts syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub imagemagick librsvg python-yaml rsync git pacman-contrib sudo
+pacman -Syu --noconfirm --needed archiso
+
+# Use XZ -9e for Arch package archives.
+sed -i "s|^PKGEXT=.*|PKGEXT='.pkg.tar.xz'|" /etc/makepkg.conf
+
+if grep -q '^COMPRESSXZ=' /etc/makepkg.conf; then
+    sed -i '/^COMPRESSXZ=/c\COMPRESSXZ=(xz -c -z - --threads=0 -9e)' /etc/makepkg.conf
+else
+    echo 'COMPRESSXZ=(xz -c -z - --threads=0 -9e)' >> /etc/makepkg.conf
+fi
+ arch-install-scripts syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub imagemagick librsvg python-yaml rsync git pacman-contrib sudo
 
 # Build reproducible package artifacts as an unprivileged user.
 if ! id novae-builder >/dev/null 2>&1; then useradd --create-home --uid 1001 --groups wheel novae-builder; fi
@@ -31,7 +41,7 @@ cp packages/novae-branding/payload/usr/share/backgrounds/novae/novae-wallpaper.p
 cp branding/wallpapers/Novae/metadata.json packages/novae-branding/payload/usr/share/wallpapers/Novae/metadata.json
 
 # Rebuild local packages after all generated image payloads have been staged.
-rm -f packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst
+rm -f packages/novae-branding/*.pkg.tar.* packages/novae-release/*.pkg.tar.*
 chown -R novae-builder:novae-builder packages
 su novae-builder -c "cd '$ROOT/packages/novae-branding' && makepkg --noconfirm --nodeps --skipchecksums"
 su novae-builder -c "cd '$ROOT/packages/novae-release' && makepkg --noconfirm --nodeps --skipchecksums"
@@ -70,7 +80,7 @@ if [[ -z "$CALAMARES_PKG" ]]; then
 fi
 
 echo "Selected Calamares runtime package: $CALAMARES_PKG"
-rm -f packages/novae-calamares/*.pkg.tar.zst
+rm -f packages/novae-calamares/*.pkg.tar.*
 chown -R novae-builder:novae-builder packages/novae-calamares
 su novae-builder -c "cd '$ROOT/packages/novae-calamares' && makepkg --noconfirm --nodeps --skipchecksums"
 
@@ -81,8 +91,8 @@ mkdir -p "$ROOT/out"
 rm -rf -- "$PROFILE" "$WORK"
 bash scripts/stage-profile.sh "$PROFILE"
 mkdir -p "$PROFILE/novae-repo"
-cp "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst packages/novae-calamares/*.pkg.tar.zst "$PROFILE/novae-repo/"
-repo-add "$PROFILE/novae-repo/novae-local.db.tar.gz" "$PROFILE/novae-repo/"*.pkg.tar.zst
+cp "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.* packages/novae-release/*.pkg.tar.* packages/novae-calamares/*.pkg.tar.* "$PROFILE/novae-repo/"
+repo-add "$PROFILE/novae-repo/novae-local.db.tar.gz" "$PROFILE/novae-repo/"*.pkg.tar.*
 cat >> "$PROFILE/pacman.conf" <<REPO
 
 [novae-local]
@@ -110,5 +120,5 @@ bash scripts/verify-iso.sh "$ISO" "$WORK" "$ROOT/work/mkarchiso.log"
     printf 'Novae Linux 0.1\nBuild UTC: %s\nISO: %s\n' "$(date -u +%FT%TZ)" "${ISO##*/}"
     printf 'ISO bytes: %s\n' "$(stat -c %s "$ISO")"
     printf 'Shared filesystem bytes: %s\n' "$(stat -c %s "$WORK/iso/novae/x86_64/airootfs.sfs")"
-    echo 'Single offline root, zstd level 15, 1 MiB blocks.'
+    echo 'Single offline root, XZ maximum compression, 1 MiB blocks.'
 } | tee "$ROOT/out/build-manifest.txt"
