@@ -1,0 +1,13 @@
+*.iso
+*.iso.sha256
+*.squashfs
+*.sfs
+out/
+work/
+release/
+*.pkg.tar.*
+*.log
+__pycache__/
+*.py[cod]
+packages/*/pkg/
+packages/*/src/

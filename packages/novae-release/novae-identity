@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Restore only missing, known upstream or existing Novae links. Leave local
+# administrator overrides alone, including symlinks to a different file.
+set -euo pipefail
+cd /etc
+link_identity() {
+    local name=$1 source=$2 upstream=$3
+    [[ -s "$source" ]] || { echo "Missing /etc/$source" >&2; return 1; }
+    if [[ -L $name ]]; then
+        case "$(readlink "$name")" in
+            "$source"|"/etc/$source") ;;
+            ../usr/lib/os-release|/usr/lib/os-release) [[ $name == os-release ]] || return 0 ;;
+            *) return 0 ;;
+        esac
+    elif [[ -e $name ]]; then
+        if [[ ! -f $name ]] || ! grep -Eq "$upstream" "$name"; then
+            echo "Keeping customized /etc/$name" >&2
+            return 0
+        fi
+    fi
+    ln -sfnT "$source" "$name"
+}
+link_identity os-release novae-release '^ID="?arch"?$'
+link_identity lsb-release novae-lsb-release '^DISTRIB_ID="?([Aa]rch|[Aa]rch ?[Ll]inux)"?$'
+link_identity issue novae-issue '^Arch Linux'

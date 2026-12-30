@@ -8,7 +8,7 @@ These instructions apply to the entire repository.
 - KDE Plasma is the supported desktop. NovaeDark is the default; NovaeLight remains available.
 - Use Archiso and build through GitHub Actions in `archlinux:latest`.
 - Preserve the supplied wallpaper and GRUB background byte-for-byte.
-- Calamares must deploy the CI-built embedded target filesystem. Never replace this with `pacstrap` or online bootstrap on the target machine.
+- Calamares must install offline from the single read-only Archiso filesystem. Keep the live session’s writable layer out of the installation source.
 - Never claim build, boot, installation, or upgrade tests passed unless actually executed.
 
 ## Preserve the repository
@@ -40,8 +40,9 @@ These instructions apply to the entire repository.
 - Do not claim pacman cannot overwrite files. Test package upgrades and configuration preservation.
 
 ## Installer and boot rules
-- Build the target root filesystem during CI and embed it in the ISO.
-- Calamares `unpackfs` must point to the exact image path in the ISO.
+- Stage the profile and overlay once. Let mkarchiso compress one shared system. Never embed a second OS image.
+- Calamares `unpackfs` must read `/run/archiso/bootmnt/novae/x86_64/airootfs.sfs`.
+- Create the shared live credentials at boot only. Remove live services, installer privileges and packages from the target. Restore the packaged kernel and disk preset before rebuilding the initramfs.
 - The installed target must receive Novae release/branding packages and boot configuration before first boot.
 - Do not add destructive custom partition scripts or silently erase user data.
 - Keep GRUB menu text away from the logo in the supplied background.
@@ -52,7 +53,7 @@ These instructions apply to the entire repository.
 - GitHub Actions must build in `archlinux:latest` using Archiso.
 - Trigger on pushes to `main` and `workflow_dispatch`.
 - Fail on errors and keep logs useful.
-- Generate SHA-256 checksums and upload ISO artifacts.
+- Generate SHA-256 checksums and publish the existing ZIP volumes to the tagged GitHub release.
 - Do not depend on files generated manually on a developer's computer.
 
 ## Required quality gates

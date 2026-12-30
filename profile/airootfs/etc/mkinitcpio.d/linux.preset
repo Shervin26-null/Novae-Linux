@@ -6,3 +6,4 @@ PRESETS=('archiso')
 
 archiso_config="/etc/mkinitcpio.conf.d/archiso.conf"
 archiso_image="/boot/initramfs-linux.img"
+archiso_options="-S autodetect"

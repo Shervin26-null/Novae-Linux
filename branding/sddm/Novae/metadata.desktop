@@ -8,3 +8,4 @@ Version=0.1
 Website=https://github.com/Shervin26-null/Novae-Linux
 MainScript=Main.qml
 ConfigFile=theme.conf
+QtVersion=6

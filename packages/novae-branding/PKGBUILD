@@ -1,14 +1,15 @@
 pkgname=novae-branding
 pkgver=0.1
-pkgrel=1
+pkgrel=2
 pkgdesc='Novae Linux desktop branding, themes, and artwork'
 url='https://github.com/Shervin26-null/Novae-Linux'
 arch=('any')
 license=('GPL-3.0-or-later')
-depends=('plasma-workspace' 'sddm' 'grub' 'aurorae' 'plymouth' 'kitty' 'fastfetch')
-backup=('etc/sddm.conf.d/10-novae.conf')
+depends=('plasma-workspace' 'sddm' 'grub' 'aurorae' 'plymouth' 'kitty' 'fastfetch' 'hicolor-icon-theme')
+backup=('etc/sddm.conf.d/10-novae.conf' 'etc/xdg/kcm-about-distrorc')
 package() {
   install -d "$pkgdir"
   cp -a "$startdir/payload/." "$pkgdir/"
+  chmod 0440 "$pkgdir/etc/sudoers.d/90-novae-wheel"
   chmod 0755 "$pkgdir/usr/bin/novae-theme" "$pkgdir/usr/bin/novae-first-login" "$pkgdir/usr/bin/novae-apply-system-config"
 }

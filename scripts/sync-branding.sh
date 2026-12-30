@@ -28,6 +28,15 @@ cp -a branding/sddm/Novae "$P/usr/share/sddm/themes/novae"
 install -Dm0644 branding/logos/novae-logo.svg "$P/usr/share/novae/novae-logo.svg"
 install -Dm0644 branding/logos/novae-logo.svg "$P/usr/share/pixmaps/novae-logo.svg"
 install -Dm0644 branding/logos/novae-logo.svg "$P/usr/share/icons/hicolor/scalable/apps/novae.svg"
+# The generated square logo is the only source for every hicolor raster.
+# Keep the original SVG assets available under their existing names.
+for size in 16 22 24 32 48 64 96 128 192 256 512; do
+  dir="$P/usr/share/icons/hicolor/${size}x${size}/apps"
+  install -d "$dir"
+  magick branding/logos/novae-linux.png -resize "${size}x${size}" -strip "PNG32:$dir/novae-linux.png"
+done
+install -Dm0644 "$P/usr/share/icons/hicolor/256x256/apps/novae-linux.png" "$P/usr/share/sddm/themes/novae/logo.png"
+install -Dm0644 branding/logos/kcm-about-distrorc "$P/etc/xdg/kcm-about-distrorc"
 install -Dm0644 branding/wallpapers/Novae/metadata.json "$P/usr/share/wallpapers/Novae/metadata.json"
 
 # Kitty and Fastfetch configuration for new accounts and global defaults.
@@ -41,6 +50,7 @@ install -Dm0644 fastfetch/config.jsonc "$P/usr/share/fastfetch/config.jsonc"
 install -Dm0644 fastfetch/config.jsonc "$P/etc/skel/.config/fastfetch/config.jsonc"
 
 # Default Plasma, KWin, SDDM, GRUB, Plymouth and OS defaults.
+cp -a branding/plasma-defaults/. "$P/etc/skel/.config/"
 install -Dm0644 branding/sddm/10-novae.conf "$P/etc/sddm.conf.d/10-novae.conf"
 chmod 0440 "$P/etc/sudoers.d/90-novae-wheel"
 chmod 0755 "$P/usr/bin/novae-theme" "$P/usr/bin/novae-first-login" "$P/usr/bin/novae-apply-system-config"

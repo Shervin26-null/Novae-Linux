@@ -3,10 +3,16 @@ base
 linux
 linux-firmware
 mkinitcpio
-archiso
 mkinitcpio-archiso
 mkinitcpio-nfs-utils
+nbd
+curl
 archlinux-keyring
+lsb-release
+hicolor-icon-theme
+systemsettings
+kinfocenter
+os-prober
 syslinux
 grub
 aurorae

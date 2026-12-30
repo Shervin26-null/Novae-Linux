@@ -8,9 +8,13 @@ fail() { echo "VALIDATION ERROR: $*" >&2; exit 1; }
 bash -n profile/profiledef.sh || fail "shell syntax: profile/profiledef.sh"
 while IFS= read -r -d '' script_file; do
     bash -n "$script_file" || fail "shell syntax: $script_file"
-done < <(find scripts profile/airootfs packages kitty -type f \
-    \( -name '*.sh' -o -name 'PKGBUILD' -o -path '*/novae-theme' \
-    -o -path '*/novae-first-login' -o -path '*/novae-apply-system-config' \) -print0)
+done < <(find scripts profile/airootfs packages kitty overlay -type d \
+    \( -name src -o -name pkg \) -prune -o -type f \
+    \( -name '*.sh' -o -name 'PKGBUILD' -o -name '*.preset' -o -name 'novae-identity' \
+    -o -path '*/usr/bin/novae-*' -o -path 'kitty/novae-theme' -o -path '*/mkinitcpio.conf.d/*.conf' \
+    -o \( -path '*/lib/novae-installer/*' ! -name live-packages \) \) -print0)
+bash scripts/check-hooks.sh || fail "initramfs hook regression"
+python3 scripts/check-overlay.py || fail "overlay checks"
 
 python3 - <<'PY'
 import ast
@@ -212,10 +216,6 @@ for p in [brand/"branding.desc", brand/"slideshow.qml",
     if not p.is_file():
         raise SystemExit(f"Missing Calamares source file {p}")
 
-unpack = (brand/"config/modules/unpackfs.conf").read_text()
-if "/opt/novae/novae-rootfs.squashfs" not in unpack:
-    raise SystemExit("Calamares is not pointed at the embedded Novae rootfs")
-
 calamares_text = "".join(
     p.read_text(errors="ignore") for p in brand.rglob("*")
     if p.is_file() and not p.is_symlink()
@@ -256,11 +256,15 @@ if command -v makepkg >/dev/null 2>&1; then
                 echo "ERROR: novae-builder user does not exist" >&2
                 exit 1
             }
-            runuser -u novae-builder -- sh -c                 "cd '$ROOT/packages/$package' && makepkg --printsrcinfo >/dev/null"
+            (cd "$ROOT/packages/$package" && runuser -u novae-builder -- makepkg --printsrcinfo >/dev/null)
         else
             (cd "$ROOT/packages/$package" && makepkg --printsrcinfo >/dev/null)
         fi
     done
+elif [[ "${NOVAE_BUILD_VALIDATION:-false}" == "true" ]]; then
+    fail "makepkg is required in the build container"
+else
+    echo "makepkg unavailable. Package metadata checks will run in Actions."
 fi
 
 if [[ "${NOVAE_BUILD_VALIDATION:-false}" == "true" ]]; then
@@ -275,8 +279,13 @@ if [[ "${NOVAE_BUILD_VALIDATION:-false}" == "true" ]]; then
     do
         [[ -s "$f" ]] || fail "missing generated asset: $f"
     done
-    [[ -s profile/airootfs/opt/novae/novae-rootfs.squashfs ]] \
-        || fail "embedded target filesystem is missing"
+    staged=work/archiso-profile
+    for f in grub/themes/novae/background.png grub/grub.cfg syslinux/splash.png \
+        airootfs/usr/local/lib/novae-installer/prepare-target airootfs/etc/mkinitcpio.d/linux.preset; do
+        [[ -s $staged/$f ]] || fail "missing staged file: $f"
+    done
+    cmp overlay/usr/local/lib/novae-installer/prepare-target "$staged/airootfs/usr/local/lib/novae-installer/prepare-target"
+    [[ ! -e $staged/airootfs/opt/novae/novae-rootfs.squashfs ]] || fail "duplicate OS image"
 fi
 
-echo "Validation completed."
+echo 'Validation completed.'

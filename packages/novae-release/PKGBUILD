@@ -1,12 +1,16 @@
 pkgname=novae-release
 pkgver=0.1
-pkgrel=1
+pkgrel=2
 pkgdesc='Novae Linux release identity metadata'
 url='https://github.com/Shervin26-null/Novae-Linux'
 arch=('any')
 license=('GPL-3.0-or-later')
-backup=('etc/novae-release' 'etc/novae-issue')
+depends=('lsb-release')
+backup=('etc/novae-release' 'etc/novae-lsb-release' 'etc/novae-issue')
 package() {
   install -Dm0644 "$startdir/os-release" "$pkgdir/etc/novae-release"
+  install -Dm0644 "$startdir/lsb-release" "$pkgdir/etc/novae-lsb-release"
+  install -Dm0755 "$startdir/novae-identity" "$pkgdir/usr/lib/novae/novae-identity"
+  install -Dm0644 "$startdir/95-novae-identity.hook" "$pkgdir/usr/share/libalpm/hooks/95-novae-identity.hook"
   install -Dm0644 "$startdir/issue" "$pkgdir/etc/novae-issue"
 }

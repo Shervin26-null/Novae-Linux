@@ -1,0 +1,7 @@
+DISTRIB_ID=Novae
+DISTRIB_RELEASE=0.1
+DISTRIB_CODENAME=rolling
+DISTRIB_DESCRIPTION="Novae Linux 0.1"
+# Optional Novae icon keys for consumers that understand them.
+DISTRIB_LOGO=novae-linux
+LOGO=novae-linux

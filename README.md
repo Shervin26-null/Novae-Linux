@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/logos/novae-logo.svg" alt="Novae Linux" width="180">
+<img src="branding/logos/novae-linux.png" alt="Novae Linux" width="180">
 
 # Novae Linux
 
@@ -43,7 +43,7 @@ Novae Linux uses Arch Linux packages and pacman internally. It is an independent
 - Fastfetch Novae logo and system identity configuration.
 - Separate `novae-release`, `novae-branding`, and `novae-calamares` package recipes.
 - Calamares branding, slideshow, settings, and module configuration.
-- GitHub Actions pipeline for Archiso builds and ISO/checksum artifacts.
+- GitHub Actions pipeline for Archiso builds and tagged releases and checksums.
 
 ## Repository layout
 
@@ -54,43 +54,58 @@ branding/                GRUB, SDDM, Plymouth, Calamares, logos, wallpapers
 fastfetch/               Fastfetch configuration and Novae logo
 kitty/                   Kitty themes and theme switcher
 packages/                Novae release, branding, and installer packages
-profile/                 Archiso live profile and filesystem overlay
+profile/                 Archiso boot profile and shared image setup
+overlay/                 Live session and Calamares target preparation
 scripts/                 CI build, branding sync, GRUB patch, validation
 themes/NovaeDark/         Plasma, Aurorae, Look-and-Feel, color scheme
 themes/NovaeLight/        Plasma, Aurorae, Look-and-Feel, color scheme
 ```
 
+## Live installer
+
+Boot the ISO and choose **Install Novae Linux** in the application launcher. The live desktop signs in automatically. Use the same credentials for the lock screen and the installer authorization prompt.
+
+| Live username | Live password |
+|---|---|
+| `novae` | `novae` |
+
+These credentials are public and belong only to the live session. Calamares asks you to create an account and choose a password for the installation. Test on a disposable disk first. Partitioning can erase data.
+
 ## Build through GitHub Actions
 
-No local build is required for the intended workflow.
+Push to `main` or select **Actions → Build Novae Linux ISO → Run workflow**. The workflow launches `archlinux:latest`, builds the packages, assembles one Archiso filesystem, and checks its contents. The build log reports both the shared filesystem size and the ISO size in bytes.
 
-1. Push the repository to the `main` branch.
-2. Open **Actions → Build Novae Linux ISO**.
-3. Select **Run workflow** for a manual build, or let a push to `main` trigger it.
-4. Inspect the complete job log if any step fails.
-5. Download the `novae-linux-iso` artifact from a successful run. It includes the ISO and SHA-256 checksum.
+A successful publication creates a [tagged release](https://github.com/Shervin26-null/Novae-Linux/releases) with the ZIP volumes and `SHA256SUMS`. Keep all volumes together, verify them with `sha256sum -c SHA256SUMS` and open the final `.zip` with a split-ZIP capable extractor such as 7-Zip. Extract the ISO before writing it to a USB drive.
 
-The workflow uses `archlinux:latest`, installs build dependencies, runs validation, calls `scripts/ci-build.sh`, and uploads the resulting ISO and checksum. The build script is the source of truth for root filesystem assembly and Archiso invocation.
+## One filesystem for live use and offline installation
 
-## Offline installation design
+The design follows [Pers-OS’s overlay approach](https://github.com/PersOS-Projects/Pers-OS/blob/main/build.sh). Novae stages its own packages, desktop, kernel presets and installer files. The [Calamares source](branding/calamares/config/modules/unpackfs.conf) uses the Novae directory on the boot medium.
 
-The intended install model embeds a complete Novae target filesystem in the ISO as `novae-rootfs.squashfs`. Calamares deploys that image using its `unpackfs` module rather than running `pacstrap` on the target or downloading an operating system during installation.
+1. `scripts/stage-profile.sh` combines the releng boot templates, `profile/airootfs` and `overlay/`. Archiso creates one `novae/x86_64/airootfs.sfs` with Zstandard level 15 and 1 MiB blocks.
+2. On live boot, a systemd service creates the temporary account and SDDM autologin in the writable layer. The installation source remains read-only.
+3. Calamares unpacks `/run/archiso/bootmnt/novae/x86_64/airootfs.sfs` onto the selected disk. Keep the installation medium connected throughout.
+4. A chrooted job removes live services, installer authorization and live-only packages. It restores the packaged kernel from `/usr/lib/modules`, selects a disk boot preset and initializes a fresh pacman keyring from local keys.
+5. Calamares creates the account, configures storage and generates the target initramfs and GRUB menu. A final check runs before unmounting the target.
 
-The CI build script assembles the target filesystem from the installed-system package set and Novae release/branding packages, then includes the filesystem image in the ISO. Live-only installer components are kept separate from the installed target.
+The system can be installed from the bundled contents. The build needs network access, as do later updates. See [validation status](VALIDATION.md) for what has been tested.
 
-A network connection should not be required to install the operating system from the ISO. Network access is still needed for later package updates and online tasks. Partitioning and bootloader behavior must be tested in virtual machines using supported firmware modes before release.
+## System logo
+
+The 1∶1 transparent [Novae logo](branding/logos/novae-linux.png) supplies 11 hicolor sizes from 16 to 512 pixels. The release package links `/etc/os-release` and `/etc/lsb-release` to Novae metadata. The freedesktop `LOGO` key selects the icon name `novae-linux`. The LSB file also includes the optional Novae extension `DISTRIB_LOGO`.
+
+KDE’s **About this System** module comes from `kinfocenter`. Its system-wide `/etc/xdg/kcm-about-distrorc` points directly to the 256-pixel icon. SDDM and Calamares use the same artwork.
 
 ## Artwork
 
 - `branding/wallpapers/novae-wallpaper.webp` — desktop wallpaper.
 - `branding/grub/novae-grub-background.webp` — GRUB background, also reused by the boot splash/login identity where configured.
-- `branding/previews/index.html` — offline gallery of high-resolution SVG previews for visual QA. SVG source remains editable and is the installed artwork.
+- `branding/previews/index.html` — offline gallery of high-resolution SVG previews for visual QA. The original SVG artwork remains editable.
 
 The supplied wallpaper and GRUB background are retained byte-for-byte. Update canonical artwork sources and run `scripts/sync-branding.sh` to propagate package payload copies.
 
 ## Validation
 
-From the repository root:
+Run the source checks from the repository root with Bash, Python 3 and PyYAML. Regenerating the icon sizes also requires ImageMagick 7.
 
 ```bash
 bash scripts/validate.sh
@@ -106,7 +121,7 @@ Do not describe a release as production-ready until all of these are recorded as
 - ISO checksum verifies.
 - ISO boots in a VM using UEFI and BIOS where supported.
 - Live KDE Plasma session starts and Novae branding is present.
-- Calamares completes an installation from the embedded target filesystem without network access.
+- Calamares completes an installation from the shared read-only filesystem without network access.
 - Installed system boots and retains NovaeDark, SDDM, GRUB, Plymouth, Kitty, Fastfetch, and wallpaper defaults.
 - Package upgrade testing confirms Novae-owned files remain managed by Novae packages and upstream upgrades do not silently erase branding.
 

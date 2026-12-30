@@ -8,8 +8,13 @@ install_dir="novae"
 buildmodes=('iso')
 bootmodes=('bios.syslinux' 'uefi.grub')
 arch="x86_64"
+airootfs_image_type="squashfs"
+airootfs_image_tool_options=(-comp zstd -Xcompression-level 15 -b 1M)
 file_permissions=(
-  ["/etc/shadow"]="0:0:400"
   ["/root"]="0:0:750"
+  ["/usr/local/lib/novae-installer/live-user"]="0:0:755"
+  ["/usr/local/lib/novae-installer/launch"]="0:0:755"
+  ["/usr/local/lib/novae-installer/prepare-target"]="0:0:755"
+  ["/usr/local/lib/novae-installer/finish-target"]="0:0:755"
 )
 pacman_conf="pacman.conf"

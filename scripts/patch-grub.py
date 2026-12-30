@@ -10,7 +10,7 @@ if len(sys.argv) != 2:
 path = pathlib.Path(sys.argv[1])
 text = path.read_text()
 
-theme = '    set theme="${prefix}/themes/novae/theme.txt"'
+theme = '    set theme="/boot/grub/themes/novae/theme.txt"'
 
 if 'themes/novae/theme.txt' not in text:
     pattern = re.compile(
@@ -32,7 +32,7 @@ if 'themes/novae/theme.txt' not in text:
         and "themes/novae/theme.txt" not in line
     ]
 
-    for required in ("insmod all_video", "insmod gfxterm"):
+    for required in ("insmod all_video", "insmod gfxterm", "insmod gfxmenu", "insmod png"):
         if not any(line.strip() == required for line in lines):
             lines.append(indent + "    " + required)
 
@@ -44,6 +44,7 @@ if 'themes/novae/theme.txt' not in text:
 
     lines.append(indent + "    terminal_output gfxterm")
     lines.append(indent + theme)
+    lines.append(indent + "    export theme")
 
     replacement = (
         indent + 'if loadfont "${prefix}/fonts/unicode.pf2" ; then\n'

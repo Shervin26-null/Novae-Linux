@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Executed after bootloader, before the target is unmounted.
+set -Eeuo pipefail
+base=/usr/local/lib/novae-installer
+source "$base/target-guard"
+[[ -f "$base/prepared" ]] || fail "Target preparation did not run"
+for f in /boot/vmlinuz-linux /boot/initramfs-linux.img /boot/grub/grub.cfg \
+         /usr/share/icons/hicolor/256x256/apps/novae-linux.png \
+         /etc/xdg/kcm-about-distrorc /etc/lsb-release; do
+    [[ -s $f ]] || fail "Missing $f"
+done
+grub-script-check /boot/grub/grub.cfg
+grep -q 'vmlinuz-linux' /boot/grub/grub.cfg || fail "GRUB has no Linux boot entry"
+# Read only the active configuration. Do not execute data from the archive.
+conf=$(lsinitcpio -c /boot/initramfs-linux.img)
+if grep -Eq '^[[:space:]]*HOOKS=.*\b(autodetect|archiso[a-z_]*)\b' <<<"$conf"; then
+    fail "The installed initramfs contains a live or host-specific hook"
+fi
+for f in /etc/mkinitcpio.conf.d/archiso.conf /etc/systemd/system/novae-live-user.service \
+         /etc/sddm.conf.d/20-live-autologin.conf /usr/bin/calamares \
+         /usr/share/applications/novae-installer.desktop /etc/sudoers.d/99-novae-live; do
+    [[ ! -e $f ]] || fail "Live-only file remains on disk: $f"
+done
+pacman -Q novae-branding novae-release linux >/dev/null
+# Only remove this bounded, installer-specific directory after all checks.
+rm -rf -- /usr/local/lib/novae-installer
