@@ -39,6 +39,13 @@ These instructions apply to the entire repository.
 - Prefer upstream-supported drop-in configuration directories.
 - Do not claim pacman cannot overwrite files. Test package upgrades and configuration preservation.
 
+## Kernel rules
+
+- Maintain `kernel/linux-novae/PKGBUILD` and `kernel/linux-novae-firmware/PKGBUILD`. Build the runtime and headers from the same Kbuild output. Update the source digest and both local file digests as needed.
+- Keep the signed package configuration as the hardware baseline. Never derive it from the Actions host. Keep both Intel and AMD KVM modules available.
+- Use `linux-novae` in both mkinitcpio presets, both boot menus and Calamares. Keep all three kernel packages in the shared filesystem and out of `live-packages`.
+- Run the source tests and retain the CI checks of packaged modules, an external module build, and a QEMU boot. A kernel probe reaching PID 1 does not establish that the full ISO or installer works.
+
 ## Installer and boot rules
 - Stage the profile and overlay once. Let mkarchiso compress one shared system. Never embed a second OS image.
 - Calamares `unpackfs` must read `/run/archiso/bootmnt/novae/x86_64/airootfs.sfs`.

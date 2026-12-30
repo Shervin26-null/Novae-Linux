@@ -11,3 +11,6 @@ __pycache__/
 *.py[cod]
 packages/*/pkg/
 packages/*/src/
+kernel/*/pkg/
+kernel/*/src/
+kernel/*/linux-*.tar.xz

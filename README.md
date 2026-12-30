@@ -8,7 +8,7 @@
 
 A KDE Plasma desktop distribution with a custom visual identity, Archiso-based live media, and an offline-first Calamares installation design.
 
-[Build workflow](.github/workflows/build-iso.yml) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
+[Build workflow](.github/workflows/build-iso.yml) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
 
 </div>
 
@@ -25,6 +25,7 @@ A KDE Plasma desktop distribution with a custom visual identity, Archiso-based l
 | Version | `0.1` |
 | Release model | Rolling |
 | Build system | Archiso |
+| Kernel | Linux 7.3.11 · `linux-novae` · x86-64 |
 | Build container | `archlinux:latest` |
 | Desktop | KDE Plasma |
 | Display manager | SDDM |
@@ -36,6 +37,7 @@ Novae Linux uses Arch Linux packages and pacman internally. It is an independent
 
 ## Features
 
+- Source-built x86-64 kernel with Intel and AMD KVM, matching module headers, firmware and CPU microcode.
 - KDE Plasma live desktop profile.
 - NovaeDark and NovaeLight theme source, including color schemes, Plasma desktop-theme assets, Aurorae window decorations, and Plasma Look-and-Feel metadata.
 - Custom GRUB theme, Plymouth theme, SDDM theme, wallpaper, logos, and application icon assets.
@@ -52,6 +54,7 @@ Novae Linux uses Arch Linux packages and pacman internally. It is an independent
 AGENTS.md                Contributor and coding-agent rules
 branding/                GRUB, SDDM, Plymouth, Calamares, logos, wallpapers
 fastfetch/               Fastfetch configuration and Novae logo
+kernel/                  Linux source recipe, configuration, firmware and tests
 kitty/                   Kitty themes and theme switcher
 packages/                Novae release, branding, and installer packages
 profile/                 Archiso boot profile and shared image setup
@@ -73,9 +76,15 @@ These credentials are public and belong only to the live session. Calamares asks
 
 ## Build through GitHub Actions
 
-Push to `main` or select **Actions → Build Novae Linux ISO → Run workflow**. The workflow launches `archlinux:latest`, builds the packages, assembles one Archiso filesystem, and checks its contents. The build log reports both the shared filesystem size and the ISO size in bytes.
+Push to `main` or select **Actions → Build Novae Linux ISO → Run workflow**. The workflow starts a dedicated kernel job in `archlinux:latest`. It builds the packages, tests the headers with a small external module and boots the kernel in QEMU. The ISO job downloads the packages from that same run, checks the hashes, and assembles one Archiso filesystem. The first job compiles thousands of drivers and may take much longer than the desktop build. The build log reports both the shared filesystem size and the ISO size in bytes.
 
 A successful publication creates a [tagged release](https://github.com/Shervin26-null/Novae-Linux/releases) with the ZIP volumes and `SHA256SUMS`. Keep all volumes together, verify them with `sha256sum -c SHA256SUMS` and open the final `.zip` with a split-ZIP capable extractor such as 7-Zip. Extract the ISO before writing it to a USB drive.
+
+## Novae kernel
+
+The live session and the installed system use the same `linux-novae` package. The build also installs `linux-novae-headers` and `linux-novae-firmware`. The firmware package pulls in vendor files through pacman, including Intel and AMD microcode. Both VM host drivers are modules. KVM requires compatible hardware and virtualization enabled in the machine’s firmware.
+
+The [kernel guide](kernel/README.md) covers driver selection, the configuration checks and upgrades. Each kernel job publishes a separate Actions artifact with the three pacman packages, resolved kernel configuration and checksums. Novae currently has no public package repository for kernel updates. Maintainers need to advance the source pin and users need to install new kernel packages together.
 
 ## One filesystem for live use and offline installation
 
@@ -84,7 +93,7 @@ Novae uses its own overlay-based build approach. It stages its own packages, des
 1. `scripts/stage-profile.sh` combines the releng boot templates, `profile/airootfs` and `overlay/`. Archiso creates one `novae/x86_64/airootfs.sfs` with Zstandard level 15 and 1 MiB blocks.
 2. On live boot, a systemd service creates the temporary account and SDDM autologin in the writable layer. The installation source remains read-only.
 3. Calamares unpacks `/run/archiso/bootmnt/novae/x86_64/airootfs.sfs` onto the selected disk. Keep the installation medium connected throughout.
-4. A chrooted job removes live services, installer authorization and live-only packages. It restores the packaged kernel from `/usr/lib/modules`, selects a disk boot preset and initializes a fresh pacman keyring from local keys.
+4. A chrooted job removes live services, installer authorization and live-only packages. It restores `/boot/vmlinuz-linux-novae` from `/usr/lib/modules`, selects a disk boot preset and initializes a fresh pacman keyring from local keys.
 5. Calamares creates the account, configures storage and generates the target initramfs and GRUB menu. A final check runs before unmounting the target.
 
 The system can be installed from the bundled contents. The build needs network access, as do later updates. See [validation status](VALIDATION.md) for what has been tested.

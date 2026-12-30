@@ -1,0 +1,20 @@
+pkgbase = linux-novae-firmware
+	pkgdesc = Novae hardware firmware, CPU microcode and laptop audio firmware
+	pkgver = 1
+	pkgrel = 1
+	url = https://github.com/Shervin26-null/Novae-Linux
+	arch = x86_64
+	license = GPL-3.0-or-later
+	depends = linux-firmware
+	depends = linux-firmware-marvell
+	depends = linux-firmware-qlogic
+	depends = amd-ucode
+	depends = intel-ucode
+	depends = sof-firmware
+	depends = alsa-firmware
+	optdepends = linux-firmware-mellanox: Mellanox Spectrum switches
+	optdepends = linux-firmware-nfp: Netronome network processors
+	optdepends = linux-firmware-liquidio: Cavium LiquidIO adapters
+	optdepends = linux-firmware-qcom: additional Qualcomm devices
+
+pkgname = linux-novae-firmware

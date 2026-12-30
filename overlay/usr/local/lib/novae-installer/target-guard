@@ -6,6 +6,6 @@ case "$(stat -f -c %T /)" in
     ext2/ext3|ext4|btrfs|xfs|f2fs) ;;
     *) fail "Unexpected root filesystem. Refusing to modify live media." ;;
 esac
-[[ -f /usr/local/lib/novae-installer/linux.preset && -f /etc/novae-release ]] ||
+[[ -f /usr/local/lib/novae-installer/linux-novae.preset && -f /etc/novae-release ]] ||
     fail "Missing Novae installation files"
 grep -qx 'ID=novae' /etc/os-release || fail "Unexpected system identity"

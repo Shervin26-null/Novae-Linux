@@ -1,0 +1,19 @@
+# Vendor packages retain ownership of their blobs and licence files.
+pkgname=linux-novae-firmware
+pkgver=1
+pkgrel=1
+pkgdesc='Novae hardware firmware, CPU microcode and laptop audio firmware'
+arch=(x86_64)
+url='https://github.com/Shervin26-null/Novae-Linux'
+license=('GPL-3.0-or-later')
+depends=(linux-firmware linux-firmware-marvell linux-firmware-qlogic
+         amd-ucode intel-ucode sof-firmware alsa-firmware)
+optdepends=('linux-firmware-mellanox: Mellanox Spectrum switches'
+            'linux-firmware-nfp: Netronome network processors'
+            'linux-firmware-liquidio: Cavium LiquidIO adapters'
+            'linux-firmware-qcom: additional Qualcomm devices')
+
+package() {
+    install -d "$pkgdir/usr/share/linux-novae"
+    printf '%s\n' "${depends[@]}" > "$pkgdir/usr/share/linux-novae/firmware-packages"
+}

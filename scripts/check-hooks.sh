@@ -3,17 +3,17 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 (
-    source profile/airootfs/etc/mkinitcpio.d/linux.preset
-    [[ ${PRESETS[*]} == archiso && $archiso_options == '-S autodetect' &&
-       $archiso_image == /boot/initramfs-linux.img ]]
+    source profile/airootfs/etc/mkinitcpio.d/linux-novae.preset
+    [[ $ALL_kver == /boot/vmlinuz-linux-novae && ${PRESETS[*]} == archiso && $archiso_options == '-S autodetect' &&
+       $archiso_image == /boot/initramfs-linux-novae.img ]]
     source "profile/airootfs$archiso_config"
     [[ " ${HOOKS[*]} " == *' archiso '* && " ${HOOKS[*]} " == *' plymouth '* &&
        " ${HOOKS[*]} " != *' autodetect '* ]]
 )
 base=overlay/usr/local/lib/novae-installer
-source "$base/linux.preset"
-[[ ${PRESETS[*]} == default && $default_options == '-S autodetect' &&
-   $default_image == /boot/initramfs-linux.img && ! -v default_config && ! -v ALL_config ]]
+source "$base/linux-novae.preset"
+[[ $ALL_kver == /boot/vmlinuz-linux-novae && ${PRESETS[*]} == default && $default_options == '-S autodetect' &&
+   $default_image == /boot/initramfs-linux-novae.img && ! -v default_config && ! -v ALL_config ]]
 source "$base/mkinitcpio.conf"
 [[ " ${HOOKS[*]} " != *' autodetect '* && " ${HOOKS[*]} " != *' archiso '* ]]
 for backend in systemd udev; do

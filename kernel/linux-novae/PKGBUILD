@@ -1,0 +1,100 @@
+# The runtime and headers must come from the same Kbuild output directory.
+pkgbase=linux-novae
+pkgname=(linux-novae linux-novae-headers)
+pkgver=7.3.11
+pkgrel=1
+arch=(x86_64)
+url='https://www.kernel.org/'
+license=('GPL-2.0-only')
+makedepends=(base-devel bc cpio gettext kmod libelf linux-headers openssl pahole
+             perl python rust rust-bindgen rust-src tar xxhash xz zlib zstd)
+options=(!strip !debug !lto !buildflags)
+source=("https://cdn.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/linux-$pkgver.tar.xz"
+        novae.config config.py)
+sha256sums=('8113b22d40f3b971283e134e5c666b3ad7f3874d9c1e9bbc0356ca3ff6cfc65e'
+            'b6e1954b35d3772412c172168fd42c7562f60c6e35a2b38c7b1077138b4fd8be'
+            '456a9b76205de57d78beb4d9cd7a60554b4880ecf269c275bfa117719e98567c')
+
+# Do not append the repository's git state to the kernel ABI.
+export LOCALVERSION=''
+export KBUILD_BUILD_USER=novae KBUILD_BUILD_HOST=builder
+export KBUILD_BUILD_VERSION="$pkgrel"
+_kver="$pkgver-novae-$pkgrel"
+
+prepare() {
+    cd "$srcdir/linux-$pkgver"
+    # The config is supplied by the signed build-only package, never by uname
+    # or /proc/config.gz (those describe the Actions host).
+    local -a seeds
+    mapfile -t seeds < <(pacman -Qql linux-headers | grep -E '^/usr/lib/modules/[^/]+/build/\.config$')
+    if (( ${#seeds[@]} != 1 )) || [[ ! -s ${seeds[0]} ]]; then
+        echo 'Expected exactly one x86_64 kernel config in linux-headers' >&2
+        return 1
+    fi
+    pacman -Q linux-headers gcc binutils rust > "$srcdir/build-inputs"
+    sha256sum "${seeds[0]}" >> "$srcdir/build-inputs"
+    cat "$srcdir/build-inputs"
+    python3 "$srcdir/config.py" "$srcdir/novae.config" .config "$pkgrel" --seed "${seeds[0]}"
+    make -s olddefconfig
+    python3 "$srcdir/config.py" "$srcdir/novae.config" .config "$pkgrel"
+    local actual
+    actual=$(make -s kernelrelease)
+    if [[ $actual != "$_kver" ]]; then
+        echo "Expected kernel $_kver, got $actual" >&2
+        return 1
+    fi
+}
+
+build() {
+    cd "$srcdir/linux-$pkgver"
+    export KBUILD_BUILD_TIMESTAMP="$(date -Ru -d "@$SOURCE_DATE_EPOCH")"
+    echo "Compiling Linux $_kver and its distribution-wide driver set"
+    make -s -j"$(nproc)" bzImage modules
+}
+
+check() {
+    cd "$srcdir/linux-$pkgver"
+    python3 "$srcdir/config.py" "$srcdir/novae.config" .config "$pkgrel"
+    [[ -s arch/x86/boot/bzImage && -s Module.symvers && $(< include/config/kernel.release) == "$_kver" ]]
+}
+
+package_linux-novae() {
+    pkgdesc='Novae Linux kernel and x86_64 hardware drivers'
+    depends=(coreutils kmod mkinitcpio linux-novae-firmware)
+    optdepends=('linux-novae-headers: build external kernel modules')
+    provides=(VIRTUALBOX-GUEST-MODULES WIREGUARD-MODULE)
+    cd "$srcdir/linux-$pkgver"
+    local modules="$pkgdir/usr/lib/modules/$_kver"
+    # kmod's transaction hook generates the installed module indexes. Kbuild
+    # strips before signing and compressing. Never re-strip a signed module.
+    make -s -j"$(nproc)" INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 DEPMOD=/usr/bin/true modules_install
+    rm -f -- "$modules/build" "$modules/source"
+    install -Dm644 arch/x86/boot/bzImage "$modules/vmlinuz"
+    printf '%s\n' "$pkgbase" > "$modules/pkgbase"
+    install -Dm644 .config "$pkgdir/usr/share/linux-novae/config"
+    install -Dm644 "$srcdir/build-inputs" "$pkgdir/usr/share/linux-novae/build-inputs"
+    printf '%s  linux-%s.tar.xz\n' "${sha256sums[0]}" "$pkgver" > "$pkgdir/usr/share/linux-novae/source.sha256"
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+    install -Dm644 LICENSES/preferred/GPL-2.0 "$pkgdir/usr/share/licenses/$pkgname/GPL-2.0"
+}
+
+package_linux-novae-headers() {
+    pkgdesc='Matching Kbuild headers and tools for the Novae Linux kernel'
+    depends=("linux-novae=$pkgver-$pkgrel" binutils glibc libelf openssl xxhash zlib zstd)
+    optdepends=('base-devel: compiler and tools for external modules' 'dkms: automatic rebuilds')
+    cd "$srcdir/linux-$pkgver"
+    local dest="$pkgdir/usr/lib/modules/$_kver/build"
+    # Use Linux's packaging helper to include generated headers and the
+    # compiled modpost, fixdep, objtool, symbol versions and architecture files.
+    srctree=. SRCARCH=x86 CC=gcc HOSTCC=gcc sh scripts/package/install-extmod-build "$dest"
+    install -m644 .config System.map "$dest/"
+    # Some out-of-tree drivers also consult Kconfig and private driver headers.
+    find . -name 'Kconfig*' -type f -exec cp --parents -t "$dest" -- {} +
+    find drivers -type f -name '*.h' -exec cp --parents -t "$dest" -- {} +
+    if grep -qx CONFIG_RUST=y .config; then
+        find rust -type f \( -name '*.rmeta' -o -name '*.so' -o -name '*.rs' \) \
+            -exec cp --parents -t "$dest" -- {} +
+    fi
+    install -d "$pkgdir/usr/src"
+    ln -s "../lib/modules/$_kver/build" "$pkgdir/usr/src/linux-$_kver"
+}

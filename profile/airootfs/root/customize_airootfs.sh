@@ -40,4 +40,5 @@ mapfile -t live_only < /usr/local/lib/novae-installer/live-packages
 pacman -R --print --print-format '%n' -- "${live_only[@]}"
 # Refresh after selecting the Novae Plymouth theme. The preset also governs
 # the first image generated during pacman's kernel transaction.
-mkinitcpio -p linux
+mkinitcpio -p linux-novae
+/usr/local/lib/novae-installer/check-kernel

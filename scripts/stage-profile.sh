@@ -10,6 +10,9 @@ install -d "$dest"
 cp -a "$releng"/{pacman.conf,grub,syslinux} "$dest/"
 cp -a profile/{profiledef.sh,packages.x86_64,airootfs} "$dest/"
 cp -a overlay/. "$dest/airootfs/"
+install -Dm755 kernel/check-system.sh "$dest/airootfs/usr/local/lib/novae-installer/check-kernel"
+# Ignore an obsolete preset if this archive was unpacked over a previous checkout.
+rm -f -- "$dest/airootfs/etc/mkinitcpio.d/linux.preset" "$dest/airootfs/usr/local/lib/novae-installer/linux.preset"
 chmod 0755 "$dest/airootfs/root/customize_airootfs.sh" \
     "$dest/airootfs/usr/local/lib/novae-installer/"{live-user,launch,prepare-target,finish-target}
 install -d "$dest/grub/themes/novae"
@@ -19,4 +22,5 @@ python3 scripts/patch-grub.py "$dest/grub/grub.cfg"
 for cfg in "$dest/syslinux/"*.cfg "$dest/grub/"*.cfg; do
     sed -i -e 's/Arch Linux/Novae Linux/g' -e 's/ArchISO/Novae Live/g' "$cfg"
 done
+bash kernel/boot-menus.sh "$dest/grub" "$dest/syslinux" patch
 magick branding/grub/novae-grub-background.webp -resize '640x480!' -strip "PNG24:$dest/syslinux/splash.png"

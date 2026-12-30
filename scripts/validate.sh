@@ -8,13 +8,14 @@ fail() { echo "VALIDATION ERROR: $*" >&2; exit 1; }
 bash -n profile/profiledef.sh || fail "shell syntax: profile/profiledef.sh"
 while IFS= read -r -d '' script_file; do
     bash -n "$script_file" || fail "shell syntax: $script_file"
-done < <(find scripts profile/airootfs packages kitty overlay -type d \
+done < <(find scripts profile/airootfs packages kitty overlay kernel -type d \
     \( -name src -o -name pkg \) -prune -o -type f \
     \( -name '*.sh' -o -name 'PKGBUILD' -o -name '*.preset' -o -name 'novae-identity' \
     -o -path '*/usr/bin/novae-*' -o -path 'kitty/novae-theme' -o -path '*/mkinitcpio.conf.d/*.conf' \
     -o \( -path '*/lib/novae-installer/*' ! -name live-packages \) \) -print0)
 bash scripts/check-hooks.sh || fail "initramfs hook regression"
 python3 scripts/check-overlay.py || fail "overlay checks"
+python3 kernel/tests/test_kernel.py || fail "kernel integration tests"
 
 python3 - <<'PY'
 import ast
@@ -250,15 +251,15 @@ do
 done
 
 if command -v makepkg >/dev/null 2>&1; then
-    for package in novae-branding novae-release novae-calamares; do
+    for package in packages/novae-branding packages/novae-release packages/novae-calamares kernel/linux-novae kernel/linux-novae-firmware; do
         if [[ "$EUID" -eq 0 ]]; then
             id novae-builder >/dev/null 2>&1 || {
                 echo "ERROR: novae-builder user does not exist" >&2
                 exit 1
             }
-            (cd "$ROOT/packages/$package" && runuser -u novae-builder -- makepkg --printsrcinfo >/dev/null)
+            (cd "$ROOT/$package" && runuser -u novae-builder -- makepkg --printsrcinfo >/dev/null)
         else
-            (cd "$ROOT/packages/$package" && makepkg --printsrcinfo >/dev/null)
+            (cd "$ROOT/$package" && makepkg --printsrcinfo >/dev/null)
         fi
     done
 elif [[ "${NOVAE_BUILD_VALIDATION:-false}" == "true" ]]; then
@@ -281,9 +282,11 @@ if [[ "${NOVAE_BUILD_VALIDATION:-false}" == "true" ]]; then
     done
     staged=work/archiso-profile
     for f in grub/themes/novae/background.png grub/grub.cfg syslinux/splash.png \
-        airootfs/usr/local/lib/novae-installer/prepare-target airootfs/etc/mkinitcpio.d/linux.preset; do
+        airootfs/usr/local/lib/novae-installer/prepare-target airootfs/etc/mkinitcpio.d/linux-novae.preset airootfs/usr/local/lib/novae-installer/check-kernel; do
         [[ -s $staged/$f ]] || fail "missing staged file: $f"
     done
+    bash kernel/boot-menus.sh "$staged/grub" "$staged/syslinux" check
+    cmp kernel/check-system.sh "$staged/airootfs/usr/local/lib/novae-installer/check-kernel"
     cmp overlay/usr/local/lib/novae-installer/prepare-target "$staged/airootfs/usr/local/lib/novae-installer/prepare-target"
     [[ ! -e $staged/airootfs/opt/novae/novae-rootfs.squashfs ]] || fail "duplicate OS image"
 fi

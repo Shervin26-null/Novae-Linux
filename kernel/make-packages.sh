@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# makepkg must never run as root. The preceding job step installs the toolchain.
+set -Eeuo pipefail
+trap 'rc=$?; echo "Novae package build failed on line $LINENO (exit $rc)" >&2; exit "$rc"' ERR
+(( EUID != 0 )) || { echo "Use the unprivileged build account." >&2; exit 1; }
+: "${PKGDEST:?package directory required}"
+work=$1
+root=$2
+python3 "$root/kernel/tests/test_kernel.py"
+for package in linux-novae-firmware linux-novae; do
+    cd "$work/$package"
+    makepkg --printsrcinfo > "$work/$package.srcinfo"
+    mapfile -t makedeps < <(awk '$1 == "makedepends" {print $3}' "$work/$package.srcinfo")
+    if (( ${#makedeps[@]} )); then pacman -T -- "${makedeps[@]}"; fi
+    makepkg --noconfirm --cleanbuild --clean --nodeps
+done
+cd "$PKGDEST"
+bash "$root/kernel/test-packages.sh" "$work" "$PKGDEST"
+bash "$root/kernel/tests/boot.sh" "$work/test-root/usr/lib/modules/$(<kernel.release)/vmlinuz" "$(<kernel.release)" "$work/qemu"
+sha256sum ./*.pkg.tar.zst kernel.config kernel.release build-inputs > SHA256SUMS
+bash "$root/kernel/check-bundle.sh" "$PKGDEST"

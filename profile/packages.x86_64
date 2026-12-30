@@ -1,7 +1,8 @@
 # Archiso runtime and boot infrastructure
 base
-linux
-linux-firmware
+linux-novae
+linux-novae-headers
+linux-novae-firmware
 mkinitcpio
 mkinitcpio-archiso
 mkinitcpio-nfs-utils
@@ -19,6 +20,7 @@ aurorae
 efibootmgr
 squashfs-tools
 rsync
+diffutils
 
 # KDE Plasma live desktop
 networkmanager
@@ -48,8 +50,6 @@ xorg-xwayland
 mesa
 vulkan-radeon
 vulkan-intel
-intel-ucode
-amd-ucode
 noto-fonts
 noto-fonts-emoji
 ttf-dejavu

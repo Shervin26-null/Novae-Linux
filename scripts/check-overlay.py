@@ -74,13 +74,14 @@ for name, script in [("shellprocess", "prepare-target"), ("novae-finish", "finis
     check("target-guard" in (installer/script).read_text(), "missing chroot guard")
 check("autodetect" in yaml_file(cal/"modules/initcpiocfg.conf")["hooks"]["remove"],
       "Calamares must remove autodetect")
-check(yaml_file(cal/"modules/initcpio.conf")["kernel"] == "linux", "unexpected kernel")
+check(yaml_file(cal/"modules/initcpio.conf")["kernel"] == "linux-novae", "unexpected kernel")
 for script in ("live-user", "launch", "prepare-target", "finish-target"):
     check((installer/script).stat().st_mode & 0o111, f"non-executable {script}")
 packages = {line.strip() for line in Path("profile/packages.x86_64").read_text().splitlines()
             if line.strip() and not line.startswith("#")}
 removed = set((installer/"live-packages").read_text().splitlines())
-kept = {"linux", "linux-firmware", "mkinitcpio", "grub", "efibootmgr", "plymouth",
+check(not {"linux", "linux-headers"} & packages, "stock kernel in live package list")
+kept = {"linux-novae", "linux-novae-headers", "linux-novae-firmware", "mkinitcpio", "grub", "efibootmgr", "plymouth",
         "novae-branding", "novae-release", "networkmanager", "sudo", "lsb-release",
         "hicolor-icon-theme", "kinfocenter", "systemsettings", "sddm", "plasma-workspace",
         "kitty", "fastfetch"}
@@ -120,7 +121,8 @@ check(dropin["Unit"]["After"] == dropin["Unit"]["Requires"] == "novae-live-user.
 check(config(brand/"etc/skel/.config/kdeglobals")["General"]["ColorScheme"] == "NovaeDark",
       "missing new-account default")
 workflow = yaml.load(Path(".github/workflows/build-iso.yml").read_text(), Loader=yaml.BaseLoader)
-for step in workflow["jobs"]["build"]["steps"]:
+check(workflow["jobs"]["build"]["needs"] == "kernel", "kernel job must precede ISO")
+for step in (s for job in workflow["jobs"].values() for s in job["steps"]):
     if "run" in step:
         subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
 print(f"Shared system {src}, target cleanup, workflow and {w}x{h} logo with 11 icon sizes passed.")

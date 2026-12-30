@@ -1,9 +1,9 @@
 # Novae Linux kernel preset
 
-ALL_kver="/boot/vmlinuz-linux"
+ALL_kver="/boot/vmlinuz-linux-novae"
 
 PRESETS=('archiso')
 
 archiso_config="/etc/mkinitcpio.conf.d/archiso.conf"
-archiso_image="/boot/initramfs-linux.img"
+archiso_image="/boot/initramfs-linux-novae.img"
 archiso_options="-S autodetect"
