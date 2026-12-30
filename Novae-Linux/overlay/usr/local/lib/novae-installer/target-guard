@@ -1,0 +1,11 @@
+# Sourced only by the two chrooted Calamares jobs.
+fail() { printf 'Novae install: %s\n' "$*" >&2; exit 1; }
+[[ $EUID -eq 0 ]] && systemd-detect-virt --chroot ||
+    fail "Refusing to modify a system outside the target chroot"
+case "$(stat -f -c %T /)" in
+    ext2/ext3|ext4|btrfs|xfs|f2fs) ;;
+    *) fail "Unexpected root filesystem. Refusing to modify live media." ;;
+esac
+[[ -f /usr/local/lib/novae-installer/linux-novae.preset && -f /etc/novae-release ]] ||
+    fail "Missing Novae installation files"
+grep -qx 'ID=novae' /etc/os-release || fail "Unexpected system identity"

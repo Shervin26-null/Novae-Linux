@@ -49,7 +49,7 @@ class KernelTests(unittest.TestCase):
         config.audit(settings, FRAGMENT, 9)
         self.assertEqual(settings["USB"], "y")
         self.assertEqual(settings["FIXTURE_4099"], "m")
-        for key in ("BINFMT_MISC", "MOUNT_NS", "CGROUPS", "CGROUP_PIDS",
+        for key in ("BINFMT_MISC", "NAMESPACES", "CGROUPS", "CGROUP_PIDS",
                     "CGROUP_BPF", "PSI", "SECURITY_APPARMOR",
                     "SECURITY_SELINUX", "SECURITY_LANDLOCK", "AUDIT",
                     "NF_TABLES", "NF_NAT", "VETH", "OVERLAY_FS"):

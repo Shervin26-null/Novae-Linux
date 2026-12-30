@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Run only at boot, in the writable live overlay. The read-only installation
+# source never contains this account, its home directory or its password hash.
+set -euo pipefail
+[[ -d /run/archiso && $(stat -f -c %T /) == overlayfs ]] || exit 1
+if ! id -u novae >/dev/null 2>&1; then
+    useradd --create-home --groups wheel --shell /bin/bash novae
+fi
+printf '%s\n' 'novae:novae' | chpasswd --crypt-method SHA512
+install -d /etc/sddm.conf.d
+cat >/etc/sddm.conf.d/20-live-autologin.conf <<'SDDM'
+[Autologin]
+User=novae
+Session=plasma.desktop
+Relogin=false
+SDDM

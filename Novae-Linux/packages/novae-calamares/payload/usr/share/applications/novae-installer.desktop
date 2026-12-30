@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Novae Linux
+Comment=Install Novae Linux to your computer
+Exec=pkexec /usr/local/lib/novae-installer/launch
+Icon=novae-linux
+Terminal=false
+Categories=System;
