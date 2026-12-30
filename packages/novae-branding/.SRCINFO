@@ -1,7 +1,8 @@
 pkgbase = novae-branding
 	pkgdesc = Novae Linux desktop branding, themes, and artwork
 	pkgver = 0.1
-	pkgrel = 3
+	pkgrel = 4
+	depends = fish
 	url = https://github.com/Shervin26-null/Novae-Linux
 	arch = any
 	license = GPL-3.0-or-later

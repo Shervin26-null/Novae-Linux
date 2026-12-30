@@ -23,6 +23,30 @@ for f in /etc/mkinitcpio.conf.d/archiso.conf /etc/systemd/system/novae-live-user
     [[ ! -e $f ]] || fail "Live-only file remains on disk: $f"
 done
 pacman -Q novae-branding novae-release >/dev/null
+
+# NOVAE_DEFAULT_FISH_SHELL
+# Configure the installed desktop user's login shell.
+if [[ ! -x /usr/bin/fish ]]; then
+    fail "Fish is not installed in the target system"
+fi
+
+grep -qxF /usr/bin/fish /etc/shells ||     echo /usr/bin/fish >> /etc/shells
+
+found_user=false
+
+while IFS=: read -r username _ uid _ _ home _; do
+    if [[ "$uid" =~ ^[0-9]+$ ]] &&
+       (( uid >= 1000 && uid < 60000 )) &&
+       [[ "$home" == /home/* ]]; then
+        usermod --shell /usr/bin/fish "$username"
+        found_user=true
+    fi
+done < /etc/passwd
+
+if [[ "$found_user" != true ]]; then
+    fail "No installed desktop user found for Fish configuration"
+fi
+
 "$base/check-kernel"
 # Only remove this bounded, installer-specific directory after all checks.
 rm -rf -- /usr/local/lib/novae-installer
