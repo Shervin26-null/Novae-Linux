@@ -48,6 +48,8 @@ prepare() {
 build() {
     cd "$srcdir/linux-$pkgver"
     export KBUILD_BUILD_TIMESTAMP="$(date -Ru -d "@$SOURCE_DATE_EPOCH")"
+    export CC="ccache gcc"
+    export HOSTCC="ccache gcc"
     echo "Compiling Linux $_kver and its distribution-wide driver set"
     make -s -j"$(nproc)" bzImage modules
 }

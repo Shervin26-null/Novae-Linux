@@ -12,7 +12,7 @@ for package in linux-novae-firmware linux-novae; do
     makepkg --printsrcinfo > "$work/$package.srcinfo"
     mapfile -t makedeps < <(awk '$1 == "makedepends" {print $3}' "$work/$package.srcinfo")
     if (( ${#makedeps[@]} )); then pacman -T -- "${makedeps[@]}"; fi
-    makepkg --noconfirm --cleanbuild --clean --nodeps
+    makepkg --noconfirm --nodeps
 done
 cd "$PKGDEST"
 bash "$root/kernel/test-packages.sh" "$work" "$PKGDEST"
