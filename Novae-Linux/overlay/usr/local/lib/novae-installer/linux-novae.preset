@@ -1,5 +1,0 @@
-# Installed Linux kernel. Use the normal config plus the Novae drop-in.
-ALL_kver="/boot/vmlinuz-linux-novae"
-PRESETS=('default')
-default_image="/boot/initramfs-linux-novae.img"
-default_options="-S autodetect"

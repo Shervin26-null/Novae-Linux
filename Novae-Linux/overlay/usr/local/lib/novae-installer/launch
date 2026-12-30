@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-# pkexec preserves DISPLAY and XAUTHORITY through the dedicated policy.
-set -euo pipefail
-[[ -d /run/archiso && -r /run/archiso/bootmnt/novae/x86_64/airootfs.sfs ]] || {
-    echo 'Novae installation media is unavailable.' >&2
-    exit 1
-}
-export QT_QPA_PLATFORM=xcb
-exec /usr/bin/calamares

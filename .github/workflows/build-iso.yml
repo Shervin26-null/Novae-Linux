@@ -177,6 +177,5 @@ jobs:
           make_latest: true
           fail_on_unmatched_files: true
           files: |
-            release/${{ env.ARCHIVE }}.z[0-9]*
-            release/${{ env.ARCHIVE }}.zip
+            release/${{ env.ARCHIVE }}.*
             release/SHA256SUMS
