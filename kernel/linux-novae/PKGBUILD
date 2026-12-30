@@ -6,7 +6,7 @@ pkgrel=1
 arch=(x86_64)
 url='https://www.kernel.org/'
 license=('GPL-2.0-only')
-makedepends=(base-devel bc cpio gettext kmod libelf linux-headers openssl pahole
+makedepends=(base-devel bc ccache cpio gettext kmod libelf linux-headers openssl pahole
              perl python rust rust-bindgen rust-src tar xxhash xz zlib zstd)
 options=(!strip !debug !lto !buildflags)
 source=("https://cdn.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/linux-$pkgver.tar.xz"
@@ -20,6 +20,12 @@ export LOCALVERSION=''
 export KBUILD_BUILD_USER=novae KBUILD_BUILD_HOST=builder
 export KBUILD_BUILD_VERSION="$pkgrel"
 _kver="$pkgver-novae-$pkgrel"
+
+# Kbuild assigns these variables in its Makefile. Command-line assignments
+# also reach recursive makes, including those building host-side tools.
+_kernel_make() {
+    make -s CC="ccache gcc" HOSTCC="ccache gcc" "$@"
+}
 
 prepare() {
     cd "$srcdir/linux-$pkgver"
@@ -35,10 +41,10 @@ prepare() {
     sha256sum "${seeds[0]}" >> "$srcdir/build-inputs"
     cat "$srcdir/build-inputs"
     python3 "$srcdir/config.py" "$srcdir/novae.config" .config "$pkgrel" --seed "${seeds[0]}"
-    make -s olddefconfig
+    _kernel_make olddefconfig
     python3 "$srcdir/config.py" "$srcdir/novae.config" .config "$pkgrel"
     local actual
-    actual=$(make -s kernelrelease)
+    actual=$(_kernel_make kernelrelease)
     if [[ $actual != "$_kver" ]]; then
         echo "Expected kernel $_kver, got $actual" >&2
         return 1
@@ -48,10 +54,8 @@ prepare() {
 build() {
     cd "$srcdir/linux-$pkgver"
     export KBUILD_BUILD_TIMESTAMP="$(date -Ru -d "@$SOURCE_DATE_EPOCH")"
-    export CC="ccache gcc"
-    export HOSTCC="ccache gcc"
     echo "Compiling Linux $_kver and its distribution-wide driver set"
-    make -s -j"$(nproc)" bzImage modules
+    _kernel_make -j"$(nproc)" bzImage modules
 }
 
 check() {
@@ -69,7 +73,7 @@ package_linux-novae() {
     local modules="$pkgdir/usr/lib/modules/$_kver"
     # kmod's transaction hook generates the installed module indexes. Kbuild
     # strips before signing and compressing. Never re-strip a signed module.
-    make -s -j"$(nproc)" INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 DEPMOD=/usr/bin/true modules_install
+    _kernel_make -j"$(nproc)" INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 DEPMOD=/usr/bin/true modules_install
     rm -f -- "$modules/build" "$modules/source"
     install -Dm644 arch/x86/boot/bzImage "$modules/vmlinuz"
     printf '%s\n' "$pkgbase" > "$modules/pkgbase"

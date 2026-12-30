@@ -1,32 +1,64 @@
-# Novae GRUB theme — menu is intentionally below the centered header mark.
+# The wordmark is part of the splash. Fit its height so it stays visible
+# on ultrawide displays as well as on narrower firmware consoles.
+title-text: ""
+desktop-color: "#03020b"
 desktop-image: "background.png"
-title-color: "#d8a2ff"
-message-color: "#eee4ff"
-message-bg-color: "#100820"
-terminal-font: "unicode"
+desktop-image-scale-method: "fitheight"
+desktop-image-h-align: "center"
+desktop-image-v-align: "center"
+message-color: "#f4efff"
+message-bg-color: "#100b22"
 
+# GRUB advances by item_height + item_spacing. The two 9px caps make
+# each row 46px high with a 6px gap. Seven rows fit in 358px.
 + boot_menu {
-  left = 5%
-  top = 43%
-  width = 42%
-  height = 43%
-  item_font = "unicode"
-  item_color = "#d8c0f0"
-  selected_item_color = "#ffffff"
-  item_height = 38
-  item_padding = 8
-  item_spacing = 6
+  left = 50%-264
+  top = 50%-182
+  width = 528
+  height = 358
   icon_width = 0
   icon_height = 0
+  item_icon_space = 0
+  item_height = 28
+  item_padding = 0
+  item_spacing = 24
+  item_font = "Novae Regular 20"
+  item_color = "#ede8ff"
+  item_pixmap_style = "row_*.png"
+  selected_item_font = "Novae Regular 20"
+  selected_item_color = "#1a0b32"
+  selected_item_pixmap_style = "focus_*.png"
   scrollbar = false
 }
 
+# A transparent-to-dark footer keeps shortcuts legible over the planet.
++ image {
+  left = 0
+  top = 100%-62
+  width = 100%
+  height = 62
+  file = "footer.png"
+}
+
 + label {
-  top = 93%
-  left = 5%
-  width = 40%
+  left = 4%
+  top = 100%-38
+  width = 70%
   height = 24
-  text = "dream • build • explore"
-  color = "#c99aff"
-  font = "unicode"
+  align = "left"
+  text = "↑ ↓  Select    Enter  Boot    e  Edit    c  Console"
+  color = "#eeeaff"
+  font = "Novae Regular 18"
+}
+
++ label {
+  id = "__timeout__"
+  left = 74%
+  top = 100%-38
+  width = 22%
+  height = 24
+  align = "right"
+  text = "Boot in %d s"
+  color = "#dec5ff"
+  font = "Novae Regular 18"
 }

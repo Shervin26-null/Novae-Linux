@@ -1,56 +1,56 @@
 #!/usr/bin/env python3
-"""Apply Novae GRUB branding to Archiso configurations."""
-import pathlib
+"""Insert the live display configuration without rebuilding any boot entries."""
+from pathlib import Path
 import re
 import sys
 
-if len(sys.argv) != 2:
-    raise SystemExit("Usage: patch-grub.py GRUB_CONFIG")
 
-path = pathlib.Path(sys.argv[1])
-text = path.read_text()
+GRAPHICS = re.compile(
+    r'(?m)^[ \t]*if[ \t]+loadfont[ \t]+["\x27]?\$\{prefix\}/fonts/unicode\.pf2'
+    r'["\x27]?[ \t]*;[ \t]*then[ \t]*(?:#.*)?$'
+)
+# Match the entire known title only. Keep unknown variants distinguishable.
+TITLES = {
+    "Arch Linux install medium": "Start Novae Linux",
+    "Arch Linux install medium with speakup screen reader": "Start with screen reader",
+    "Run Memtest86+ (RAM test)": "Test memory (Memtest86+)",
+    "UEFI Shell": "UEFI shell",
+    "UEFI Firmware Settings": "UEFI firmware settings",
+    "System shutdown": "Shut down",
+    "System restart": "Restart",
+}
+MENU = re.compile(r'''(?m)^([ \t]*menuentry[ \t]+)(["'])(.*?)\2''')
 
-theme = '    set theme="/boot/grub/themes/novae/theme.txt"'
 
-if 'themes/novae/theme.txt' not in text:
-    pattern = re.compile(
-        r'(?ms)^(?P<i>[ \t]*)if[ \t]+loadfont[ \t]+'
-        r'["\']?\$\{prefix\}/fonts/unicode\.pf2["\']?[ \t]*;[ \t]*then[ \t]*\n'
-        r'(?P<body>.*?)'
-        r'^(?P=i)fi[ \t]*$'
-    )
-    match = pattern.search(text)
+def rename(match):
+    prefix, quote, title = match.groups()
+    base = re.sub(r" \((?:%ARCH%|x86_64), [^()]+\)$", "", title)
+    return prefix + quote + TITLES.get(base, title) + quote
 
-    if not match:
-        raise SystemExit("Could not locate Archiso GRUB loadfont block")
 
-    indent = match.group("i")
-    body = match.group("body")
-    lines = [
-        line for line in body.splitlines()
-        if not line.strip().startswith("terminal_output ")
-        and "themes/novae/theme.txt" not in line
-    ]
+def patch(text):
+    fragment = (Path(__file__).resolve().parents[1] / "branding/grub/grub.cfg").read_text()
+    if fragment.strip() not in text:
+        start = GRAPHICS.search(text)
+        if not start:
+            raise SystemExit("Expected the Archiso Unicode loadfont block in grub.cfg")
+        # Never consume a menu entry while searching for the block's closing fi.
+        end = start.end()
+        for line in text[start.end():].splitlines(keepends=True):
+            if re.match(r"\s*(?:menuentry|submenu|if|else|elif)\b", line):
+                raise SystemExit("Unrecognized Archiso graphics block. Inspect grub.cfg before patching.")
+            end += len(line)
+            if re.fullmatch(r"\s*fi\s*(?:#.*)?", line):
+                break
+        else:
+            raise SystemExit("Unterminated Archiso graphics block")
+        text = text[:start.start()] + fragment.rstrip() + "\n" + text[end:]
+    text = MENU.sub(rename, text)
+    return text.replace("Arch Linux", "Novae Linux").replace("ArchISO", "Novae Live")
 
-    for required in ("insmod all_video", "insmod gfxterm", "insmod gfxmenu", "insmod png"):
-        if not any(line.strip() == required for line in lines):
-            lines.append(indent + "    " + required)
 
-    if not any(line.strip().startswith("set gfxmode=") for line in lines):
-        lines.append(indent + '    set gfxmode="auto"')
-
-    if not any(line.strip().startswith("terminal_input ") for line in lines):
-        lines.append(indent + "    terminal_input console")
-
-    lines.append(indent + "    terminal_output gfxterm")
-    lines.append(indent + theme)
-    lines.append(indent + "    export theme")
-
-    replacement = (
-        indent + 'if loadfont "${prefix}/fonts/unicode.pf2" ; then\n'
-        + "\n".join(lines) + "\n" + indent + "fi"
-    )
-    text = text[:match.start()] + replacement + text[match.end():]
-
-text = text.replace("Arch Linux", "Novae Linux").replace("ArchISO", "Novae Live")
-path.write_text(text)
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: patch-grub.py GRUB_CONFIG")
+    path = Path(sys.argv[1])
+    path.write_text(patch(path.read_text()))

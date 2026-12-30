@@ -22,6 +22,19 @@ for name in vmlinuz-linux-novae initramfs-linux-novae.img; do
     grep -Fxq "novae/boot/x86_64/$name" "$work/iso-files" ||
         grep -Fxq "./novae/boot/x86_64/$name" "$work/iso-files" || fail "missing ISO boot file $name"
 done
+# Confirm both the ISO and the installer source contain the whole GRUB theme.
+theme_dir=packages/novae-branding/payload/usr/share/grub/themes/novae
+for asset in "$theme_dir"/*; do
+    name=${asset##*/}
+    grep -Fxq "boot/grub/themes/novae/$name" "$work/iso-files" ||
+        grep -Fxq "./boot/grub/themes/novae/$name" "$work/iso-files" ||
+        fail "missing ISO theme asset $name"
+    cmp "$asset" "$media/boot/grub/themes/novae/$name"
+done
+theme_check=$(mktemp -d "$work/check-theme.XXXXXX")
+unsquashfs -no-progress -d "$theme_check/root" "$image" usr/share/grub/themes/novae
+diff -qr "$theme_dir" "$theme_check/root/usr/share/grub/themes/novae" || fail "installed GRUB theme differs"
+rm -rf -- "$theme_check"
 unsquashfs -s "$image"
 unsquashfs -l "$image" > "$work/root-files"
 if grep -Eq '/novae-rootfs\.squashfs$|/home/novae$|/20-live-autologin\.conf$|/99-novae-live$' "$work/root-files"; then

@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -88,12 +89,48 @@ class KernelTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((RECIPE / src).read_bytes()).hexdigest(), checksum)
         self.assertNotIn("localmodconfig", recipe)
         self.assertIn("olddefconfig", recipe)
-        for name in ("linux-headers", "libelf", "pahole", "bc"):
+        for name in ("linux-headers", "libelf", "pahole", "bc", "ccache"):
             self.assertIn(name, fields(meta, "makedepends"))
         for dep in fields(meta, "makedepends"):
             self.assertIn(dep, (KERNEL / "build.sh").read_text().split())
         for path in KERNEL.rglob("*.sh"):
             self.assertTrue(os.access(path, os.X_OK), str(path))
+
+    @unittest.skipUnless(shutil.which("make"), "GNU Make is required for compiler resolution")
+    def test_compiler_override(self):
+        # Reproduce Kbuild's compiler assignments in two levels of GNU Make.
+        # This checks build() without downloading a kernel or needing ccache.
+        version = fields(RECIPE / ".SRCINFO", "pkgver")[0]
+        src = self.tmp / ("linux-" + version)
+        src.mkdir()
+        (src / "Makefile").write_text(
+            "CC = gcc\nHOSTCC = gcc\n"
+            "bzImage:\n\t$(MAKE) -f nested.mk probe\n"
+            "modules:\n\t@echo '$(origin CC)|$(CC)' > target\n")
+        (src / "nested.mk").write_text(
+            "HOSTCC = gcc\nprobe:\n\t@echo '$(origin HOSTCC)|$(HOSTCC)' > host\n")
+        result = run("bash", "-ec", 'source ./PKGBUILD; srcdir="$1"; build',
+                     "test", self.tmp, cwd=RECIPE, env={**os.environ, "SOURCE_DATE_EPOCH": "1"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("target", "host"):
+            self.assertEqual((src / name).read_text().strip(), "command line|ccache gcc")
+
+    def test_compiler_cache_workflow(self):
+        workflow = yaml.safe_load((ROOT / ".github/workflows/build-iso.yml").read_text())
+        steps = workflow["jobs"]["kernel"]["steps"]
+        cache, = [s["with"] for s in steps if s.get("uses", "").startswith("actions/cache@")]
+        self.assertEqual(set(cache["path"].split()), {"work/kernel-build/", "~/.cache/ccache/"})
+        for prefix in cache["restore-keys"].splitlines():
+            self.assertTrue(cache["key"].startswith(prefix))
+        self.assertIn("github.run_id", cache["key"])
+        docker, = [s["run"] for s in steps if "bash ./kernel/build.sh" in s.get("run", "")]
+        self.assertIn('CCACHE_DIR=/ccache', docker)
+        self.assertIn('$HOME/.cache/ccache:/ccache', docker)
+        self.assertNotIn('CCACHE_UMASK=000', docker)
+        script = (KERNEL / "make-packages.sh").read_text()
+        self.assertLess(script.index("check-ccache.sh"), script.index("makepkg --noconfirm"))
+        self.assertIn("ccache --show-stats", script)
+        self.assertIn("ccache --zero-stats", script)
 
     def test_firmware_manifest(self):
         d = KERNEL / "linux-novae-firmware"

@@ -16,7 +16,8 @@ rm -f -- "$dest/airootfs/etc/mkinitcpio.d/linux.preset" "$dest/airootfs/usr/loca
 chmod 0755 "$dest/airootfs/root/customize_airootfs.sh" \
     "$dest/airootfs/usr/local/lib/novae-installer/"{live-user,launch,prepare-target,finish-target}
 install -d "$dest/grub/themes/novae"
-cp packages/novae-branding/payload/usr/share/grub/themes/novae/{background.png,theme.txt} "$dest/grub/themes/novae/"
+# Include the row controls, fonts and license alongside the shared theme.
+cp -a packages/novae-branding/payload/usr/share/grub/themes/novae/. "$dest/grub/themes/novae/"
 python3 scripts/patch-grub.py "$dest/grub/grub.cfg"
 # Only touch boot configuration. grep returning no matches must not fail CI.
 for cfg in "$dest/syslinux/"*.cfg "$dest/grub/"*.cfg; do

@@ -8,7 +8,7 @@ fail() { echo "VALIDATION ERROR: $*" >&2; exit 1; }
 bash -n profile/profiledef.sh || fail "shell syntax: profile/profiledef.sh"
 while IFS= read -r -d '' script_file; do
     bash -n "$script_file" || fail "shell syntax: $script_file"
-done < <(find scripts profile/airootfs packages kitty overlay kernel -type d \
+done < <(find scripts branding/grub profile/airootfs packages kitty overlay kernel -type d \
     \( -name src -o -name pkg \) -prune -o -type f \
     \( -name '*.sh' -o -name 'PKGBUILD' -o -name '*.preset' -o -name 'novae-identity' \
     -o -path '*/usr/bin/novae-*' -o -path 'kitty/novae-theme' -o -path '*/mkinitcpio.conf.d/*.conf' \
@@ -22,6 +22,7 @@ import ast
 import json
 import os
 import pathlib
+import struct
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -146,17 +147,50 @@ if loadfont "${prefix}/fonts/unicode.pf2" ; then
     terminal_input console
     terminal_output console
 fi
-menuentry "Arch Linux install medium" --id archlinux { }
+menuentry "Arch Linux install medium (%ARCH%, ${archiso_platform})" --id archlinux {
+    linux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux archisosearchuuid=%ARCHISO_UUID%
+    initrd /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux.img
+}
+menuentry "Arch Linux install medium with speakup screen reader (%ARCH%, ${archiso_platform})" --hotkey s --id archlinux-accessibility {
+    linux /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux accessibility=on
+}
 '''
 with tempfile.TemporaryDirectory() as td:
     cfg = pathlib.Path(td) / "grub.cfg"
     cfg.write_text(grub_fixture)
-    subprocess.run(["python3", "scripts/patch-grub.py", str(cfg)], check=True)
+    patch = ["python3", "scripts/patch-grub.py", str(cfg)]
+    subprocess.run(patch, check=True)
     patched = cfg.read_text()
-    if ("terminal_output gfxterm" not in patched
-        or "themes/novae/theme.txt" not in patched
-        or "Arch Linux" in patched):
-        raise SystemExit("GRUB theme patch validation failed")
+    subprocess.run(patch, check=True)
+    if patched != cfg.read_text() or "Arch Linux" in patched:
+        raise SystemExit("GRUB patch must be idempotent and remove upstream titles")
+    for item in ('terminal_output gfxterm', '/boot/grub/themes/novae/theme.txt',
+                 '"Start Novae Linux" --id archlinux',
+                 '"Start with screen reader" --hotkey s --id archlinux-accessibility',
+                 'novae-18.pf2', 'novae-20.pf2'):
+        if item not in patched:
+            raise SystemExit(f"GRUB patch omitted {item}")
+    def commands(config):
+        return [line for line in config.splitlines() if line.strip().startswith(("linux ", "initrd "))]
+    if commands(grub_fixture) != commands(patched):
+        raise SystemExit("GRUB theme patch changed boot commands")
+
+theme_dir = pathlib.Path("packages/novae-branding/payload/usr/share/grub/themes/novae")
+if (theme_dir/"theme.txt").read_bytes() != pathlib.Path("branding/grub/theme.txt").read_bytes():
+    raise SystemExit("Packaged GRUB theme is stale. Run scripts/sync-branding.sh")
+for style in ("row", "focus"):
+    for v, height in (("n", 9), ("", 28), ("s", 9)):
+        for h, width in (("w", 24), ("", 8), ("e", 40)):
+            tile = theme_dir / f"{style}_{v+h or 'c'}.png"
+            if struct.unpack(">IIBB", tile.read_bytes()[16:26]) != (width, height, 8, 6):
+                raise SystemExit(f"Incorrect size or format for GRUB control {tile}")
+if not (theme_dir/"footer.png").is_file():
+    raise SystemExit("Missing GRUB footer")
+defaults = yaml.safe_load(pathlib.Path("branding/calamares/config/modules/grubcfg.conf").read_text())["defaults"]
+if ('set gfxmode="' + defaults['GRUB_GFXMODE'] + '"') not in patched:
+    raise SystemExit("Live and installed GRUB display modes differ")
+if defaults["GRUB_THEME"] != "/usr/share/grub/themes/novae/theme.txt":
+    raise SystemExit("Calamares must select the packaged GRUB theme")
 
 for p in source_files({".json"}):
     try:
@@ -285,6 +319,13 @@ if [[ "${NOVAE_BUILD_VALIDATION:-false}" == "true" ]]; then
         airootfs/usr/local/lib/novae-installer/prepare-target airootfs/etc/mkinitcpio.d/linux-novae.preset airootfs/usr/local/lib/novae-installer/check-kernel; do
         [[ -s $staged/$f ]] || fail "missing staged file: $f"
     done
+    grub_assets=packages/novae-branding/payload/usr/share/grub/themes/novae
+    for size in 18 20; do
+        LC_ALL=C grep -aFq "Novae Regular $size" "$grub_assets/novae-$size.pf2" ||
+            fail "GRUB font name mismatch for size $size"
+    done
+    diff -qr "$grub_assets" "$staged/grub/themes/novae" || fail "staged GRUB assets differ"
+    grub-script-check branding/grub/grub.cfg
     bash kernel/boot-menus.sh "$staged/grub" "$staged/syslinux" check
     cmp kernel/check-system.sh "$staged/airootfs/usr/local/lib/novae-installer/check-kernel"
     cmp overlay/usr/local/lib/novae-installer/prepare-target "$staged/airootfs/usr/local/lib/novae-installer/prepare-target"

@@ -7,7 +7,7 @@ cd "$ROOT"
 export MAKEFLAGS="-j$(nproc)"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 
-pacman -Syu --noconfirm --needed archiso arch-install-scripts diffutils syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub imagemagick librsvg python-yaml rsync git pacman-contrib sudo
+pacman -Syu --noconfirm --needed archiso arch-install-scripts diffutils syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub ttf-dejavu imagemagick librsvg python-yaml rsync git pacman-contrib sudo
 
 # Accept exactly the three verified packages from this run's kernel job.
 kernel_dir="$ROOT/work/kernel-packages"
@@ -22,6 +22,15 @@ chown -R novae-builder:novae-builder packages kernel/linux-novae kernel/linux-no
 # Synchronize all branding source files into the package payload before image conversion.
 bash scripts/sync-branding.sh
 bash scripts/validate.sh
+
+# Generate the same two GRUB bitmap fonts for the ISO and the installed system.
+# The standard Unicode font remains loaded for glyphs outside these ranges.
+grub_theme=packages/novae-branding/payload/usr/share/grub/themes/novae
+for size in 18 20; do
+    grub-mkfont --name=Novae --size="$size" --range=32-591,768-1327,8192-8303,8592-8601 \
+        --output="$grub_theme/novae-$size.pf2" /usr/share/fonts/TTF/DejaVuSans.ttf
+done
+install -m0644 /usr/share/licenses/ttf-dejavu/LICENSE "$grub_theme/LICENSE-DejaVu"
 
 # Convert the two user-provided WEBP files to formats supported by GRUB/Plymouth/Qt.
 magick branding/grub/novae-grub-background.webp -resize 1920x1080^ -gravity center -extent 1920x1080 -strip PNG24:packages/novae-branding/payload/usr/share/grub/themes/novae/background.png

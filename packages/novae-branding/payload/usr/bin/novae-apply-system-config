@@ -18,7 +18,9 @@ mv /etc/default/grub.tmp /etc/default/grub
 set_grub_value GRUB_DEFAULT 0
 set_grub_value GRUB_TIMEOUT 8
 set_grub_value GRUB_DISTRIBUTOR "Novae Linux"
-set_grub_value GRUB_GFXMODE auto
+set_grub_value GRUB_TIMEOUT_STYLE menu
+set_grub_value GRUB_TERMINAL_OUTPUT gfxterm
+set_grub_value GRUB_GFXMODE "1920x1080,1920x1200,1600x900,1440x900,1366x768,1360x768,1280x800,1280x720,1024x768,auto"
 set_grub_value GRUB_GFXPAYLOAD_LINUX keep
 set_grub_value GRUB_THEME /usr/share/grub/themes/novae/theme.txt
 set_grub_value GRUB_DISABLE_OS_PROBER false

@@ -112,6 +112,14 @@ KDE’s **About this System** module comes from `kinfocenter`. Its system-wide `
 
 The supplied wallpaper and GRUB background are retained byte-for-byte. Update canonical artwork sources and run `scripts/sync-branding.sh` to propagate package payload copies.
 
+## GRUB boot menu
+
+![Rendered preview of the UEFI live menu](branding/previews/grub-live.png)
+
+The [live GRUB configuration](branding/grub/grub.cfg) controls the display. The staging script inserts it into the Archiso template so that device discovery, boot arguments and accessibility shortcuts stay intact. The BIOS live path still uses Syslinux.
+
+The live UEFI menu and [installed GRUB menu](branding/previews/grub-installed.png) use the same [theme](branding/grub/theme.txt). `scripts/sync-branding.sh` builds the selection, rows and footer from [controls.sh](branding/grub/controls.sh). GitHub Actions converts DejaVu Sans to GRUB fonts and uses the same background PNG as Plymouth. Both previews show representative entries. Firmware, installed operating systems and generated fonts can affect the final display.
+
 ## Validation
 
 Run the source checks from the repository root with Bash, Python 3 and PyYAML. Regenerating the icon sizes also requires ImageMagick 7.

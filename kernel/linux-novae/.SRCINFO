@@ -6,6 +6,7 @@ pkgbase = linux-novae
 	license = GPL-2.0-only
 	makedepends = base-devel
 	makedepends = bc
+	makedepends = ccache
 	makedepends = cpio
 	makedepends = gettext
 	makedepends = kmod

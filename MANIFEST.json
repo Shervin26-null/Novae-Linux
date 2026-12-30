@@ -1,8 +1,8 @@
 [
   {
     "path": ".github/workflows/build-iso.yml",
-    "size": 4625,
-    "sha256": "066d231d856bdc826e3a45a57668ac2fba7b91aa060b57b8d27f33b3c66851cc"
+    "size": 5372,
+    "sha256": "235cb2f8f8a4d742c81608ded513c92eb02970f75118b8b0d801cd490a7807f1"
   },
   {
     "path": ".gitignore",
@@ -15,19 +15,24 @@
     "sha256": "47037ebb9748511061892fd08ecc321285bc90c254ef437753d903c4590901a1"
   },
   {
+    "path": "KERNEL-CAPABILITIES-UPDATE.md",
+    "size": 2056,
+    "sha256": "275ec0d3ab39c0a98a54be217bf3e3811240ceef409bccd2800b55432d237082"
+  },
+  {
     "path": "LICENSE",
     "size": 35149,
     "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
   },
   {
     "path": "README.md",
-    "size": 9091,
-    "sha256": "7d3c4d6de609f42a90d32ed2f6b283dd569c4ee432e1c5e679f8c35b74690972"
+    "size": 9911,
+    "sha256": "5e5b2287f1d9188c63da0ab026fe98e8ff341555c5a63d96fdccff02b3eed4dd"
   },
   {
     "path": "VALIDATION.md",
-    "size": 3973,
-    "sha256": "41bb18a142ebebfdda05516f63b599b2be5d0d88b0e11acf592e4ad68a9975cd"
+    "size": 5937,
+    "sha256": "3164de4b2e5fc1f716998c646cb52bf2c4f6a452abedad6fbfb1e1c220161fd8"
   },
   {
     "path": "branding/calamares/branding.desc",
@@ -56,8 +61,8 @@
   },
   {
     "path": "branding/calamares/config/modules/grubcfg.conf",
-    "size": 316,
-    "sha256": "b50f8d78187db2c911ab9c628b30a36c86920ede40dffbdc8994d7f489a1372b"
+    "size": 460,
+    "sha256": "95079d149f35542625787ddeebd90bb7864d18fa1db6efe082d5b584b424762f"
   },
   {
     "path": "branding/calamares/config/modules/initcpio.conf",
@@ -110,9 +115,14 @@
     "sha256": "ead93c8c714ff564bd8b3fa1fc619cec2e74a64658b5a87f350814cc2a84a01d"
   },
   {
+    "path": "branding/grub/controls.sh",
+    "size": 1514,
+    "sha256": "5ff66217edc097d77bcaa9b9175659fba737aee4732d43503eff1b1525177f49"
+  },
+  {
     "path": "branding/grub/grub.cfg",
-    "size": 264,
-    "sha256": "825d9c2e33b3c64ae41b4aacc848bec3735924dbcb5065d0fbd180f03b10f19a"
+    "size": 758,
+    "sha256": "4d0c089bbd02a979a90ec7af830b3c92f3c6065390d133ebeacc578226ea4b38"
   },
   {
     "path": "branding/grub/novae-grub-background.webp",
@@ -121,8 +131,8 @@
   },
   {
     "path": "branding/grub/theme.txt",
-    "size": 618,
-    "sha256": "3e81f5e368c00f664f6b01f2b9d6cc45e6418cdff6552546b39a5af69e2f4b49"
+    "size": 1471,
+    "sha256": "1743c61fa1d6e5eb932a66aab153e78ae65331619576ffe5bf135100d0e13cea"
   },
   {
     "path": "branding/logos/kcm-about-distrorc",
@@ -173,6 +183,16 @@
     "path": "branding/plymouth/novae.script",
     "size": 927,
     "sha256": "8c4f9dfc39f9e79b7e360a9293edbe1931e8943144036c3ed91a937255e963f1"
+  },
+  {
+    "path": "branding/previews/grub-installed.png",
+    "size": 612689,
+    "sha256": "62988eb8541f0189e5b35e66a0f891f689b50f1aa3c56774bc00d9621cc8dd59"
+  },
+  {
+    "path": "branding/previews/grub-live.png",
+    "size": 833194,
+    "sha256": "6799d54eba945121091c4a799c18d088ac4f13f663811ac9fd0ed00d3d75ab1b"
   },
   {
     "path": "branding/previews/index.html",
@@ -396,8 +416,8 @@
   },
   {
     "path": "kernel/README.md",
-    "size": 6215,
-    "sha256": "e0fc448518cd71c1d903c4ed1213e92b72958dc075147901d39619a9e41ba7dc"
+    "size": 9546,
+    "sha256": "a7117175b7b610a7b2a4fe050a6e12576a94f036be8cce3806d8a49cd5574ce7"
   },
   {
     "path": "kernel/boot-menus.sh",
@@ -406,8 +426,8 @@
   },
   {
     "path": "kernel/build.sh",
-    "size": 1596,
-    "sha256": "6a5147930015c395b4182c43c26d557aead224f7fc922d2dd5e597b95635cb9c"
+    "size": 2288,
+    "sha256": "5d68fbbb958608eaab4a578a50b4e1c37fe561104cde9d0b538d1c8a9375d6bc"
   },
   {
     "path": "kernel/check-bundle.sh",
@@ -421,23 +441,23 @@
   },
   {
     "path": "kernel/linux-novae/.SRCINFO",
-    "size": 1634,
-    "sha256": "cb35f83b172d21219bfb8f1f863571198e8cb3fad22e912b7c090592d061a7b1"
+    "size": 1656,
+    "sha256": "1e0e21e96eeeb661ddd4a1bf7738de83afccf25911b412f5cfe4fc75bd3f613d"
   },
   {
     "path": "kernel/linux-novae/PKGBUILD",
-    "size": 4844,
-    "sha256": "17105fd4f3af770444afb2eac5f50c6d26393cdd9a3bb43e3f20cfe097ec60c2"
+    "size": 5091,
+    "sha256": "45ec0c85372fd3a72079f7913911f050f7f0daead548ffa4e8067ace6218de20"
   },
   {
     "path": "kernel/linux-novae/config.py",
-    "size": 4253,
-    "sha256": "96de3bb034531ed1331086afc43b6a5c2bb251b47d3451bfeaa81293c2cdeaa1"
+    "size": 5039,
+    "sha256": "0929ac388b830077f7867f19eb429dc19c0d348c606a3409a7c0f48f1fda30f5"
   },
   {
     "path": "kernel/linux-novae/novae.config",
-    "size": 4572,
-    "sha256": "822cca3e1fa23d150a0444d823e74e80f04c4d9d84219db1a086461d8a6f85e8"
+    "size": 10029,
+    "sha256": "78c99d1b4b47af452e36f16ee2cda2a08bb2a4712c90b2389e7f15d77a64fcd6"
   },
   {
     "path": "kernel/linux-novae-firmware/.SRCINFO",
@@ -451,8 +471,8 @@
   },
   {
     "path": "kernel/make-packages.sh",
-    "size": 1073,
-    "sha256": "d5fe1f2f9b9a84c7bbb8ac4b575da3597bdf98f1b3956e3eddce0b2bf566cb48"
+    "size": 2007,
+    "sha256": "f831eb214b1d94064d483460813a76a40edf8fd79042d3b044d4074aedede113"
   },
   {
     "path": "kernel/test-packages.sh",
@@ -470,9 +490,14 @@
     "sha256": "32b1c8676bc62d6cdb0bcb856e2a210a7f466bb02b77adb70cdb00a5fe6ac0b4"
   },
   {
+    "path": "kernel/tests/check-ccache.sh",
+    "size": 1420,
+    "sha256": "a7a3e53dc9d1db449f3dc1a23dd054f8a06eeeabed7608183271f63588fce466"
+  },
+  {
     "path": "kernel/tests/test_kernel.py",
-    "size": 8536,
-    "sha256": "7f3410bf94763f6cdb2ba570f45a6c5f22a64f627dffbce2410e172ab9efdba0"
+    "size": 11283,
+    "sha256": "efc60218434c06951b826be2ded7da357066bdc87ccefc1a1071e46a24dfaa76"
   },
   {
     "path": "kitty/NovaeDark.conf",
@@ -525,6 +550,11 @@
     "sha256": "db4821a6123ac6e359ee0dd21a743d6eacd29ded6ab39b260ff48148c1ff75ee"
   },
   {
+    "path": "overlay/usr/local/lib/novae-installer/linux.preset",
+    "size": 197,
+    "sha256": "2b8ec4a0e1604ca5828f8e576dcb1103ebbc011eeec944d47f2adf025cf4af55"
+  },
+  {
     "path": "overlay/usr/local/lib/novae-installer/live-packages",
     "size": 126,
     "sha256": "615c35344fc3c9defec21334b7b45d49d10b1ce481774c4f3e40f0d32b9da58b"
@@ -562,12 +592,12 @@
   {
     "path": "packages/novae-branding/.SRCINFO",
     "size": 475,
-    "sha256": "4b372b6978ec9fea57f5b430258eca1372bb609d6858cc9ca9dde217772cbef0"
+    "sha256": "bd9c179525b15be71c6833381f47de37548c010475cc19a5c0cf578fd05cdd5b"
   },
   {
     "path": "packages/novae-branding/PKGBUILD",
     "size": 625,
-    "sha256": "0510261807d2a78681f68973b2f2c3dbdc3b204e8d6385f2ced0ece01bd8df1c"
+    "sha256": "0c9e320c2b804c448aec89294fff9d8108d2e3e235fc9e06e432cf1a63fe4771"
   },
   {
     "path": "packages/novae-branding/payload/etc/profile.d/novae-fastfetch.sh",
@@ -626,8 +656,8 @@
   },
   {
     "path": "packages/novae-branding/payload/usr/bin/novae-apply-system-config",
-    "size": 1223,
-    "sha256": "ef38e9e6b9854889e9c2070e57c48a5465973ab2600dea0118d3e8815d26c788"
+    "size": 1391,
+    "sha256": "65297901e65c5835c793877f70d06184843091b80e431cfbe30846ba4259ef0c"
   },
   {
     "path": "packages/novae-branding/payload/usr/bin/novae-first-login",
@@ -795,9 +825,104 @@
     "sha256": "4cf4752c799dd8e43df2d5419c7e3adca887fc61049e1e9d5907501bea479427"
   },
   {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/focus_c.png",
+    "size": 86,
+    "sha256": "e2c63c47cfe56c8f73f08140dadf8a00a82480b9d250b67d75d57e36584afce7"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/focus_e.png",
+    "size": 482,
+    "sha256": "d8f70cf8f808cdce6e3b04dcf77a1f2422fe5d9439c68132a8bf4c225033f4f2"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/focus_n.png",
+    "size": 90,
+    "sha256": "061afa2cbc256b2d5e284591dd3046334dac8d7ccef64a395a529faa10641e5e"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/focus_ne.png",
+    "size": 235,
+    "sha256": "2b49f83b04ff3eded2d9afcef5d6f58022da7ce4df6cc8ecb9de7a02c0cb1fb1"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/focus_nw.png",
+    "size": 203,
+    "sha256": "3bb74587722a3b5f079a5e2685121beb26a2bdb80b59e8a509b3cd28df5232ea"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/focus_s.png",
+    "size": 91,
+    "sha256": "47342c69a308a0e66b5b896bf9578f94edfc20c37c0d1089c3e913a60281da12"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/focus_se.png",
+    "size": 208,
+    "sha256": "ddfac629432c65d4fbe229fe5b4f354318ac5b45b757c49f3ddc87c46bf1203d"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/focus_sw.png",
+    "size": 205,
+    "sha256": "385824af2be67bfb0acd490fd753f401b30ec53da680210525afe0c62798105e"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/focus_w.png",
+    "size": 106,
+    "sha256": "02048f441523370349b9354de172147300bb124f3d70096bddaf8293b6615a55"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/footer.png",
+    "size": 110,
+    "sha256": "5dbf50953e0a973ee7643ec6e026a0391bfbb792b562e121de4be55f91b34d85"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/row_c.png",
+    "size": 85,
+    "sha256": "774892a938de69fca50b53df78d41ae8768640b8dfa973f0bd679937276397c8"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/row_e.png",
+    "size": 129,
+    "sha256": "49943c0badb44f269e7d82b19d7f502d3ce05df1d4921945e37d087d770a7908"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/row_n.png",
+    "size": 94,
+    "sha256": "e9039c03f2f66f3d34467677eeb2778786839e5676a1cb0ac1ef31eecb4f6c2c"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/row_ne.png",
+    "size": 298,
+    "sha256": "00f3b1a6bf3a525e979c33b45e0e75c070fa2f4bb9f163dd5a4d20f10e0befdd"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/row_nw.png",
+    "size": 255,
+    "sha256": "402554d91e83f382edebe6f248a641119f0b559abaf66337dfbf2f364c9c6c5b"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/row_s.png",
+    "size": 93,
+    "sha256": "c1e305e666654acff14743cac47814744c99de15a3e5cbd3a0e547a115ddd5b1"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/row_se.png",
+    "size": 259,
+    "sha256": "501a3785337dc3100a690f8772632fa6fcf29899fe0e8d2bfa1cac6b24abfe02"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/row_sw.png",
+    "size": 252,
+    "sha256": "596bd451fc099f86cd4f01009581c544e02a7dca2e502eb88159e7c3b2b87dc3"
+  },
+  {
+    "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/row_w.png",
+    "size": 108,
+    "sha256": "563783fce2be98988d40601cfaecfe1b12ceca9dda72c937eb88af868e56681a"
+  },
+  {
     "path": "packages/novae-branding/payload/usr/share/grub/themes/novae/theme.txt",
-    "size": 618,
-    "sha256": "3e81f5e368c00f664f6b01f2b9d6cc45e6418cdff6552546b39a5af69e2f4b49"
+    "size": 1471,
+    "sha256": "1743c61fa1d6e5eb932a66aab153e78ae65331619576ffe5bf135100d0e13cea"
   },
   {
     "path": "packages/novae-branding/payload/usr/share/icons/hicolor/128x128/apps/novae-linux.png",
@@ -1012,12 +1137,12 @@
   {
     "path": "packages/novae-calamares/.SRCINFO",
     "size": 279,
-    "sha256": "aac72771f0b80ce2e7210a301c9530dc350f18e1c6a98b57ebaf377f0d0c2f02"
+    "sha256": "2b8ce677c485c11aa6858de2aa198bd6d42af88415c614183a69366f417a53a7"
   },
   {
     "path": "packages/novae-calamares/PKGBUILD",
     "size": 314,
-    "sha256": "d561ba465058a0133a1fc34561ad22cfa44f9a8b56e695ec6ffd19bd47637b42"
+    "sha256": "b8b97ddca883cd7ec63b32fe4e8874f3b17400656ec007d615ad1a472bcfbd44"
   },
   {
     "path": "packages/novae-calamares/payload/usr/share/applications/novae-installer.desktop",
@@ -1046,8 +1171,8 @@
   },
   {
     "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/grubcfg.conf",
-    "size": 316,
-    "sha256": "b50f8d78187db2c911ab9c628b30a36c86920ede40dffbdc8994d7f489a1372b"
+    "size": 460,
+    "sha256": "95079d149f35542625787ddeebd90bb7864d18fa1db6efe082d5b584b424762f"
   },
   {
     "path": "packages/novae-calamares/payload/usr/share/novae/calamares/etc/modules/initcpio.conf",
@@ -1140,6 +1265,11 @@
     "sha256": "d860a8c19ddea4ddfd20b10eed94a59ff77713a5ee91cbacf61ce3a0f4ae2ea9"
   },
   {
+    "path": "profile/airootfs/etc/mkinitcpio.d/linux.preset",
+    "size": 209,
+    "sha256": "ae17addf3630e66232e71e02c008acf8f47aa32f939a47dbc87c910e297601a4"
+  },
+  {
     "path": "profile/airootfs/etc/vconsole.conf",
     "size": 10,
     "sha256": "2c09b43e51de87a82ff5eeb1c599ce25800b8d34810f14044bf73644e9f7b742"
@@ -1171,33 +1301,33 @@
   },
   {
     "path": "scripts/ci-build.sh",
-    "size": 6287,
-    "sha256": "a8f6b2109c1e4353f70976426e96963d4952f4023c623612d3e603898da489d7"
+    "size": 6809,
+    "sha256": "c15437c61dd67e3481e7e0eaa23a2b3bfa6606aaa377bdca883b44e70e481ac8"
   },
   {
     "path": "scripts/patch-grub.py",
-    "size": 1873,
-    "sha256": "31e1f8a403b2d3f88d00ba1dad5d5226ddb997bc7af26b008d8c34934ef97546"
+    "size": 2237,
+    "sha256": "3ed2106f660dacfa29424e4da13439424d568708170843236c47f8145baf1f0d"
   },
   {
     "path": "scripts/stage-profile.sh",
-    "size": 1615,
-    "sha256": "09702156a858aac9d81f884d7c53c70a343282894d2ea45d06bac26eae24406c"
+    "size": 1667,
+    "sha256": "422c7bd6a63b5ab19efdb587905ae95a41cac726c5a6089d178c059783552e14"
   },
   {
     "path": "scripts/sync-branding.sh",
-    "size": 4524,
-    "sha256": "5aee06c44d3525906c863519b77fb533452fddf5828a45d0003e33cb0c1cc3ae"
+    "size": 4588,
+    "sha256": "db8df3c7dcf616df7e4180f8a772a56c97d1effe79d2ee8a46d05264a8f89761"
   },
   {
     "path": "scripts/validate.sh",
-    "size": 11238,
-    "sha256": "1f0c2342b5cb7f56b8198d0cbf7d32b3bfc80f980b5035506f8d6f269d106ccc"
+    "size": 13776,
+    "sha256": "99327fd5541cb597b6d91ce63039b1f54e35bb4d9277473821853458ecb3833a"
   },
   {
     "path": "scripts/verify-iso.sh",
-    "size": 3714,
-    "sha256": "e34f13c8477365c014801e7c729bdcb3eeeb047854950dff84e8443d6a436066"
+    "size": 4429,
+    "sha256": "d0f9721e465322f20d5d9513d55bccebb90a915d37a0158ab379f81f52d74db9"
   },
   {
     "path": "themes/NovaeDark/NovaeDark.colors",

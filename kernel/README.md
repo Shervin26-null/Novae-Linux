@@ -10,6 +10,14 @@ The first job in [Build Novae Linux ISO](../.github/workflows/build-iso.yml) com
 
 The first two packages come from one compilation. The headers require the exact matching kernel version. The [firmware package](linux-novae-firmware/PKGBUILD) uses pacman dependencies so vendors’ packages retain ownership of the firmware files and can update them. Kernel compilation happens only in Actions. The installer uses the resulting packages offline.
 
+## Compiler cache in Actions
+
+The kernel job restores up to 3 GB of ccache data from `~/.cache/ccache/` into `/ccache` in the build container. The Actions cache also preserves the kernel build directory, including its generated build files and any signing material it contains. Cache ownership returns to the runner when the container exits.
+
+The kernel recipe passes `CC="ccache gcc"` and `HOSTCC="ccache gcc"` to Make on the command line so recursive builds use the wrapper. ccache checks the compiler contents. The runtime and installed headers do not require ccache.
+
+Before compiling Linux, [the cache test](tests/check-ccache.sh) builds two small C files twice in a temporary cache. It expects two hits on the second pass and recompiles after changing one file. These checks do not contribute to the real kernel statistics. The log section **Kernel compilation statistics for this run** shows the kernel cache hits and misses. A cold build may have zero hits. The job reports an error if no cacheable compiler calls reach the mounted cache.
+
 ## Driver selection
 
 The build reads `.config` from the signed `linux-headers` package inside the build container. The script [config.py](linux-novae/config.py) merges [novae.config](linux-novae/novae.config) over this full distribution configuration, retains existing built-in drivers and disables tuning for the runner’s CPU. Kbuild resolves the settings using `olddefconfig`. The signed package and compiler versions can change between runs. The job records the seed hash and the final configuration.

@@ -7,6 +7,21 @@ trap 'rc=$?; echo "Novae package build failed on line $LINENO (exit $rc)" >&2; e
 work=$1
 root=$2
 python3 "$root/kernel/tests/test_kernel.py"
+# Use the same user and mount for configuration, compilation and reporting.
+: "${CCACHE_DIR:?kernel compiler cache required}"
+[[ -w "$CCACHE_DIR" && -x "$CCACHE_DIR" ]] || {
+    echo "Cannot write to the compiler cache at $CCACHE_DIR" >&2
+    exit 1
+}
+ccache --version
+bash "$root/kernel/tests/check-ccache.sh"
+echo "Kernel cache: $(ccache --get-config cache_dir), limit $(ccache --get-config max_size)"
+ccache --zero-stats
+report_cache() {
+    echo 'Kernel compilation statistics for this run'
+    ccache --show-stats
+}
+trap report_cache EXIT
 for package in linux-novae-firmware linux-novae; do
     cd "$work/$package"
     makepkg --printsrcinfo > "$work/$package.srcinfo"
@@ -14,6 +29,14 @@ for package in linux-novae-firmware linux-novae; do
     if (( ${#makedeps[@]} )); then pacman -T -- "${makedeps[@]}"; fi
     makepkg --noconfirm --nodeps
 done
+# A cold build may have zero hits. Zero cacheable requests indicates that
+# the actual kernel build bypassed ccache (or used the wrong directory).
+ccache --print-stats | awk '
+    $1 == "direct_cache_hit" || $1 == "preprocessed_cache_hit" || $1 == "cache_miss" { calls += $2 }
+    END { exit (calls == 0) }
+' || { echo "Kernel compilation did not use the mounted ccache" >&2; exit 1; }
+report_cache
+trap - EXIT
 cd "$PKGDEST"
 bash "$root/kernel/test-packages.sh" "$work" "$PKGDEST"
 bash "$root/kernel/tests/boot.sh" "$work/test-root/usr/lib/modules/$(<kernel.release)/vmlinuz" "$(<kernel.release)" "$work/qemu"

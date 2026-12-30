@@ -22,17 +22,24 @@ install -d -o novae-builder -g novae-builder "$scratch/linux-novae" "$scratch/li
 cp -a kernel/linux-novae/. "$scratch/linux-novae/"
 cp -a kernel/linux-novae-firmware/. "$scratch/linux-novae-firmware/"
 chown -R novae-builder:novae-builder "$scratch"
-if [[ -n "${CCACHE_DIR:-}" ]]; then
-    chmod 0777 "$CCACHE_DIR"
-    ccache --set-config=max_size=3G
-fi
+# The cache is a separate runner-owned bind mount. Keep it private and
+# return ownership to the runner even when makepkg or a test fails.
+[[ ${CCACHE_DIR:-} == /ccache && -d /ccache && ! -L /ccache ]] || {
+    echo 'Expected the GitHub Actions cache mount at /ccache' >&2
+    exit 1
+}
+cache_owner=$(stat -c '%u:%g' "$CCACHE_DIR")
+restore_cache_owner() {
+    chown -hR "$cache_owner" "$CCACHE_DIR"
+}
+trap restore_cache_owner EXIT
+chown -hR novae-builder:novae-builder "$CCACHE_DIR"
+chmod 0700 "$CCACHE_DIR"
 df -h /work
 # makepkg is unprivileged. Its build dependencies have been installed above.
 # Runtime-only firmware belongs in the ISO, not in this build container.
 runuser -u novae-builder -- env SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
+    CCACHE_DIR="$CCACHE_DIR" CCACHE_MAXSIZE=3G CCACHE_COMPILERCHECK=content \
     MAKEFLAGS="-j$(nproc)" PKGDEST="$out" bash "$root/kernel/make-packages.sh" "$scratch" "$root"
-
-# Allow the GitHub Actions runner to archive the persistent build cache.
-chmod -R a+rX "$scratch" "$HOME/.cache/ccache" 2>/dev/null || true
 
 ls -lh "$out"

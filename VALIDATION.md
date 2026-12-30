@@ -1,6 +1,26 @@
 # Novae Linux 0.1 validation
 
-This revision starts from `backup(2).tar` and adds the custom Novae kernel. Its previous ISO size and build results do not establish the size or bootability of this revision.
+## Compiler cache revision
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Source validation | Passed | Eight kernel tests, project validator, syntax and workflow checks. A nested Makefile verified the command-line origins of both compiler variables. |
+| Compiler routing | Passed | An instrumented pass-through wrapper and real Make and GCC compiled two small C files. The original recipe bypassed the wrapper. The revised recipe invoked it twice. The objects were byte-identical across recipes. Changed input and compiler errors were also tested. |
+| Native ccache | Not run locally | The validation environment lacked ccache. The Actions job runs an isolated hit and invalidation test before building Linux and checks the actual kernel build counters separately. |
+| Release tests | Not run | Arch package builds, the GitHub Actions workflow, ISO generation and checksum, BIOS and UEFI boots, offline installation, first boot and upgrades remain unverified for this revision. |
+
+## GRUB revision from `backup(4).tar`
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Source validation | Passed | `bash scripts/validate.sh` including six existing kernel tests, the theme payload, control dimensions, installer defaults and repeatable GRUB patching |
+| Profile staging | Passed | The real staging script processed a representative releng fixture. Kernel paths, accessibility shortcuts, serial output and the generated PNG controls were checked. Four template variants passed, and two malformed fixtures were rejected without changes. |
+| Layout | Passed | Geometry checks covered 12 screen sizes from 640×480 to 3840×2160. The previews use the supplied background, packaged controls and DejaVu Sans with representative menu entries. |
+| Native GRUB and VM tests | Not run | GRUB font generation, `grub-script-check`, ISO assembly and booting the result require the build environment. The previews are software renders. |
+
+## Earlier kernel revision
+
+The earlier revision started from `backup(2).tar` and added the custom Novae kernel. Its previous ISO size and build results do not establish the size or bootability of this revision.
 
 ## Source and simulation results
 
