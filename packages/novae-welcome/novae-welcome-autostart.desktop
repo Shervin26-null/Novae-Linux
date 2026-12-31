@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Novae Welcome
+Comment=Your first steps with Novae Linux
+Exec=novae-welcome --first-run
+TryExec=novae-welcome
+Icon=novae-welcome
+Terminal=false
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

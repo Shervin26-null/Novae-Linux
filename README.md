@@ -8,7 +8,7 @@
 
 A KDE Plasma desktop distribution with a custom visual identity, Archiso-based live media, and an offline-first Calamares installation design.
 
-[Build workflow](.github/workflows/build-iso.yml) · [DevTools](#novae-devtools) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
+[Build workflow](.github/workflows/build-iso.yml) · [Welcome](#novae-welcome) · [DevTools](#novae-devtools) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
 
 </div>
 
@@ -43,6 +43,7 @@ Novae Linux uses Arch Linux packages and pacman internally. It is an independent
 - Custom GRUB theme, Plymouth theme, SDDM theme, wallpaper, logos, and application icon assets.
 - Kitty themes NovaeDark and NovaeLight, with a theme-switching helper.
 - Fastfetch Novae logo and system identity configuration.
+- A native Qt 6 welcome application with first-run onboarding, system overview, update discovery and help links.
 - A native Qt 6 developer tool installer with 155 packages and eight starter kits.
 - Separate `novae-release`, `novae-branding`, and `novae-calamares` package recipes.
 - Calamares branding, slideshow, settings, and module configuration.
@@ -79,7 +80,13 @@ These credentials are public and belong only to the live session. Calamares asks
 
 Push to `main` or select **Actions → Build Novae Linux ISO → Run workflow**. The workflow starts a dedicated kernel job in `archlinux:latest`. It builds the packages, tests the headers with a small external module and boots the kernel in QEMU. The ISO job downloads the packages from that same run, checks the hashes, and assembles one Archiso filesystem. The first job compiles thousands of drivers and may take much longer than the desktop build. The build log reports both the shared filesystem size and the ISO size in bytes.
 
-A successful publication creates a [tagged release](https://github.com/Shervin26-null/Novae-Linux/releases) with the ZIP volumes and `SHA256SUMS`. Keep all volumes together, verify them with `sha256sum -c SHA256SUMS` and open the final `.zip` with a split-ZIP capable extractor such as 7-Zip. Extract the ISO before writing it to a USB drive.
+The build also creates and tests the standalone Novae Welcome package alongside DevTools before the ISO job consumes both packages. A successful publication creates a [tagged release](https://github.com/Shervin26-null/Novae-Linux/releases) with the ZIP volumes and `SHA256SUMS`. Keep all volumes together, verify them with `sha256sum -c SHA256SUMS` and open the final `.zip` with a split-ZIP capable extractor such as 7-Zip. Extract the ISO before writing it to a USB drive.
+
+## Novae Welcome
+
+Novae Welcome is the first-run guide for a new Novae desktop. It follows the project’s NovaeDark/NovaeLight purple-accented visual language and provides four focused areas: an overview with useful starting actions, a live system summary, a read-only package update check, and links to documentation and community resources. The application opens automatically once for each user on their first KDE login; it remains available from the application launcher as **Novae Welcome** or with `novae-welcome`.
+
+The update check runs `pacman -Qu` only. It never installs or upgrades packages. Use Discover to review and apply updates. The application links to System Settings, Discover and Novae DevTools when those applications are installed.
 
 ## Novae DevTools
 

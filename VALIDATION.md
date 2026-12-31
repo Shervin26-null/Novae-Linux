@@ -1,5 +1,18 @@
 # Novae Linux 0.1 validation
 
+## Novae Welcome integration — 31 December 2026
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Repository validation | **Passed** | `bash scripts/validate.sh`; shell syntax, package source digests, SVG/XML, YAML/JSON, existing kernel tests, installer invariants and Novae Welcome integration checks. |
+| Welcome package metadata | **Passed** | PKGBUILD and `.SRCINFO` source lists, SHA-256 digests, runtime dependencies, desktop entries, first-run autostart, and ISO package inclusion. |
+| Update-check safety | **Passed** | Static inspection confirms the welcome app uses `pacman -Qu` only and does not invoke package installation or system upgrades. |
+| Qt compilation and GUI tests | **Not run** | This environment does not contain Qt 6 development packages or `desktop-file-validate`. The Arch Linux Actions package job runs the actual build, tests and offscreen smoke test. |
+| Arch package installation and file ownership | **Not run** | Requires `makepkg` and a disposable Arch Linux package environment. |
+| GitHub Actions completion and ISO build | **Not run** | Workflow changes passed YAML parsing; no Actions run was started. |
+| BIOS/UEFI boot, Calamares installation and installed first login | **Not run** | Requires a built ISO and disposable virtual machines. |
+
+
 ## Novae DevTools 1.0.0-1
 
 The project started at commit `b06b3de`. The GitHub archive and uploaded copy had the same SHA-256 digest. The following results cover the DevTools changes. The earlier sections below describe prior revisions.

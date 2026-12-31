@@ -1,4 +1,4 @@
-name: Build Novae DevTools
+name: Build Novae Desktop Tools
 
 on:
   workflow_dispatch:
@@ -29,5 +29,21 @@ jobs:
         with:
           name: novae-devtools-${{ github.run_id }}-${{ github.run_attempt }}
           path: work/devtools-package/
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Build and verify Novae Welcome
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker run --rm --pull always \
+            -v "$GITHUB_WORKSPACE:/work" -w /work \
+            archlinux:latest bash ./scripts/build-welcome.sh
+
+      - name: Save tested welcome application
+        uses: actions/upload-artifact@v7
+        with:
+          name: novae-welcome-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/welcome-package/
           if-no-files-found: error
           compression-level: 0

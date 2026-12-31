@@ -22,8 +22,10 @@ for f in /etc/mkinitcpio.conf.d/archiso.conf /etc/systemd/system/novae-live-user
          /usr/share/applications/novae-installer.desktop /etc/sudoers.d/99-novae-live; do
     [[ ! -e $f ]] || fail "Live-only file remains on disk: $f"
 done
-pacman -Q novae-branding novae-release novae-devtools >/dev/null
+pacman -Q novae-branding novae-release novae-devtools novae-welcome >/dev/null
 test -x /usr/bin/novae-devtools
+test -x /usr/bin/novae-welcome
+test -s /etc/xdg/autostart/novae-welcome.desktop
 test -x /usr/lib/novae-devtools/install
 
 # NOVAE_DEFAULT_FISH_SHELL

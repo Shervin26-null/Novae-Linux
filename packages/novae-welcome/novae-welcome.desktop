@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Novae Welcome
+GenericName=Desktop Welcome
+Comment=Get started with your Novae desktop
+Exec=novae-welcome
+TryExec=novae-welcome
+Icon=novae-welcome
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

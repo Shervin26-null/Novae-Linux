@@ -82,7 +82,7 @@ packages = {line.strip() for line in Path("profile/packages.x86_64").read_text()
 removed = set((installer/"live-packages").read_text().splitlines())
 check(not {"linux", "linux-headers"} & packages, "stock kernel in live package list")
 kept = {"linux-novae", "linux-novae-headers", "linux-novae-firmware", "mkinitcpio", "grub", "efibootmgr", "plymouth",
-        "novae-branding", "novae-release", "novae-devtools", "networkmanager", "sudo", "lsb-release",
+        "novae-branding", "novae-release", "novae-devtools", "novae-welcome", "networkmanager", "sudo", "lsb-release",
         "hicolor-icon-theme", "kinfocenter", "systemsettings", "sddm", "plasma-workspace",
         "kitty", "fastfetch"}
 check(kept <= packages - removed, f"missing installed packages: {kept - (packages - removed)}")

@@ -14,11 +14,19 @@ prune_iso_downloads() {
         /var/cache/pacman/pkg/*.part
 }
 prune_iso_downloads
-pacman -Syu ccache --noconfirm --needed archiso arch-install-scripts diffutils syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub ttf-dejavu imagemagick librsvg python-yaml rsync git pacman-contrib sudo
+pacman -Syu ccache --noconfirm --needed qt6-base hicolor-icon-theme archiso arch-install-scripts diffutils syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub ttf-dejavu imagemagick librsvg python-yaml rsync git pacman-contrib sudo
 
 # Accept exactly the three verified packages from this run's kernel job.
 kernel_dir="$ROOT/work/kernel-packages"
 bash kernel/check-bundle.sh "$kernel_dir"
+
+welcome_dir="$ROOT/work/welcome-package"
+(cd "$welcome_dir" && sha256sum -c SHA256SUMS)
+welcome=("$welcome_dir"/novae-welcome-*.pkg.tar.zst)
+[[ ${#welcome[@]} == 1 && -s ${welcome[0]} ]]
+[[ $(pacman -Qqp "${welcome[0]}") == novae-welcome ]]
+
+# Consume the separately built and smoke-tested welcome package.
 
 devtools_dir="$ROOT/work/devtools-package"
 (cd "$devtools_dir" && sha256sum -c SHA256SUMS)
@@ -107,7 +115,7 @@ mkdir -p "$ROOT/out"
 rm -rf -- "$PROFILE" "$WORK"
 bash scripts/stage-profile.sh "$PROFILE"
 mkdir -p "$PROFILE/novae-repo"
-cp "$kernel_dir"/*.pkg.tar.zst "${devtools[0]}" "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst packages/novae-calamares/*.pkg.tar.zst "$PROFILE/novae-repo/"
+cp "$kernel_dir"/*.pkg.tar.zst "${devtools[0]}" "${welcome[0]}" "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst packages/novae-calamares/*.pkg.tar.zst "$PROFILE/novae-repo/"
 repo-add "$PROFILE/novae-repo/novae-local.db.tar.gz" "$PROFILE/novae-repo/"*.pkg.tar.zst
 cat >> "$PROFILE/pacman.conf" <<REPO
 
