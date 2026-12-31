@@ -23,14 +23,21 @@ printf '%s\n' "$revision" > "$cache/revision"
 prepare_calamares() {
     makepkg --syncdeps --noconfirm --cleanbuild --nobuild
 }
-had_sources=$(find "$SRCDEST" -mindepth 1 -print -quit)
-if ! prepare_calamares; then
-    [[ -n "$had_sources" ]] || exit 1
-    echo 'Retrying Calamares preparation with fresh source downloads' >&2
-    rm -rf -- "$SRCDEST"
-    mkdir -p "$SRCDEST"
-    prepare_calamares
-fi
+
+# Retry transient upstream download failures without discarding valid sources.
+for attempt in 1 2 3 4 5; do
+    if prepare_calamares; then
+        break
+    fi
+
+    if (( attempt == 5 )); then
+        echo "ERROR: Calamares preparation failed after 5 attempts." >&2
+        exit 1
+    fi
+
+    echo "Calamares preparation failed; retrying in $((attempt * 5)) seconds (attempt $((attempt + 1))/5)." >&2
+    sleep "$((attempt * 5))"
+done
 
 # Include toolchain and library versions plus the prepared source contents.
 # Normalizing tar metadata avoids misses caused by fresh extraction times.
