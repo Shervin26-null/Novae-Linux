@@ -20,6 +20,12 @@ pacman -Syu ccache --noconfirm --needed qt6-base hicolor-icon-theme archiso arch
 kernel_dir="$ROOT/work/kernel-packages"
 bash kernel/check-bundle.sh "$kernel_dir"
 
+drivers_dir="$ROOT/work/drivers-package"
+(cd "$drivers_dir" && sha256sum -c SHA256SUMS)
+drivers=("$drivers_dir"/novae-drivers-*.pkg.tar.zst)
+[[ ${#drivers[@]} == 1 && -s ${drivers[0]} ]]
+[[ $(pacman -Qqp "${drivers[0]}") == novae-drivers ]]
+
 welcome_dir="$ROOT/work/welcome-package"
 (cd "$welcome_dir" && sha256sum -c SHA256SUMS)
 welcome=("$welcome_dir"/novae-welcome-*.pkg.tar.zst)
@@ -115,7 +121,7 @@ mkdir -p "$ROOT/out"
 rm -rf -- "$PROFILE" "$WORK"
 bash scripts/stage-profile.sh "$PROFILE"
 mkdir -p "$PROFILE/novae-repo"
-cp "$kernel_dir"/*.pkg.tar.zst "${devtools[0]}" "${welcome[0]}" "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst packages/novae-calamares/*.pkg.tar.zst "$PROFILE/novae-repo/"
+cp "$kernel_dir"/*.pkg.tar.zst "${devtools[0]}" "${welcome[0]}" "${drivers[0]}" "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst packages/novae-calamares/*.pkg.tar.zst "$PROFILE/novae-repo/"
 repo-add "$PROFILE/novae-repo/novae-local.db.tar.gz" "$PROFILE/novae-repo/"*.pkg.tar.zst
 cat >> "$PROFILE/pacman.conf" <<REPO
 

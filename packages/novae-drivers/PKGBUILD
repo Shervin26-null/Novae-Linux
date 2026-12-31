@@ -1,0 +1,45 @@
+# Maintainer: Novae Linux
+pkgname=novae-drivers
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Native hardware detection and driver manager for Novae Linux"
+arch=('x86_64')
+url="https://github.com/Shervin26-null/Novae-Linux"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-svg' 'glibc' 'gcc-libs' 'pacman' 'polkit' 'hicolor-icon-theme' 'hwdata' 'kmod')
+makedepends=('gcc' 'make' 'pkgconf')
+checkdepends=('desktop-file-utils')
+options=('!debug')
+source=(Makefile catalog.hpp hardware.hpp plan.hpp scan.hpp scan.cpp window.hpp window.cpp
+        review.hpp review.cpp main.cpp install.cpp tests.cpp novae-drivers.desktop
+        novae-drivers.svg org.novae.drivers.policy)
+sha256sums=(
+    'b002c6ff4eac02743bf016a6cdbe9c06e64bc5859e4275109c69e24641165753'
+    '658fb2368c594002ac94511e4e9a2b635f805870e69cb62835e6024672a8ba99'
+    '9eeae9c3cd971ca42aca828f073e260477c3b6b96d9f289fb3425a4cd2c539c1'
+    'cae5f80a6780c1ae48b1a521f027222c88b0f56d8ca4e0d7c936c382bcc81c00'
+    'c2225c8d213337f6dcd92de64752698eaf5a6cc5ec4dbc2756c57b68f686bc56'
+    '0b250efaa5270451525935d20def96d6e5ae1d58ae956c208e56eb2c21b69dd5'
+    '68bde7742cf3e84c5bd9c882847fd85c00785453a0c03a5847ce290c7be4f254'
+    '245989ebe65466a570fdde81a12a87854a39609afe8b8c6cb132c48956c18d92'
+    'ed8943cdc328d10fce4c12bc8de64a2c7ced9fbf41c2526841ecee3dbf3f4483'
+    'b9fac24e65c2491a7ae3528f6036d7d8deeba406c9919d306ff9af2daf68d7b4'
+    '59ee892accf6668d1c100363baabf5fbd8ccdea7972196cc12d36448a8f0a135'
+    '556186de6ca36d254978cfac257f2fef05244568e1701654f7af2fb4845899a1'
+    'd5116137762c02251461a09f32235dc9e5bc8f3e6294a5bf00f12c86a1872614'
+    'adc552c00b56eab0ce259b310123ac0e98f9e3af574162c24242bf9341870711'
+    '9ac253480584a13f3e8cd23cebbb4e8cbd0adef2d6ea97fe19263a613ca168d9'
+    '388237a91bae48f69e56e154c1e49fe8798a8c83bc094c0d3f8022aa9f6121cc'
+)
+
+build() {
+    make VERSION="$pkgver"
+}
+
+check() {
+    make VERSION="$pkgver" check
+}
+
+package() {
+    make VERSION="$pkgver" DESTDIR="$pkgdir" install
+}

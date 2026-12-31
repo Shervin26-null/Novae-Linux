@@ -8,7 +8,7 @@
 
 A KDE Plasma desktop distribution with a custom visual identity, Archiso-based live media, and an offline-first Calamares installation design.
 
-[Build workflow](.github/workflows/build-iso.yml) · [Welcome](#novae-welcome) · [DevTools](#novae-devtools) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
+[Build workflow](.github/workflows/build-iso.yml) · [Welcome](#novae-welcome) · [Drivers](#novae-drivers) · [DevTools](#novae-devtools) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
 
 </div>
 
@@ -58,7 +58,7 @@ branding/                GRUB, SDDM, Plymouth, Calamares, logos, wallpapers
 fastfetch/               Fastfetch configuration and Novae logo
 kernel/                  Linux source recipe, configuration, firmware and tests
 kitty/                   Kitty themes and theme switcher
-packages/                Release, branding, DevTools and installer packages
+packages/                Release, branding, Drivers, DevTools, Welcome and installer packages
 profile/                 Archiso boot profile and shared image setup
 overlay/                 Live session and Calamares target preparation
 scripts/                 CI build, branding sync, GRUB patch, validation
@@ -87,6 +87,22 @@ The build also creates and tests the standalone Novae Welcome package alongside 
 Novae Welcome is the first-run guide for a new Novae desktop. It follows the project’s NovaeDark/NovaeLight purple-accented visual language and provides four focused areas: an overview with useful starting actions, a live system summary, a read-only package update check, and links to documentation and community resources. The application opens automatically once for each user on their first KDE login; it remains available from the application launcher as **Novae Welcome** or with `novae-welcome`.
 
 The update check runs `pacman -Qu` only. It never installs or upgrades packages. Use Discover to review and apply updates. The application links to System Settings, Discover and Novae DevTools when those applications are installed.
+
+## Novae Drivers
+
+Open **Novae Drivers** from Plasma or run `novae-drivers`. The native C++26 and Qt 6 application scans locally on launch. Use **Ctrl+R** after connecting a device. **Ctrl+K** searches the current group.
+
+| Group | Meaning |
+| --- | --- |
+| Mandatory | A core graphics component is missing or a controller needs attention. An unbound device may require a manual check. |
+| Optional | Additional capabilities, including Vulkan, vendor firmware, supported NVIDIA driver changes and lighting tools. |
+| Not needed | An active kernel driver, an installed package or an unsuitable alternative. |
+
+**Review & install** lists the selected packages once. KDE handles authorization. Review pacman’s proposed changes before confirming. The transaction can upgrade the entire system. Reboot after changing a kernel driver or firmware and rescan. Live session installations are temporary.
+
+![Novae Drivers with a simulated desktop inventory](docs/drivers.png)
+
+The [hardware guide](packages/novae-drivers/README.md) explains detection limits and offline tests. To build just the package, select **Actions → Build Novae Drivers → Run workflow**. The ISO workflow also builds and verifies the package independently of the kernel.
 
 ## Novae DevTools
 

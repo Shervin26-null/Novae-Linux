@@ -1,0 +1,33 @@
+name: Build Novae Drivers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drivers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build and verify the native Drivers package
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker run --rm --pull always \
+            -v "$GITHUB_WORKSPACE:/work" -w /work \
+            archlinux:latest bash ./scripts/build-drivers.sh
+
+      - name: Save tested driver manager
+        uses: actions/upload-artifact@v7
+        with:
+          name: novae-drivers-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/drivers-package/
+          if-no-files-found: error
+          compression-level: 0

@@ -105,6 +105,22 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+      - name: Build and verify the native Drivers package
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker run --rm --pull always \
+            -v "$GITHUB_WORKSPACE:/work" -w /work \
+            archlinux:latest bash ./scripts/build-drivers.sh
+
+      - name: Save tested driver manager
+        uses: actions/upload-artifact@v7
+        with:
+          name: novae-drivers-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/drivers-package/
+          if-no-files-found: error
+          compression-level: 0
+
       - name: Restore pacman and Archiso downloads
         id: pacman_restore
         uses: actions/cache/restore@v6

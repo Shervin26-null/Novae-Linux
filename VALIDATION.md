@@ -1,5 +1,24 @@
 # Novae Linux 0.1 validation
 
+## Novae Drivers 1.0.0-1
+
+This revision starts at Git commit `f50c8cc`. Tests cover the driver manager. Full distribution release gates remain open.
+
+| Check | Result | Scope |
+|---|---|---|
+| Package build | Passed | C++26, GCC 14, Qt 6.8, makepkg 7.0. The isolated build skipped the host package inventory check. Guest pacman checked runtime dependencies on installation. |
+| Source and CI checks | Passed | Package digests, desktop entry, SVG rasterization, repository validation, kernel tests, ShellCheck for the new build script and actionlint. |
+| Detection fixtures | Passed | Intel, Radeon, supported and legacy NVIDIA, hybrid graphics, VFIO, missing headers, network firmware, USB lighting, keyboard and display backlights. |
+| Package resolution | Passed | Pacman resolved 29 allowlisted package names individually in print-only mode. |
+| Package installation and ownership | Passed | QEMU guest with Qt 6.12, an unprivileged offscreen launch, a same-version reinstall, verification of all package paths and removal. |
+| Emulated Ethernet | Passed | The scanner reported an unbound Intel 8086:100e. After the test harness loaded e1000, the scanner reported the active driver in Not needed. |
+| Confirmation and installation | Passed | A Qt harness exercised the actual review dialog in an administrative test session with polkit and a local repository. Declining left brightnessctl absent. Approving installed it. Removing Drivers left the requested tool installed. |
+| Physical hardware and KDE password dialog | Not run | Real GPU switching, firmware loading, Secure Boot, physical RGB control and the interactive authentication agent still need hardware testing. |
+| Version upgrade and distribution-wide package ownership | Not run | Reinstallation covered Drivers only. |
+| GitHub Actions workflow completion, full package set, ISO generation and checksum | Not run | Source-level integration checks only. |
+| BIOS and UEFI ISO boot, offline Calamares installation and installed first boot | Not run | The QEMU tests used a disposable package test system. |
+
+
 ## Novae Welcome integration — 31 December 2026
 
 | Check | Result | Scope |

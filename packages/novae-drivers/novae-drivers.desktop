@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Novae Drivers
+GenericName=Hardware Driver Manager
+Comment=Check hardware, review missing drivers and install optional device support
+Exec=novae-drivers
+TryExec=novae-drivers
+Icon=novae-drivers
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=driver;firmware;hardware;NVIDIA;Intel;Radeon;AMD;RGB;keyboard;Ethernet;Wi-Fi;

@@ -50,6 +50,8 @@ unsquashfs -cat "$image" "$modules/build/.config" | cmp - "$bundle/kernel.config
 unsquashfs -cat "$image" "$modules/build/include/config/kernel.release" | cmp - "$bundle/kernel.release"
 for path in "$modules/build/Module.symvers" usr/share/linux-novae/{config,firmware-packages} \
     etc/mkinitcpio.d/linux-novae.preset etc/novae-release etc/novae-lsb-release etc/xdg/kcm-about-distrorc \
+    usr/bin/novae-drivers usr/lib/novae-drivers/install usr/share/applications/novae-drivers.desktop \
+    usr/share/icons/hicolor/scalable/apps/novae-drivers.svg usr/share/polkit-1/actions/org.novae.drivers.policy \
     usr/bin/novae-devtools usr/bin/novae-welcome usr/lib/novae-devtools/install \
     usr/share/applications/novae-devtools.desktop usr/share/polkit-1/actions/org.novae.devtools.policy \
     usr/share/icons/hicolor/scalable/apps/novae-devtools.svg \

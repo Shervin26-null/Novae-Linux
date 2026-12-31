@@ -19,6 +19,8 @@ done
 test -s /usr/share/icons/hicolor/256x256/apps/novae-linux.png
 test -s /usr/share/wayland-sessions/plasma.desktop
 test -x /usr/lib/novae-devtools/install
+test -x /usr/lib/novae-drivers/install
+QT_QPA_PLATFORM=offscreen novae-drivers --smoke-test
 test -x /usr/bin/novae-welcome
 QT_QPA_PLATFORM=offscreen novae-welcome --smoke-test
 QT_QPA_PLATFORM=offscreen novae-devtools --smoke-test
