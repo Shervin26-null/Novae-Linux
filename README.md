@@ -25,7 +25,7 @@ A multi-desktop Arch-based distribution with a KDE Plasma live ISO, downloadable
 | Version | `0.1` |
 | Release model | Rolling |
 | Build system | Archiso |
-| Kernel | Linux 7.3.11 · `linux-novae` · x86-64 |
+| Kernel | Linux 7.4.0 · `linux-novae` · x86-64 |
 | Build container | `archlinux:latest` |
 | Live desktop | KDE Plasma |
 | Installable desktops | KDE Plasma, GNOME, COSMIC, Xfce, Openbox, Sway |

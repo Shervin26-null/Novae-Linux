@@ -18,7 +18,7 @@ using namespace novae;
 
 struct Fixture {
     QTemporaryDir tmp;
-    Host h{tmp.path(),{},"7.3.11-novae-1",{}};
+    Host h{tmp.path(),{},"7.4.0-novae-1",{}};
     void put(QString path,QString value) {
         QFile f(h.root+path);
         CHECK(QDir().mkpath(QFileInfo(f).path()));
