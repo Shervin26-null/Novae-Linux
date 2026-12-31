@@ -38,7 +38,11 @@ ccache --print-stats | awk '
 report_cache
 trap - EXIT
 cd "$PKGDEST"
-bash "$root/kernel/test-packages.sh" "$work" "$PKGDEST"
-bash "$root/kernel/tests/boot.sh" "$work/test-root/usr/lib/modules/$(<kernel.release)/vmlinuz" "$(<kernel.release)" "$work/qemu"
+# Keep the extracted packages, external module and QEMU probe out of the build cache.
+test_work=$(mktemp -d "$PKGDEST/.kernel-tests.XXXXXXXX")
+trap 'rm -rf -- "$test_work"' EXIT
+bash "$root/kernel/test-packages.sh" "$test_work" "$PKGDEST"
+release=$(<kernel.release)
+bash "$root/kernel/tests/boot.sh" "$test_work/test-root/usr/lib/modules/$release/vmlinuz" "$release" "$test_work/qemu"
 sha256sum ./*.pkg.tar.zst kernel.config kernel.release build-inputs > SHA256SUMS
 bash "$root/kernel/check-bundle.sh" "$PKGDEST"
