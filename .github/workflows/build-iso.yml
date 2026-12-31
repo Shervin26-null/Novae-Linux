@@ -206,6 +206,7 @@ jobs:
           cat SHA256SUMS
 
       - name: Publish permanent GitHub Release
+        id: publish_release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
@@ -214,8 +215,20 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: true
-          make_latest: true
+          make_latest: false
           fail_on_unmatched_files: true
           files: |
             release/${{ env.ARCHIVE }}.*
             release/SHA256SUMS
+
+      # Keep the original volumes and checksums available if GitHub rejects the release.
+      - name: Save release files after a publication failure
+        if: failure() && steps.publish_release.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: novae-recovery-${{ env.RELEASE_TAG }}-${{ github.run_attempt }}
+          path: |
+            release/${{ env.ARCHIVE }}.*
+            release/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0

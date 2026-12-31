@@ -60,7 +60,7 @@ if [[ -f $runtime/inputs && $(<"$runtime/inputs") == "$key" ]]; then
 fi
 
 echo 'Building Calamares with the C and C++ compiler cache'
-ccache --zero-stats
+/usr/bin/ccache --zero-stats
 trap 'ccache --show-stats' EXIT
 # Reuse the sources that makepkg just verified and prepared above.
 makepkg --syncdeps --noconfirm --noextract

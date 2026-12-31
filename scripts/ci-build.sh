@@ -14,7 +14,7 @@ prune_iso_downloads() {
         /var/cache/pacman/pkg/*.part
 }
 prune_iso_downloads
-pacman -Syu --noconfirm --needed archiso arch-install-scripts diffutils syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub ttf-dejavu imagemagick librsvg python-yaml rsync git pacman-contrib sudo
+pacman -Syu ccache --noconfirm --needed archiso arch-install-scripts diffutils syslinux efibootmgr dosfstools mtools mkinitcpio mkinitcpio-archiso mkinitcpio-nfs-utils base-devel squashfs-tools grub ttf-dejavu imagemagick librsvg python-yaml rsync git pacman-contrib sudo
 
 # Accept exactly the three verified packages from this run's kernel job.
 kernel_dir="$ROOT/work/kernel-packages"
