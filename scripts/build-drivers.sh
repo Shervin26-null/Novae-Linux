@@ -22,7 +22,9 @@ build() {
     (cd "$stage" && runuser -u novae-builder -- env MAKEFLAGS="-j$(nproc)" "$@")
 }
 build makepkg --printsrcinfo >"$stage/generated.srcinfo"
-diff -u <(LC_ALL=C sort "$stage/.SRCINFO") <(LC_ALL=C sort "$stage/generated.srcinfo")
+diff -u \
+    <(sed '/^[[:space:]]*$/d' "$stage/.SRCINFO" | LC_ALL=C sort) \
+    <(sed '/^[[:space:]]*$/d' "$stage/generated.srcinfo" | LC_ALL=C sort)
 build makepkg --cleanbuild --noconfirm
 packages=("$stage"/novae-drivers-*.pkg.tar.zst)
 [[ ${#packages[@]} == 1 && -s ${packages[0]} ]]
