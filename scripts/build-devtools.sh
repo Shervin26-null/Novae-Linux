@@ -9,7 +9,7 @@ trap 'report_failure "$LINENO" "$?"' ERR
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 (( EUID == 0 )) || { echo "Use the DevTools GitHub Actions job." >&2; exit 1; }
 
-pacman -Syu --noconfirm --needed diffutils base-devel qt6-base qt6-svg polkit \
+pacman -Syu --noconfirm --needed diffutils base-devel gcc-libs qt6-base qt6-svg polkit \
     hicolor-icon-theme ttf-dejavu desktop-file-utils
 if ! id novae-builder >/dev/null 2>&1; then
     useradd --create-home novae-builder
