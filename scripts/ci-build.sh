@@ -20,6 +20,12 @@ pacman -Syu ccache --noconfirm --needed archiso arch-install-scripts diffutils s
 kernel_dir="$ROOT/work/kernel-packages"
 bash kernel/check-bundle.sh "$kernel_dir"
 
+devtools_dir="$ROOT/work/devtools-package"
+(cd "$devtools_dir" && sha256sum -c SHA256SUMS)
+devtools=("$devtools_dir"/novae-devtools-*.pkg.tar.zst)
+[[ ${#devtools[@]} == 1 && -s ${devtools[0]} ]]
+[[ $(pacman -Qqp "${devtools[0]}") == novae-devtools ]]
+
 # Build reproducible package artifacts as an unprivileged user.
 if ! id novae-builder >/dev/null 2>&1; then useradd --create-home --uid 1001 --groups wheel novae-builder; fi
 printf '%s\n' 'novae-builder ALL=(ALL:ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/10-novae-builder
@@ -101,7 +107,7 @@ mkdir -p "$ROOT/out"
 rm -rf -- "$PROFILE" "$WORK"
 bash scripts/stage-profile.sh "$PROFILE"
 mkdir -p "$PROFILE/novae-repo"
-cp "$kernel_dir"/*.pkg.tar.zst "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst packages/novae-calamares/*.pkg.tar.zst "$PROFILE/novae-repo/"
+cp "$kernel_dir"/*.pkg.tar.zst "${devtools[0]}" "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst packages/novae-calamares/*.pkg.tar.zst "$PROFILE/novae-repo/"
 repo-add "$PROFILE/novae-repo/novae-local.db.tar.gz" "$PROFILE/novae-repo/"*.pkg.tar.zst
 cat >> "$PROFILE/pacman.conf" <<REPO
 

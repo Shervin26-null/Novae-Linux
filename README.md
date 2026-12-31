@@ -8,7 +8,7 @@
 
 A KDE Plasma desktop distribution with a custom visual identity, Archiso-based live media, and an offline-first Calamares installation design.
 
-[Build workflow](.github/workflows/build-iso.yml) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
+[Build workflow](.github/workflows/build-iso.yml) · [DevTools](#novae-devtools) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
 
 </div>
 
@@ -43,6 +43,7 @@ Novae Linux uses Arch Linux packages and pacman internally. It is an independent
 - Custom GRUB theme, Plymouth theme, SDDM theme, wallpaper, logos, and application icon assets.
 - Kitty themes NovaeDark and NovaeLight, with a theme-switching helper.
 - Fastfetch Novae logo and system identity configuration.
+- A native Qt 6 developer tool installer with 155 packages and eight starter kits.
 - Separate `novae-release`, `novae-branding`, and `novae-calamares` package recipes.
 - Calamares branding, slideshow, settings, and module configuration.
 - GitHub Actions pipeline for Archiso builds and tagged releases and checksums.
@@ -56,7 +57,7 @@ branding/                GRUB, SDDM, Plymouth, Calamares, logos, wallpapers
 fastfetch/               Fastfetch configuration and Novae logo
 kernel/                  Linux source recipe, configuration, firmware and tests
 kitty/                   Kitty themes and theme switcher
-packages/                Novae release, branding, and installer packages
+packages/                Release, branding, DevTools and installer packages
 profile/                 Archiso boot profile and shared image setup
 overlay/                 Live session and Calamares target preparation
 scripts/                 CI build, branding sync, GRUB patch, validation
@@ -79,6 +80,29 @@ These credentials are public and belong only to the live session. Calamares asks
 Push to `main` or select **Actions → Build Novae Linux ISO → Run workflow**. The workflow starts a dedicated kernel job in `archlinux:latest`. It builds the packages, tests the headers with a small external module and boots the kernel in QEMU. The ISO job downloads the packages from that same run, checks the hashes, and assembles one Archiso filesystem. The first job compiles thousands of drivers and may take much longer than the desktop build. The build log reports both the shared filesystem size and the ISO size in bytes.
 
 A successful publication creates a [tagged release](https://github.com/Shervin26-null/Novae-Linux/releases) with the ZIP volumes and `SHA256SUMS`. Keep all volumes together, verify them with `sha256sum -c SHA256SUMS` and open the final `.zip` with a split-ZIP capable extractor such as 7-Zip. Extract the ISO before writing it to a USB drive.
+
+## Novae DevTools
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/devtools-dark.png">
+  <img src="docs/devtools-light.png" alt="Novae DevTools showing the LLVM kit and installed versions of GCC and Python">
+</picture>
+
+Open **Development → Novae DevTools** in Plasma or run `novae-devtools`. Browse 155 tools across 10 categories. Press **Ctrl+K** to find a language, a package name or a task. Select individual tools or use the C/C++, LLVM, Python, Web, Java, Rust, Zig and Qt starter kits. Overlapping kits share one selection. **Ctrl+R** refreshes installed versions.
+
+**Review & install** lists the packages before KDE asks for administrator authentication. Read pacman’s transaction summary before confirming. The transaction runs `pacman -Syu --needed`, so it can also upgrade unrelated software. Downloading tools requires a network connection. In the live session these changes are temporary. Calamares installs the store itself offline with the rest of the system.
+
+### Get the package without building an ISO
+
+Select **Actions → Build Novae DevTools → Run workflow** and download the resulting `novae-devtools` artifact. The ISO workflow produces the same artifact before assembling the shared filesystem. Extract the artifact and run these commands from its directory on an up-to-date x86-64 Novae installation.
+
+```bash
+sha256sum -c SHA256SUMS
+sudo pacman -U ./novae-devtools-*.pkg.tar.zst
+novae-devtools
+```
+
+The [package directory](packages/novae-devtools) contains the C++26 sources, Qt Widgets interface, catalog, desktop launcher, icon, polkit policy, tests and packaging files. The GUI reads installed versions with pacman. Only the small installation helper runs with elevated permissions. It accepts known package IDs from the [compiled catalog](packages/novae-devtools/catalog.hpp). It rejects arbitrary package names, options and file paths. KDE handles credentials.
 
 ## Novae kernel
 

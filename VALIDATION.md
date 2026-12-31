@@ -1,5 +1,28 @@
 # Novae Linux 0.1 validation
 
+## Novae DevTools 1.0.0-1
+
+The project started at commit `b06b3de`. The GitHub archive and uploaded copy had the same SHA-256 digest. The following results cover the DevTools changes. The earlier sections below describe prior revisions.
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Source and workflows | Passed | `scripts/validate.sh` including package metadata and eight kernel tests, ShellCheck on the new build script, actionlint on both workflows, XML parsing and librsvg rasterization of 72 SVGs. |
+| C++26 and Qt Widgets | Passed | GCC 14 with Qt 6.8 and GCC 16.2 with Qt 6.12.1. The native GUI links Qt Core, Gui, Widgets and SVG. The helper has no Qt dependency. |
+| Package build | Passed | Clean build and checks with makepkg 7.0. For the delivered package, GCC 16.2 used a matching Arch sysroot. Arch makepkg 7.1.0 in QEMU checked the source digests and dependencies, reused the compiled objects, linked the GUI, ran tests and produced the x86-64 package as an unprivileged user. |
+| Catalog | Passed | 155 distinct names in core and extra. Pacman resolved each entry and all eight kits in print-only mode. Only the two sample packages below were installed through the helper. |
+| Store behavior | Passed | Offscreen Qt tests covered search, categories, installed versions, deduplication, selection, cancel, refresh, resizes, prompt parsing and rejection of invalid arguments. The screenshots in `docs/` show the actual Qt widgets with a pacman inventory. |
+| Installation, upgrade and ownership | Passed | QEMU ran a disposable Arch userspace with pacman 7.1 and Qt 6.12.1. Upgraded a temporary 0.9.9 packaging fixture to 1.0.0-1, reinstalled it and checked all five owned paths, executable modes and preservation of an unrelated user file. The installed app opened offscreen as a non-root user. |
+| Installer transactions | Passed | The Qt review dialog ran pkexec and the packaged helper as an administrator in the test guest. Declining installed nothing. Approving installed Ninja 1.13.2 and nlohmann-json 3.12.0 from a file repository. Ninja ran and the header was present. Removing DevTools removed its helper and left both tools installed. Unprivileged direct execution and invalid arguments were rejected. |
+| KDE authentication dialog | Not run | The VM used an administrator for the transaction and had no interactive Plasma session. |
+| Other Novae packages and kernel build | Not run | No change to the kernel recipe or kernel caches. |
+| GitHub Actions workflow completion, ISO generation and ISO checksum | Not run | Both workflow files passed static validation. |
+| Novae BIOS and UEFI boot, offline Calamares installation and installed-system first boot | Not run | The package test VM used a separate kernel and filesystem. |
+| Full distribution upgrade | Not run | The upgrade test covered DevTools only. |
+
+During the Arch packaging run `libfakeroot` reported `payload not recognized!`. The build finished successfully. A separate inspection verified the recipe digest against `.BUILDINFO`, all seven file hashes in `.MTREE`, every owner and every file mode. Pacman reported zero altered files after upgrade and reinstall. The package also passed a `repo-add` test.
+
+The unsigned test package has SHA-256 `39b5de4a09a9cb9ac35afa29ca3507c2a85befd90839abadd96df63590459c2f`. Future Actions builds generate their own checksums.
+
 ## Compiler cache revision
 
 | Check | Result | Scope |
@@ -35,17 +58,17 @@ The earlier revision started from `backup(2).tar` and added the custom Novae ker
 | Package file staging | Passed | Tested both split package functions against simulated Kbuild outputs and ran the firmware manifest function. No kernel compilation or package transaction was performed. |
 | ISO verifier regression | Passed | Fixture command outputs passed the consistent-image case. Wrong kernel, wrong config, stock package identity, missing EFI loader, baked-in login, incorrect Calamares preset and an autodetect log entry were rejected. |
 
-## Release gates
+## Full distribution release gates
 
 | Gate | Result |
 | --- | --- |
-| Arch package resolution, real `makepkg` build, kernel.org download and Kconfig resolution | Not run |
+| Full ISO package resolution, kernel `makepkg` build, kernel.org download and Kconfig resolution | Not run |
 | Kernel signatures, external module compilation and QEMU kernel boot in Actions | Not run |
 | GitHub Actions ISO build, release creation, ISO size and ISO checksum | Not run |
 | BIOS and UEFI ISO boot, KDE login and live initramfs inspection | Not run |
 | Offline Calamares installation, encryption and first boot from disk | Not run |
 | Intel and AMD hardware acceleration and device passthrough | Not run |
-| Actual pacman upgrade and package ownership tests | Not run |
+| Distribution-wide pacman upgrade and package ownership tests | Not run |
 
 ## Release procedure
 

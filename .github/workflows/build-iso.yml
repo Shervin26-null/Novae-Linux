@@ -73,6 +73,22 @@ jobs:
           name: linux-novae-${{ github.run_id }}
           path: work/kernel-packages
 
+      - name: Build and verify the native DevTools package
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker run --rm --pull always \
+            -v "$GITHUB_WORKSPACE:/work" -w /work \
+            archlinux:latest bash ./scripts/build-devtools.sh
+
+      - name: Save tested developer tool installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: novae-devtools-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/devtools-package/
+          if-no-files-found: error
+          compression-level: 0
+
       - name: Restore pacman and Archiso downloads
         id: pacman_restore
         uses: actions/cache/restore@v6

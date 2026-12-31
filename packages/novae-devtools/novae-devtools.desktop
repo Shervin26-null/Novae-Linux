@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Novae DevTools
+GenericName=Developer Tool Installer
+Comment=Browse and install compilers, SDKs, editors and development tools
+Exec=novae-devtools
+TryExec=novae-devtools
+Icon=novae-devtools
+Terminal=false
+StartupNotify=true
+Categories=Development;
+Keywords=developer;tools;compiler;IDE;SDK;GCC;LLVM;Zig;Python;Java;Rust;packages;

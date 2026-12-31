@@ -14,6 +14,7 @@ done < <(find scripts branding/grub profile/airootfs packages kitty overlay kern
     -o -path '*/usr/bin/novae-*' -o -path 'kitty/novae-theme' -o -path '*/mkinitcpio.conf.d/*.conf' \
     -o \( -path '*/lib/novae-installer/*' ! -name live-packages \) \) -print0)
 bash scripts/check-hooks.sh || fail "initramfs hook regression"
+python3 scripts/check-devtools.py || fail "DevTools checks"
 python3 scripts/check-overlay.py || fail "overlay checks"
 python3 kernel/tests/test_kernel.py || fail "kernel integration tests"
 
@@ -285,7 +286,7 @@ do
 done
 
 if command -v makepkg >/dev/null 2>&1; then
-    for package in packages/novae-branding packages/novae-release packages/novae-calamares kernel/linux-novae kernel/linux-novae-firmware; do
+    for package in packages/novae-branding packages/novae-release packages/novae-calamares packages/novae-devtools kernel/linux-novae kernel/linux-novae-firmware; do
         if [[ "$EUID" -eq 0 ]]; then
             id novae-builder >/dev/null 2>&1 || {
                 echo "ERROR: novae-builder user does not exist" >&2

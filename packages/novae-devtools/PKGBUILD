@@ -1,0 +1,42 @@
+# Maintainer: Novae Linux
+pkgname=novae-devtools
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Native Qt developer tool catalog and installer for Novae Linux"
+arch=('x86_64')
+url="https://github.com/Shervin26-null/Novae-Linux"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-svg' 'glibc' 'gcc-libs' 'pacman' 'polkit' 'hicolor-icon-theme')
+makedepends=('gcc' 'make' 'pkgconf')
+checkdepends=('desktop-file-utils')
+options=('!debug')
+source=(Makefile catalog.hpp plan.hpp store.hpp main.cpp store.cpp style.cpp
+        review.cpp install.cpp tests.cpp novae-devtools.desktop novae-devtools.svg
+        org.novae.devtools.policy)
+sha256sums=(
+    '0e32ee212174a39fb7b4220785aaf6af78acc9d40470a007800801047b3949ed'
+    '258420c3e2deef275daa81e374b14aaa3913073c63dc036c5ac90e727468544f'
+    'cbd41c37ba45f66dddaf1045a61397d9dc45a4fb56ee30ba0b462aadd75e561b'
+    '2632cc574d39a291e828b598cedbaabdb50cc6e2a308a057e9f532dc93025436'
+    '30e8e878e27e1e87cd294ba208d1b6975f973151ab3e249045e8e8d0f7770de0'
+    'aac15b836fa716bba690ffcf225f98359a9ae6042bb82ee88cd6f66eb45a0626'
+    '89e4f5c0c7f491119405a3f052de053916a28e5859688f20027fccc905f802e6'
+    '54802e8b28c5d02086664f5f8149d3f2301469d433d94efdfe6bf0ee24ed4e45'
+    '0d698c928abe34b8a9c601f1f03f6ecd8d70aaf8a60209e17fd5894b54146b9c'
+    '0f86cc66cc18246aed386d5152c9cf4e55cbbbf78b020832af6c9cebc4fde64a'
+    '9d3ad81b35c5848dbcea5cc0918e04b6c689995ba72f3b073326f4614fcdd15a'
+    '2d9224550789de960a81c30ac0b228eb615b1653d6c984cae3c05358117f4040'
+    '3928d59c037d52931038119224ec1e93c4f919bdbaa5dc42194aa427da1fa9b2'
+)
+
+build() {
+    make VERSION="$pkgver"
+}
+
+check() {
+    make VERSION="$pkgver" check
+}
+
+package() {
+    make VERSION="$pkgver" DESTDIR="$pkgdir" install
+}

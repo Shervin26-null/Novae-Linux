@@ -18,6 +18,8 @@ for executable in live-user launch prepare-target finish-target; do
 done
 test -s /usr/share/icons/hicolor/256x256/apps/novae-linux.png
 test -s /usr/share/wayland-sessions/plasma.desktop
+test -x /usr/lib/novae-devtools/install
+QT_QPA_PLATFORM=offscreen novae-devtools --smoke-test
 novae-apply-system-config
 install -d /etc/calamares
 cp -a /usr/share/novae/calamares/etc/. /etc/calamares/
