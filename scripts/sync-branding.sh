@@ -67,7 +67,8 @@ install -Dm0644 fastfetch/config.jsonc "$P/etc/skel/.config/fastfetch/config.jso
 # Keep Plasma-only defaults as templates; the target setup applies them only
 # when KDE Plasma was selected. Every user gets only the desktop-neutral hook.
 install -d "$P/etc/skel/.config/autostart" "$P/usr/share/novae/plasma-defaults"
-rm -f "$P/etc/skel/.config/kdeglobals" "$P/etc/skel/.config/plasmarc" "$P/etc/skel/.config/kwinrc"
+install -Dm0644 branding/plasma-defaults/kdeglobals "$P/etc/skel/.config/kdeglobals"
+rm -f "$P/etc/skel/.config/plasmarc" "$P/etc/skel/.config/kwinrc"
 install -Dm0644 branding/plasma-defaults/autostart/novae-first-login.desktop "$P/etc/skel/.config/autostart/novae-first-login.desktop"
 install -Dm0644 branding/plasma-defaults/kdeglobals "$P/usr/share/novae/plasma-defaults/kdeglobals"
 install -Dm0644 branding/plasma-defaults/plasmarc "$P/usr/share/novae/plasma-defaults/plasmarc"

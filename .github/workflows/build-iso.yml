@@ -280,3 +280,8 @@ jobs:
             release/SHA256SUMS
           if-no-files-found: error
           compression-level: 0
+
+      - name: Fix kernel build permissions
+        if: always()
+        run: |
+          sudo chmod -R u+rwX,go+rX work/kernel-build/linux-novae
