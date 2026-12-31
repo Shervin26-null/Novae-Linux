@@ -23,6 +23,9 @@ done
 [[ ${#versions[@]} == 3 && ${versions[linux-novae]} == "${versions[linux-novae-headers]}" ]] ||
     { echo 'Incomplete package set or a header version mismatch' >&2; exit 1; }
 version=${versions[linux-novae]}
-[[ $(<kernel.release) == "${version%-*}-novae-${version##*-}" ]] ||
-    { echo "Kernel release mismatch for $version" >&2; exit 1; }
+kernel_version=${version%-*}
+[[ $kernel_version =~ ^[0-9]+\.[0-9]+$ ]] && kernel_version+=.0
+expected_release="${kernel_version}-novae-${version##*-}"
+[[ $(<kernel.release) == "$expected_release" ]] ||
+    { echo "Kernel release mismatch: expected $expected_release, got $(<kernel.release)" >&2; exit 1; }
 echo "Kernel bundle verified for $(<kernel.release)"

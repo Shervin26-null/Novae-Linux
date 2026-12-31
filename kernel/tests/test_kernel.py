@@ -172,7 +172,7 @@ class KernelTests(unittest.TestCase):
         names = [name + ".pkg.tar.zst" for name in sorted(PACKAGES)]
         for name in names:
             (self.tmp / name).write_text(name.split(".")[0] + " 7.4-1\n")
-        (self.tmp / "kernel.release").write_text("7.4-novae-1\n")
+        (self.tmp / "kernel.release").write_text("7.4.0-novae-1\n")
         for name in ["kernel.config", "build-inputs"]:
             (self.tmp / name).write_text("fixture")
         def update():

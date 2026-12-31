@@ -19,7 +19,7 @@ sha256sums=('59e4a4492710120c2bbbb4308a230137d40e5c3addfda656ef443153f02c5db6'
 export LOCALVERSION=''
 export KBUILD_BUILD_USER=novae KBUILD_BUILD_HOST=builder
 export KBUILD_BUILD_VERSION="$pkgrel"
-_kver="$pkgver-novae-$pkgrel"
+_kver="7.4.0-novae-$pkgrel"
 
 # Kbuild assigns these variables in its Makefile. Command-line assignments
 # also reach recursive makes, including those building host-side tools.
