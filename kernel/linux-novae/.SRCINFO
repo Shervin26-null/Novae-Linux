@@ -1,5 +1,5 @@
 pkgbase = linux-novae
-	pkgver = 7.3.11
+	pkgver = 7.4
 	pkgrel = 1
 	url = https://www.kernel.org/
 	arch = x86_64
@@ -28,10 +28,10 @@ pkgbase = linux-novae
 	options = !debug
 	options = !lto
 	options = !buildflags
-	source = https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.11.tar.xz
+	source = https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.4.tar.xz
 	source = novae.config
 	source = config.py
-	sha256sums = 8113b22d40f3b971283e134e5c666b3ad7f3874d9c1e9bbc0356ca3ff6cfc65e
+	sha256sums = 59e4a4492710120c2bbbb4308a230137d40e5c3addfda656ef443153f02c5db6
 	sha256sums = 78c99d1b4b47af452e36f16ee2cda2a08bb2a4712c90b2389e7f15d77a64fcd6
 	sha256sums = 0929ac388b830077f7867f19eb429dc19c0d348c606a3409a7c0f48f1fda30f5
 
@@ -47,7 +47,7 @@ pkgname = linux-novae
 
 pkgname = linux-novae-headers
 	pkgdesc = Matching Kbuild headers and tools for the Novae Linux kernel
-	depends = linux-novae=7.3.11-1
+	depends = linux-novae=7.4-1
 	depends = binutils
 	depends = glibc
 	depends = libelf

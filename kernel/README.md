@@ -1,6 +1,6 @@
 # Novae kernel
 
-The first job in [Build Novae Linux ISO](../.github/workflows/build-iso.yml) compiles an x86-64 kernel from the [Linux 7.3.11 source archive](https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.11.tar.xz). The [recipe](linux-novae/PKGBUILD) pins the archive’s [published SHA-256 digest](https://cdn.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc). The expected release string is `7.3.11-novae-1`.
+The first job in [Build Novae Linux ISO](../.github/workflows/build-iso.yml) compiles an x86-64 kernel from the [Linux 7.4 source archive](https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.4.tar.xz). The [recipe](linux-novae/PKGBUILD) pins the archive’s [published SHA-256 digest](https://cdn.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc). The expected release string is `7.4-novae-1`.
 
 | Package | Contents |
 | --- | --- |
