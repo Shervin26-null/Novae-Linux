@@ -5,7 +5,7 @@ trap 'rc=$?; echo "Novae Welcome build failed at line ${LINENO} (exit ${rc})." >
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 (( EUID == 0 )) || { echo "Use the Novae Welcome GitHub Actions job." >&2; exit 1; }
-pacman -Syu --noconfirm --needed base-devel qt6-base hicolor-icon-theme desktop-file-utils
+pacman -Syu --noconfirm --needed base-devel gcc-libs qt6-base hicolor-icon-theme desktop-file-utils
 if ! id novae-builder >/dev/null 2>&1; then useradd --create-home novae-builder; fi
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
