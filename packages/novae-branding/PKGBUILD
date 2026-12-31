@@ -1,6 +1,6 @@
 pkgname=novae-branding
 pkgver=0.1
-pkgrel=4
+pkgrel=5
 pkgdesc='Novae Linux desktop branding, themes, and artwork'
 url='https://github.com/Shervin26-null/Novae-Linux'
 arch=('any')
