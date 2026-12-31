@@ -32,6 +32,15 @@ for name, digest in zip(meta["source"], meta["sha256sums"]):
 recipe = (base / "PKGBUILD").read_text()
 check(re.findall(r"'([0-9a-f]{64})'", recipe) == meta["sha256sums"], "PKGBUILD hashes")
 check("-std=c++26" in (base / "Makefile").read_text(), "C++26 mode")
+check("desktop.hpp" in meta["source"], "desktop integration helper must be packaged")
+helper = (base / "desktop.hpp").read_text()
+for desktop in ("gnome", "cosmic", "xfce", "openbox", "sway", "plasma"):
+    check(f'"{desktop}"' in helper, f"desktop detection missing {desktop}")
+check("QStandardPaths::findExecutable" in helper and "darkPalette" in helper,
+      "Qt app desktop/theme integration must be desktop independent")
+check("org.kde" not in helper and "KDE Frameworks" not in helper,
+      "Qt app integration must not link to KDE services or frameworks")
+
 header = (base / "catalog.hpp").read_text()
 ids = re.findall(r'\{"([a-z0-9._+-]+)"\}', header)
 check(len(set(ids)) == len(ids) and {"openrgb","brightnessctl","mesa","nvidia-open-dkms","linux-firmware-realtek"} <= set(ids),

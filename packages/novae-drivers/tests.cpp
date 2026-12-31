@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "desktop.hpp"
 #include "scan.hpp"
 #include "review.hpp"
 #include "window.hpp"
@@ -52,6 +53,18 @@ struct Fixture {
 
 int main(int argc,char **argv) {
     QApplication app(argc,argv);
+    const auto setDesktop = [](const char *name, const char *value) { qputenv(name, value); };
+    qunsetenv("XDG_SESSION_DESKTOP"); qunsetenv("DESKTOP_SESSION");
+    setDesktop("XDG_CURRENT_DESKTOP", "KDE"); CHECK(desktopKind() == "plasma");
+    setDesktop("XDG_CURRENT_DESKTOP", "GNOME"); CHECK(desktopKind() == "gnome");
+    setDesktop("XDG_CURRENT_DESKTOP", "COSMIC"); CHECK(desktopKind() == "cosmic");
+    setDesktop("XDG_CURRENT_DESKTOP", "XFCE"); CHECK(desktopKind() == "xfce");
+    setDesktop("XDG_CURRENT_DESKTOP", "openbox"); CHECK(desktopKind() == "openbox");
+    setDesktop("XDG_CURRENT_DESKTOP", "sway"); CHECK(desktopKind() == "sway");
+    setDesktop("NOVAE_COLOR_SCHEME", "dark"); CHECK(darkPalette(app.palette()));
+    setDesktop("NOVAE_COLOR_SCHEME", "light"); CHECK(!darkPalette(app.palette()));
+    qunsetenv("NOVAE_COLOR_SCHEME"); qunsetenv("XDG_CURRENT_DESKTOP");
+
     for (const auto &t:catalog) CHECK(findTool(t.id)==&t);
     CHECK(transaction({}).empty());
     for (auto arg:{"--config","--noconfirm","gcc","/tmp/x","mesa;id","mesa"}) {

@@ -1,0 +1,25 @@
+@define-color theme_bg_color #11111a;
+@define-color theme_fg_color #f5f3fc;
+@define-color theme_base_color #1c1c2a;
+@define-color theme_text_color #f5f3fc;
+@define-color theme_selected_bg_color #7142d5;
+@define-color theme_selected_fg_color #ffffff;
+@define-color theme_unfocused_bg_color #171721;
+@define-color theme_unfocused_fg_color #b0aec6;
+@define-color accent_color #9a78e8;
+@define-color accent_bg_color #7142d5;
+@define-color accent_fg_color #ffffff;
+@define-color window_bg_color #11111a;
+@define-color window_fg_color #f5f3fc;
+@define-color view_bg_color #1c1c2a;
+@define-color view_fg_color #f5f3fc;
+@define-color headerbar_bg_color #171721;
+@define-color headerbar_fg_color #f5f3fc;
+@define-color card_bg_color #1e1e2b;
+@define-color popover_bg_color #1e1e2b;
+@define-color popover_fg_color #f5f3fc;
+@define-color borders #333241;
+* { -gtk-secondary-caret-color: #c4a4ff; }
+button, entry, spinbutton, dropdown, combobox, popover, menu, .background { border-radius: 8px; }
+button:checked, button.suggested-action { background-color: #7142d5; color: #fff; }
+selection { background-color: #7142d5; color: #fff; }

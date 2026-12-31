@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Runs in the installed target after Calamares has installed the selected session.
+set -Eeuo pipefail
+if pacman -Qq gnome-shell >/dev/null 2>&1; then desktop=gnome
+elif pacman -Qq cosmic-session >/dev/null 2>&1; then desktop=cosmic
+elif pacman -Qq xfce4-session >/dev/null 2>&1; then desktop=xfce
+elif pacman -Qq openbox >/dev/null 2>&1; then desktop=openbox
+elif pacman -Qq sway >/dev/null 2>&1; then desktop=sway
+elif pacman -Qq plasma-workspace >/dev/null 2>&1; then desktop=plasma
+else echo 'No supported Novae desktop session was installed.' >&2; exit 1
+fi
+install -d /etc/novae
+printf '%s\n' "$desktop" > /etc/novae/desktop
+chmod 0644 /etc/novae/desktop
+# Plasma-only user defaults are applied only when Plasma was selected. Other
+# desktop sessions receive no stray KDE configuration in their home directory.
+if [[ $desktop == plasma ]]; then
+    install -d /etc/skel/.config
+    for file in kdeglobals plasmarc kwinrc; do
+        install -m 0644 "/usr/share/novae/plasma-defaults/$file" "/etc/skel/.config/$file"
+    done
+    for home in /home/*; do
+        [[ -d $home ]] || continue
+        for file in kdeglobals plasmarc kwinrc; do
+            [[ -e $home/.config/$file ]] && continue
+            install -D -m 0644 "/usr/share/novae/plasma-defaults/$file" "$home/.config/$file"
+        done
+        owner=$(stat -c '%u:%g' "$home")
+        chown "$owner" "$home/.config" "$home/.config/"{kdeglobals,plasmarc,kwinrc} 2>/dev/null || true
+    done
+fi
+# Ensure SDDM remains the only display manager, regardless of desktop choice.
+systemctl enable sddm.service NetworkManager.service

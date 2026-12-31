@@ -1,0 +1,5 @@
+/* NovaeDark GNOME Shell accents */
+#panel { background-color: #171721; color: #f5f3fc; }
+#panel .panel-button:hover, #panel .panel-button:active { background-color: #33264f; }
+.overview-controls, .workspace-thumbnail { border-color: #7142d5; }
+.modal-dialog, .candidate-popup-content { background-color: #1e1e2b; color: #f5f3fc; border: 1px solid #333241; border-radius: 14px; }

@@ -8,7 +8,7 @@ fail() { echo "VALIDATION ERROR: $*" >&2; exit 1; }
 bash -n profile/profiledef.sh || fail "shell syntax: profile/profiledef.sh"
 while IFS= read -r -d '' script_file; do
     bash -n "$script_file" || fail "shell syntax: $script_file"
-done < <(find scripts branding/grub profile/airootfs packages kitty overlay kernel -type d \
+done < <(find scripts branding/grub branding/desktop profile/airootfs packages kitty overlay kernel -type d \
     \( -name src -o -name pkg \) -prune -o -type f \
     \( -name '*.sh' -o -name 'PKGBUILD' -o -name '*.preset' -o -name 'novae-identity' \
     -o -path '*/usr/bin/novae-*' -o -path 'kitty/novae-theme' -o -path '*/mkinitcpio.conf.d/*.conf' \
@@ -220,6 +220,9 @@ yaml_files = [
     pathlib.Path("branding/calamares/config/settings.conf"),
     *pathlib.Path("branding/calamares/config/modules").glob("*.conf"),
     pathlib.Path("branding/calamares/config/branding/novae/branding.desc"),
+    pathlib.Path("branding/calamares/config/modules/packagechooser.conf"),
+    pathlib.Path("branding/calamares/config/modules/packages.conf"),
+    pathlib.Path("branding/calamares/config/modules/desktop-setup.conf"),
 ]
 for p in yaml_files:
     try:
@@ -335,4 +338,5 @@ if [[ "${NOVAE_BUILD_VALIDATION:-false}" == "true" ]]; then
     [[ ! -e $staged/airootfs/opt/novae/novae-rootfs.squashfs ]] || fail "duplicate OS image"
 fi
 
+python3 scripts/check-desktops.py || fail "multi-desktop installer and branding checks"
 echo 'Validation completed.'

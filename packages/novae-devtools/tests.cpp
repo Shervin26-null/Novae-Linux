@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "desktop.hpp"
 #include "store.hpp"
 #include <QApplication>
 #include <QFile>
@@ -23,6 +24,18 @@ static QPushButton *button(QWidget &widget, const QString &name, const QString &
 
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
+    const auto setDesktop = [](const char *name, const char *value) { qputenv(name, value); };
+    qunsetenv("XDG_SESSION_DESKTOP"); qunsetenv("DESKTOP_SESSION");
+    setDesktop("XDG_CURRENT_DESKTOP", "KDE"); CHECK(desktopKind() == "plasma");
+    setDesktop("XDG_CURRENT_DESKTOP", "GNOME"); CHECK(desktopKind() == "gnome");
+    setDesktop("XDG_CURRENT_DESKTOP", "COSMIC"); CHECK(desktopKind() == "cosmic");
+    setDesktop("XDG_CURRENT_DESKTOP", "XFCE"); CHECK(desktopKind() == "xfce");
+    setDesktop("XDG_CURRENT_DESKTOP", "openbox"); CHECK(desktopKind() == "openbox");
+    setDesktop("XDG_CURRENT_DESKTOP", "sway"); CHECK(desktopKind() == "sway");
+    setDesktop("NOVAE_COLOR_SCHEME", "dark"); CHECK(darkPalette(app.palette()));
+    setDesktop("NOVAE_COLOR_SCHEME", "light"); CHECK(!darkPalette(app.palette()));
+    qunsetenv("NOVAE_COLOR_SCHEME"); qunsetenv("XDG_CURRENT_DESKTOP");
+
     QSet<QString> ids, sections;
     for (const auto &tool : catalog) {
         CHECK(findTool(tool.id) == &tool);

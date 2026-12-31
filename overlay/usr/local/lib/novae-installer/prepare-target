@@ -37,8 +37,22 @@ install -Dm0644 "$base/linux-novae.preset" /etc/mkinitcpio.d/linux-novae.preset
 install -Dm0644 "$base/mkinitcpio.conf" /etc/mkinitcpio.conf
 install -Dm0644 "$base/zz-novae-portable.conf" /etc/mkinitcpio.conf.d/zz-novae-portable.conf
 
-# Remove packages only from the copy on disk. No sync, downloads or recursive
-# dependency removal. The live installer is running outside this chroot.
+# Remove the live Plasma session from the target copy. The installer will
+# download exactly one selected desktop in Calamares' packagechooser/packages
+# flow. SDDM, Qt, audio, graphics, networking, branding and shared applications
+# remain installed. Explicit package removal avoids dependency cascades.
+plasma_live=(plasma-desktop plasma-workspace plasma-nm aurorae systemsettings kinfocenter
+             konsole dolphin ark kate sddm-kcm polkit-kde-agent plasma-discover)
+installed_plasma=()
+for package in "${plasma_live[@]}"; do
+    pacman -Qq "$package" >/dev/null 2>&1 && installed_plasma+=("$package") || true
+done
+if (( ${#installed_plasma[@]} )); then
+    pacman -Rns --noconfirm --nosave -- "${installed_plasma[@]}"
+fi
+
+# Remove live-only packages from the copy on disk. No sync or downloads occur
+# here; Calamares' package job performs the selected desktop transaction later.
 mapfile -t live_only < "$base/live-packages"
 pacman -R --noconfirm --nosave -- "${live_only[@]}"
 rm -rf -- /etc/calamares

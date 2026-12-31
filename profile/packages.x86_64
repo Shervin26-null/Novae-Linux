@@ -37,6 +37,7 @@ sddm
 sddm-kcm
 qt6-virtualkeyboard
 qt6-imageformats
+qt6ct
 kitty
 fastfetch
 polkit

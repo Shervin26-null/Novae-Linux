@@ -1,0 +1,26 @@
+# NovaeDark Openbox theme
+border.width: 1
+border.color: #333241
+window.active.title.bg: flat solid
+window.active.title.bg.color: #171721
+window.active.label.bg: parentrelative
+window.active.label.text.color: #f5f3fc
+window.active.button.unpressed.bg: flat solid
+window.active.button.unpressed.bg.color: #242432
+window.active.button.unpressed.image.color: #c4a4ff
+window.active.button.pressed.bg: flat solid
+window.active.button.pressed.bg.color: #7142d5
+window.active.button.pressed.image.color: #ffffff
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #11111a
+window.inactive.label.bg: parentrelative
+window.inactive.label.text.color: #b0aec6
+window.inactive.button.unpressed.bg: flat solid
+window.inactive.button.unpressed.bg.color: #1e1e2b
+window.inactive.button.unpressed.image.color: #b0aec6
+menu.items.bg: flat solid
+menu.items.bg.color: #1e1e2b
+menu.items.text.color: #f5f3fc
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #7142d5
+menu.items.active.text.color: #ffffff

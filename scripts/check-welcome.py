@@ -31,6 +31,14 @@ check(re.findall(r"'([0-9a-f]{64})'", recipe) == meta["sha256sums"], "PKGBUILD h
 check("-std=c++26" in (base / "Makefile").read_text(), "C++26 mode")
 check("--first-run" in (base / "main.cpp").read_text(), "first-run launch mode")
 check("pacman" in (base / "welcome.cpp").read_text(), "read-only update check")
+check("desktop.hpp" in meta["source"], "desktop integration helper must be packaged")
+helper = (base / "desktop.hpp").read_text()
+for desktop in ("gnome", "cosmic", "xfce", "openbox", "sway", "plasma"):
+    check(f'"{desktop}"' in helper, f"desktop detection missing {desktop}")
+check("QStandardPaths::findExecutable" in helper and "launchFirstAvailable" in helper,
+      "desktop actions must resolve installed executables without KDE dependencies")
+check("desktopKind()" in (base / "welcome.cpp").read_text(), "Welcome must route actions by active desktop")
+check("KDE Frameworks" not in helper and "org.kde" not in helper, "desktop helper must not depend on KDE")
 check("-Qu" in (base / "welcome.cpp").read_text(), "update check must not install packages")
 check("-Syu" not in (base / "welcome.cpp").read_text(), "welcome must not silently upgrade packages")
 for path in base.iterdir():

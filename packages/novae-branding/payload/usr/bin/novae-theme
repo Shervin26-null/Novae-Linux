@@ -1,11 +1,165 @@
 #!/usr/bin/env bash
+# Apply Novae's shared appearance without requiring KDE libraries.
 set -Eeuo pipefail
 case "${1:-}" in
-  dark|NovaeDark) theme=NovaeDark ;;
-  light|NovaeLight) theme=NovaeLight ;;
+  dark|NovaeDark) mode=dark; gtk_theme=NovaeDark; kitty_theme=NovaeDark ;;
+  light|NovaeLight) mode=light; gtk_theme=NovaeLight; kitty_theme=NovaeLight ;;
   *) echo "Usage: novae-theme {dark|light}" >&2; exit 2 ;;
 esac
-config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/kitty"
-install -d "$config_dir"
-install -m 0644 "/usr/share/kitty/themes/${theme}.conf" "$config_dir/current-theme.conf"
-echo "Kitty theme set to ${theme}. Restart Kitty or reload its config."
+home=${HOME:?HOME is not set}
+config=${XDG_CONFIG_HOME:-$home/.config}
+wallpaper="/usr/share/backgrounds/novae/novae-wallpaper-${mode}.webp"
+[[ -f $wallpaper ]] || wallpaper=/usr/share/backgrounds/novae/novae-wallpaper.webp
+install -d "$config/gtk-3.0" "$config/gtk-4.0" "$config/kitty" "$config/qt6ct" "$config/environment.d"
+cat > "$config/gtk-3.0/settings.ini" <<SETTINGS
+[Settings]
+gtk-theme-name=$gtk_theme
+gtk-icon-theme-name=Adwaita
+gtk-font-name=Sans 10
+gtk-application-prefer-dark-theme=$([[ $mode == dark ]] && echo 1 || echo 0)
+SETTINGS
+cat > "$config/gtk-4.0/settings.ini" <<SETTINGS
+[Settings]
+gtk-application-prefer-dark-theme=$([[ $mode == dark ]] && echo 1 || echo 0)
+SETTINGS
+cat > "$config/qt6ct/qt6ct.conf" <<SETTINGS
+[Appearance]
+color_scheme_path=/usr/share/color-schemes/${kitty_theme}.colors
+custom_palette=true
+icon_theme=Adwaita
+style=Fusion
+SETTINGS
+cat > "$config/environment.d/90-novae-qt.conf" <<SETTINGS
+QT_QPA_PLATFORMTHEME=qt6ct
+NOVAE_COLOR_SCHEME=$mode
+SETTINGS
+if command -v gsettings >/dev/null 2>&1; then
+  gsettings set org.gnome.desktop.interface color-scheme "$([[ $mode == dark ]] && echo prefer-dark || echo default)" 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface gtk-theme "$gtk_theme" 2>/dev/null || true
+  if command -v gnome-extensions >/dev/null 2>&1; then
+    gnome-extensions enable user-theme@gnome-shell-extensions.gcampax.github.com >/dev/null 2>&1 || true
+  fi
+  gsettings set org.gnome.shell.extensions.user-theme name "$gtk_theme" 2>/dev/null || true
+  if [[ -f $wallpaper ]]; then
+    gsettings set org.gnome.desktop.background picture-uri "file://$wallpaper" 2>/dev/null || true
+    gsettings set org.gnome.desktop.background picture-uri-dark "file://$wallpaper" 2>/dev/null || true
+    gsettings set org.gnome.desktop.background picture-options zoom 2>/dev/null || true
+  fi
+fi
+# COSMIC uses RON-backed configuration and its own mode setting rather than
+# GNOME's GSettings schema. Keep the system's complete default theme files and
+# change the supported mode value; users can further customize in COSMIC Settings.
+cosmic_mode="$config/cosmic/com.system76.CosmicTheme.Mode/v1/is_dark"
+if [[ -d "$config/cosmic" || ${XDG_CURRENT_DESKTOP:-} == *COSMIC* ]]; then
+  install -d "$(dirname "$cosmic_mode")"
+  [[ $mode == dark ]] && printf 'true\n' > "$cosmic_mode" || printf 'false\n' > "$cosmic_mode"
+  cosmic_builder="$config/cosmic/com.system76.CosmicTheme.$([[ $mode == dark ]] && echo Dark || echo Light).Builder/v1"
+  cosmic_system_builder="/usr/share/cosmic/com.system76.CosmicTheme.$([[ $mode == dark ]] && echo Dark || echo Light).Builder/v1"
+  if [[ -d $cosmic_system_builder ]]; then
+    install -d "$cosmic_builder"
+    cp -an "$cosmic_system_builder/." "$cosmic_builder/"
+  else
+    install -d "$cosmic_builder"
+  fi
+  if [[ $mode == dark ]]; then
+    bg='0.0666667, green: 0.0666667, blue: 0.1019608'
+    fg='0.9607843, green: 0.9529412, blue: 0.9882353'
+    neutral='0.2, green: 0.1960784, blue: 0.254902'
+    accent='0.4431373, green: 0.2588235, blue: 0.8352941'
+  else
+    bg='0.9686275, green: 0.9686275, blue: 0.9882353'
+    fg='0.1254902, green: 0.1019608, blue: 0.2078431'
+    neutral='0.8627451, green: 0.8509804, blue: 0.9137255'
+    accent='0.3803922, green: 0.1921569, blue: 0.7372549'
+  fi
+  printf 'Some((red: %s, alpha: 1.0,))\n' "$bg" > "$cosmic_builder/bg_color"
+  printf 'Some((red: %s, alpha: 1.0,))\n' "$fg" > "$cosmic_builder/text_tint"
+  printf 'Some((red: %s, alpha: 1.0,))\n' "$neutral" > "$cosmic_builder/neutral_tint"
+  printf 'Some((red: %s, alpha: 1.0,))\n' "$accent" > "$cosmic_builder/accent"
+  cosmic_bg_dir="$config/cosmic"
+  for variant in com.system76.CosmicBackground com.system76.CosmicBackground.Dark com.system76.CosmicBackground.Light; do
+    destination="$cosmic_bg_dir/$variant/v1/all"
+    source="/usr/share/cosmic/$variant/v1/all"
+    if [[ ! -f $destination && -f $source ]]; then install -Dm0644 "$source" "$destination"; fi
+    if [[ -f $destination ]]; then
+      sed -E -i "s|source: Path\(\"[^\"]*\"\)|source: Path(\"$wallpaper\")|g" "$destination"
+    fi
+  done
+fi
+# Plasma-specific integration is optional; the base theme helper has no KDE dependency.
+if [[ ${XDG_CURRENT_DESKTOP:-} == *KDE* ]] || command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+  command -v plasma-apply-colorscheme >/dev/null 2>&1 && plasma-apply-colorscheme "$kitty_theme" >/dev/null 2>&1 || true
+  command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && plasma-apply-wallpaperimage --fill-mode preserveAspectCrop "$wallpaper" >/dev/null 2>&1 || true
+fi
+if command -v xfconf-query >/dev/null 2>&1; then
+  xfconf-query -c xsettings -p /Net/ThemeName --create -t string -s "$gtk_theme" 2>/dev/null || true
+  xfconf-query -c xsettings -p /Gtk/ThemeName --create -t string -s "$gtk_theme" 2>/dev/null || true
+  found_wallpaper=false
+  while IFS= read -r property; do
+    if [[ $property == */last-image || $property == */image-path ]]; then
+      xfconf-query -c xfce4-desktop -p "$property" -s "$wallpaper" 2>/dev/null || true
+      found_wallpaper=true
+    fi
+  done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null || true)
+  if [[ $found_wallpaper == false ]]; then
+    xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image --create -t string -s "$wallpaper" 2>/dev/null || true
+  fi
+fi
+if [[ -f $wallpaper ]] && command -v feh >/dev/null 2>&1; then
+  feh --no-fehbg --bg-fill "$wallpaper" >/dev/null 2>&1 || true
+fi
+if [[ ${XDG_CURRENT_DESKTOP:-} == *sway* ]] && command -v swaymsg >/dev/null 2>&1; then
+  swaymsg output '*' bg "$wallpaper" fill >/dev/null 2>&1 || true
+fi
+if [[ ${XDG_CURRENT_DESKTOP:-} == *openbox* || ${DESKTOP_SESSION:-} == openbox ]]; then
+  tint_dir="$config/tint2"
+  install -d "$tint_dir" "$config/rofi"
+  if [[ $mode == dark ]]; then panel_bg='#171721 94'; accent='#7142d5';
+  else panel_bg='#f0eff7 96'; accent='#6131bc'; fi
+  cat > "$tint_dir/tint2rc" <<PANEL
+panel_items = LTSC
+panel_position = bottom center horizontal
+panel_size = 100% 42
+panel_margin = 0 0
+panel_padding = 10 5 10
+panel_background_id = 1
+rounded = 10
+border_width = 1
+background_color = $panel_bg
+border_color = $accent 70
+PANEL
+  cat > "$config/rofi/novae.rasi" <<ROFI
+* { bg: $( [[ $mode == dark ]] && echo '#171721' || echo '#f0eff7' ); fg: $( [[ $mode == dark ]] && echo '#f5f3fc' || echo '#201a35' ); accent: $accent; }
+window { background-color: @bg; border: 2px; border-color: @accent; border-radius: 12px; }
+listview { background-color: @bg; text-color: @fg; }
+element selected { background-color: @accent; text-color: #ffffff; }
+ROFI
+  printf '@theme "novae.rasi"\n' > "$config/rofi/config.rasi"
+  openbox_dir="$config/openbox"
+  install -d "$openbox_dir"
+  if [[ ! -f "$openbox_dir/rc.xml" && -f /etc/xdg/openbox/rc.xml ]]; then cp /etc/xdg/openbox/rc.xml "$openbox_dir/rc.xml"; fi
+  if [[ -f "$openbox_dir/rc.xml" ]]; then
+    openbox_theme="$gtk_theme"
+    sed -i "0,/<name>[^<]*<\/name>/s//<name>$openbox_theme<\/name>/" "$openbox_dir/rc.xml"
+  fi
+  autostart="$openbox_dir/autostart"
+  touch "$autostart"
+  grep -Fq 'tint2' "$autostart" || printf '\n# Novae desktop panel\ntint2 &\n' >> "$autostart"
+  grep -Fq 'novae-wallpaper' "$autostart" || printf 'feh --no-fehbg --bg-fill "%s" &\n' "$wallpaper" >> "$autostart"
+fi
+# Sway reads this drop-in when the user's config includes config.d.
+install -d "$config/sway/config.d"
+cat > "$config/sway/config.d/90-novae-theme.conf" <<SWAY
+# Novae $mode appearance
+output * bg "$wallpaper" fill
+client.focused #7142d5 #7142d5 #ffffff #7142d5 #7142d5
+client.unfocused #242432 #242432 #d8d5e5 #242432 #242432
+SWAY
+if [[ ! -f "$config/sway/config" && -f /etc/sway/config ]]; then
+  cp /etc/sway/config "$config/sway/config"
+fi
+if [[ -f "$config/sway/config" ]] && ! grep -Fq 'config.d/*.conf' "$config/sway/config"; then
+  printf '\n# Novae desktop appearance\ninclude config.d/*.conf\n' >> "$config/sway/config"
+fi
+install -m 0644 "/usr/share/kitty/themes/${kitty_theme}.conf" "$config/kitty/current-theme.conf"
+printf 'Novae %s appearance applied for %s.\n' "$mode" "${XDG_CURRENT_DESKTOP:-desktop session}"

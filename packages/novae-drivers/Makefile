@@ -11,7 +11,7 @@ STORE = window.o review.o scan.o
 .PHONY: all install check clean
 all: novae-drivers install-helper
 
-%.o: %.cpp window.hpp review.hpp scan.hpp hardware.hpp plan.hpp catalog.hpp
+%.o: %.cpp window.hpp review.hpp scan.hpp hardware.hpp plan.hpp catalog.hpp desktop.hpp
 	$(CXX) $(CPPFLAGS) $(COMMON) $(QT_CFLAGS) -c $< -o $@
 
 novae-drivers: main.o $(STORE)

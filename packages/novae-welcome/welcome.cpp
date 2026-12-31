@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "welcome.hpp"
+#include "desktop.hpp"
 #include <QApplication>
 #include <QDesktopServices>
 #include <QFile>
@@ -53,7 +54,7 @@ SystemFacts SystemFacts::read() {
     if (f.version.isEmpty()) f.version = "Linux";
     f.hostname = QSysInfo::machineHostName();
     f.kernel = QSysInfo::kernelVersion();
-    f.desktop = qEnvironmentVariable("XDG_CURRENT_DESKTOP", "KDE Plasma");
+    f.desktop = qEnvironmentVariable("XDG_CURRENT_DESKTOP", "Novae Desktop");
     f.architecture = QSysInfo::currentCpuArchitecture();
     return f;
 }
@@ -115,9 +116,9 @@ Welcome::Welcome(QWidget *parent) : QMainWindow(parent) {
     topText->addWidget(label("GETTING STARTED", "kicker"));
     topText->addWidget(label("Make this desktop yours.", "topTitle"));
     top->addLayout(topText, 1);
-    auto *settings = new QPushButton("System Settings ↗");
+    auto *settings = new QPushButton("Desktop Settings ↗");
     settings->setObjectName("quiet");
-    connect(settings, &QPushButton::clicked, this, [this] { launch("systemsettings"); });
+    connect(settings, &QPushButton::clicked, this, [this] { launch("novae-settings"); });
     top->addWidget(settings, 0, Qt::AlignTop);
     column->addLayout(top);
     pages = new QStackedWidget;
@@ -227,8 +228,8 @@ QWidget *Welcome::makeHome() {
     layout->addWidget(label("A GOOD PLACE TO BEGIN", "kicker"));
     auto *grid = new QGridLayout;
     grid->setSpacing(12);
-    grid->addWidget(makeCard("Personalize", "Make it yours", "Choose your appearance, displays, keyboard and other desktop preferences.", "Open settings", "systemsettings"), 0, 0);
-    grid->addWidget(makeCard("Discover", "Find your next app", "Browse available software and add the tools you need for work and play.", "Open Discover", "plasma-discover"), 0, 1);
+    grid->addWidget(makeCard("Personalize", "Make it yours", "Choose Novae dark or light appearance, wallpaper, displays and desktop preferences.", "Open settings", "novae-settings"), 0, 0);
+    grid->addWidget(makeCard("Software", "Find your next app", "Open the software center available in your desktop session, or use pacman for package management.", "Open software center", "novae-software"), 0, 1);
     grid->addWidget(makeCard("Build", "Tools for makers", "Explore compilers, editors, SDKs and curated development kits.", "Explore DevTools", "novae-devtools"), 1, 0);
     grid->addWidget(makeCard("Stay current", "Keep things up to date", "Check for available system updates and review what is ready to install.", "Check updates", "page:2"), 1, 1);
     layout->addLayout(grid);
@@ -261,10 +262,10 @@ QWidget *Welcome::makeSystem() {
     layout->addWidget(label("QUICK SETTINGS", "kicker"));
     auto *shortcuts = new QGridLayout;
     shortcuts->setSpacing(10);
-    shortcuts->addWidget(makeCard("Appearance", "Colors & style", "Choose a Novae desktop look and tune your visual preferences.", "Open settings", "systemsettings"), 0, 0);
-    shortcuts->addWidget(makeCard("Connectivity", "Network & Bluetooth", "Manage wireless networks, wired connections and nearby devices.", "Network settings", "systemsettings kcm_networkmanagement"), 0, 1);
-    shortcuts->addWidget(makeCard("Devices", "Displays & sound", "Adjust monitors, audio devices and input hardware.", "Display settings", "systemsettings kcm_kscreen"), 1, 0);
-    shortcuts->addWidget(makeCard("Accounts", "Users & privacy", "Review account settings and everyday privacy controls.", "User settings", "systemsettings kcm_users"), 1, 1);
+    shortcuts->addWidget(makeCard("Appearance", "Colors & style", "Switch Novae dark and light appearance and configure the desktop wallpaper.", "Open settings", "novae-settings"), 0, 0);
+    shortcuts->addWidget(makeCard("Connectivity", "Network & Bluetooth", "Manage wireless networks, wired connections and nearby devices.", "Network settings", "novae-settings"), 0, 1);
+    shortcuts->addWidget(makeCard("Devices", "Displays & sound", "Open the display and input settings available in this desktop session.", "Display settings", "novae-settings"), 1, 0);
+    shortcuts->addWidget(makeCard("Accounts", "Users & privacy", "Review account and privacy controls provided by your desktop environment.", "User settings", "novae-settings"), 1, 1);
     layout->addLayout(shortcuts);
     layout->addStretch();
     return page;
@@ -289,8 +290,8 @@ QWidget *Welcome::makeUpdates() {
     auto *check = new QPushButton("List available updates");
     check->setObjectName("primary");
     connect(check, &QPushButton::clicked, this, &Welcome::refreshUpdates);
-    auto *discover = new QPushButton("Open Discover");
-    connect(discover, &QPushButton::clicked, this, [this] { launch("plasma-discover"); });
+    auto *discover = new QPushButton("Open software center");
+    connect(discover, &QPushButton::clicked, this, [this] { launch("novae-software"); });
     buttons->addWidget(check, 0, Qt::AlignLeft);
     buttons->addWidget(discover, 0, Qt::AlignLeft);
     buttons->addStretch();
@@ -329,6 +330,48 @@ void Welcome::navigate(int index) {
 }
 
 void Welcome::launch(const QString &target) {
+    if (target == "novae-settings") {
+        const QString desktop = desktopKind();
+        QStringList candidates;
+        if (desktop == "gnome") candidates = {"gnome-control-center"};
+        else if (desktop == "cosmic") candidates = {"cosmic-settings"};
+        else if (desktop == "xfce") candidates = {"xfce4-settings-manager"};
+        else if (desktop == "openbox") candidates = {"obconf", "lxappearance"};
+        else if (desktop == "sway") {
+            const QString config = QDir::homePath() + "/.config/sway/config";
+            const QStringList terminals{"foot", "kitty", "alacritty"};
+            const QStringList editors{"nvim", "vim", "nano", "vi"};
+            for (const auto &terminal : terminals) {
+                const QString executable = QStandardPaths::findExecutable(terminal);
+                if (executable.isEmpty()) continue;
+                for (const auto &editor : editors) {
+                    const QString editorPath = QStandardPaths::findExecutable(editor);
+                    if (!editorPath.isEmpty() && QProcess::startDetached(executable, {"-e", editorPath, config})) return;
+                }
+            }
+            candidates = {"nwg-look", "lxappearance"};
+        }
+        else if (desktop == "plasma") candidates = {"systemsettings"};
+        else candidates = {"gnome-control-center", "cosmic-settings", "xfce4-settings-manager",
+                           "systemsettings", "obconf", "nwg-look", "lxappearance"};
+        if (!launchFirstAvailable(candidates))
+            updateStatus("No desktop settings tool is installed. Install the settings application for this session.");
+        return;
+    }
+    if (target == "novae-software") {
+        const QString desktop = desktopKind();
+        QStringList candidates;
+        if (desktop == "cosmic") candidates = {"cosmic-store", "gnome-software", "plasma-discover"};
+        else if (desktop == "gnome") candidates = {"gnome-software", "cosmic-store", "plasma-discover"};
+        else if (desktop == "plasma") candidates = {"plasma-discover", "gnome-software", "cosmic-store"};
+        else candidates = {"pamac-manager", "gnome-software", "cosmic-store", "plasma-discover"};
+        if (launchFirstAvailable(candidates)) return;
+        const QString terminal = QStandardPaths::findExecutable("kitty");
+        if (!terminal.isEmpty() && QProcess::startDetached(terminal, {"--", "sh", "-lc",
+                "printf 'Install packages with: sudo pacman -S <package>\\n\\n'; exec bash"})) return;
+        updateStatus("No graphical software center is installed. Use pacman from a terminal to install packages.");
+        return;
+    }
     if (target.startsWith("page:")) {
         bool ok = false;
         const int index = target.mid(5).toInt(&ok);
@@ -364,7 +407,7 @@ void Welcome::refreshUpdates() {
         } else {
             const int count = updateOutput.split('\n', Qt::SkipEmptyParts).size();
             updateSummary->setText(QString("%1 package update(s) are available.").arg(count));
-            updateStatus("Review available updates in Discover before installing.");
+            updateStatus("Review available updates in your desktop software center before installing.");
         }
         process->deleteLater();
     });

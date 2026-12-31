@@ -13,7 +13,7 @@ all: novae-welcome
 novae-welcome: main.o welcome.o
 	$(CXX) $(COMMON) $(LDFLAGS) -o $@ $^ $(QT_LIBS)
 
-%.o: %.cpp welcome.hpp
+%.o: %.cpp welcome.hpp desktop.hpp
 	$(CXX) $(CPPFLAGS) $(COMMON) $(QT_CFLAGS) -c $< -o $@
 
 tests: tests.o welcome.o

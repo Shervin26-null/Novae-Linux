@@ -1,15 +1,16 @@
 pkgname=novae-branding
 pkgver=0.1
-pkgrel=5
+pkgrel=7
 pkgdesc='Novae Linux desktop branding, themes, and artwork'
 url='https://github.com/Shervin26-null/Novae-Linux'
 arch=('any')
 license=('GPL-3.0-or-later')
-depends=('fish' 'plasma-workspace' 'sddm' 'grub' 'aurorae' 'plymouth' 'kitty' 'fastfetch' 'hicolor-icon-theme')
+depends=('fish' 'sddm' 'grub' 'plymouth' 'kitty' 'fastfetch' 'hicolor-icon-theme' 'qt6ct')
+optdepends=('plasma-workspace: Novae Plasma session and Plasma-specific theme support' 'aurorae: Novae Plasma window decorations' 'gnome-shell: GNOME session' 'cosmic-session: COSMIC session' 'xfce4-session: Xfce session' 'openbox: Openbox session' 'sway: Sway session' 'gsettings-desktop-schemas: GTK and GNOME appearance settings' 'xfconf: Xfce appearance settings' 'feh: Openbox wallpaper support')
 backup=('etc/sddm.conf.d/10-novae.conf' 'etc/xdg/kcm-about-distrorc')
 package() {
   install -d "$pkgdir"
   cp -a "$startdir/payload/." "$pkgdir/"
   chmod 0440 "$pkgdir/etc/sudoers.d/90-novae-wheel"
-  chmod 0755 "$pkgdir/usr/bin/novae-theme" "$pkgdir/usr/bin/novae-first-login" "$pkgdir/usr/bin/novae-apply-system-config"
+  chmod 0755 "$pkgdir/usr/bin/novae-theme" "$pkgdir/usr/bin/novae-desktop-setup" "$pkgdir/usr/bin/novae-first-login" "$pkgdir/usr/bin/novae-apply-system-config"
 }

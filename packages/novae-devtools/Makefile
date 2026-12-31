@@ -11,7 +11,7 @@ STORE = store.o review.o style.o
 .PHONY: all install check clean
 all: novae-devtools install-helper
 
-%.o: %.cpp store.hpp plan.hpp catalog.hpp
+%.o: %.cpp store.hpp plan.hpp catalog.hpp desktop.hpp
 	$(CXX) $(CPPFLAGS) $(COMMON) $(QT_CFLAGS) -c $< -o $@
 
 novae-devtools: main.o $(STORE)

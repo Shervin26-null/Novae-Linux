@@ -61,12 +61,32 @@ for folder in ("profile/airootfs", "overlay"):
 
 settings = yaml_file(cal/"settings.conf")
 jobs, = [phase["exec"] for phase in settings["sequence"] if "exec" in phase]
-ordered = ["mount", "unpackfs", "shellprocess", "luksbootkeyfile", "fstab",
+ordered = ["mount", "unpackfs", "shellprocess", "packages", "luksbootkeyfile", "fstab",
            "initcpiocfg", "initcpio", "users", "grubcfg", "bootloader",
-           "shellprocess@novae-finish", "umount"]
+           "shellprocess@desktop-setup", "shellprocess@novae-finish", "umount"]
 check([name for name in jobs if name in ordered] == ordered, "unexpected Calamares install order")
 check(dict(id="novae-finish", module="shellprocess", config="novae-finish.conf")
       in settings["instances"], "missing final shellprocess instance")
+check(dict(id="desktop-setup", module="shellprocess", config="desktop-setup.conf")
+      in settings["instances"], "missing desktop setup shellprocess instance")
+check("packagechooser" in [name for phase in settings["sequence"] if "show" in phase for name in phase["show"]],
+      "desktop selector is not shown in Calamares")
+chooser = yaml_file(cal/"modules/packagechooser.conf")
+check(chooser["method"] == "packages" and chooser["mode"] == "required", "desktop chooser must require exactly one package set")
+items = {item["id"]: item for item in chooser["items"]}
+check(set(items) == {"kde", "gnome", "cosmic", "xfce", "openbox", "sway"}, "desktop chooser options")
+for item in items.values():
+    check(item.get("packages") and item.get("screenshot"), f"empty desktop profile: {item['id']}")
+packages_job = yaml_file(cal/"modules/packages.conf")
+check(packages_job["backend"] == "pacman" and packages_job["update_db"] is True
+      and packages_job["update_system"] is True,
+      "desktop packages must be fetched through a synchronized pacman target")
+setup_job = yaml_file(cal/"modules/desktop-setup.conf")
+check(setup_job["script"] == ["/usr/bin/novae-desktop-setup"] and setup_job["dontChroot"] is False,
+      "desktop setup must run in the target after package installation")
+check((brand/"usr/bin/novae-desktop-setup").is_file(), "missing installed desktop selector")
+check(not {"plasma-desktop", "plasma-workspace", "plasma-nm", "aurorae", "systemsettings", "kinfocenter", "konsole", "dolphin", "ark", "kate", "sddm-kcm", "polkit-kde-agent", "plasma-discover"} <= set((installer/"live-packages").read_text().splitlines()),
+      "KDE live packages must be removed from the target before the desktop choice")
 for name, script in [("shellprocess", "prepare-target"), ("novae-finish", "finish-target")]:
     job = yaml_file(cal / "modules" / (name + ".conf"))
     check(job["dontChroot"] is False and job["script"] == [f"/usr/local/lib/novae-installer/{script}"],
@@ -83,11 +103,13 @@ removed = set((installer/"live-packages").read_text().splitlines())
 check(not {"linux", "linux-headers"} & packages, "stock kernel in live package list")
 kept = {"linux-novae", "linux-novae-headers", "linux-novae-firmware", "mkinitcpio", "grub", "efibootmgr", "plymouth",
         "novae-branding", "novae-release", "novae-devtools", "novae-drivers", "novae-welcome", "networkmanager", "sudo", "lsb-release",
-        "hicolor-icon-theme", "kinfocenter", "systemsettings", "sddm", "plasma-workspace",
-        "kitty", "fastfetch"}
+        "hicolor-icon-theme", "sddm", "kitty", "fastfetch", "qt6ct"}
 check(kept <= packages - removed, f"missing installed packages: {kept - (packages - removed)}")
 check({"calamares", "novae-calamares", "mkinitcpio-archiso"} <= removed <= packages,
       "invalid live-only package list")
+plasma = {"plasma-desktop", "plasma-workspace", "plasma-nm", "systemsettings", "kinfocenter", "konsole", "dolphin", "ark", "kate", "sddm-kcm", "polkit-kde-agent", }
+check(plasma <= packages, "the KDE live session must remain complete")
+check("sddm" in packages and "gdm" not in packages, "SDDM must remain the only display manager")
 policy = ET.parse("overlay/usr/share/polkit-1/actions/org.novae.installer.policy")
 command = policy.findtext(".//annotate[@key='org.freedesktop.policykit.exec.path']")
 check(command == "/usr/local/lib/novae-installer/launch" and
@@ -118,8 +140,10 @@ for unit, command in (("novae-live-user", "/usr/local/lib/novae-installer/live-u
 dropin = config(system/"sddm.service.d/20-novae-live.conf")
 check(dropin["Unit"]["After"] == dropin["Unit"]["Requires"] == "novae-live-user.service",
       "SDDM must wait for the live user")
-check(config(brand/"etc/skel/.config/kdeglobals")["General"]["ColorScheme"] == "NovaeDark",
-      "missing new-account default")
+check(config(brand/"usr/share/novae/plasma-defaults/kdeglobals")["General"]["ColorScheme"] == "NovaeDark",
+      "missing Plasma-only NovaeDark template")
+check(not any((brand/"etc/skel/.config"/name).exists() for name in ("kdeglobals", "plasmarc", "kwinrc")),
+      "KDE-only defaults must not be copied to every desktop's skeleton")
 workflow = yaml.load(Path(".github/workflows/build-iso.yml").read_text(), Loader=yaml.BaseLoader)
 check(workflow["jobs"]["build"]["needs"] == "kernel", "kernel job must precede ISO")
 for step in (s for job in workflow["jobs"].values() for s in job["steps"]):

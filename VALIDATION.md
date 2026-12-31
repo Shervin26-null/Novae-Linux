@@ -1,3 +1,24 @@
+# Multi-desktop installer and theming revision — 31 December 2026
+
+The KDE Plasma live ISO remains unchanged as the live desktop. Calamares now offers six required single-choice profiles. The target copy removes the live Plasma session packages before the selected desktop is downloaded with the pacman `packages` job. SDDM remains the configured display manager. GTK 3/4 themes, GNOME Shell CSS, COSMIC mode/background setup, Xfce wallpaper settings, Openbox tint2/Rofi presets, Sway config, and Qt6ct integration are staged through `novae-branding`. Welcome now chooses desktop-aware settings and software-center launchers. Welcome, Drivers, and DevTools share desktop-neutral Qt helpers that detect all six supported sessions, resolve optional desktop utilities without assuming KDE, and honor the explicit Novae dark/light color-scheme environment setting. Their package manifests and unit tests cover the six-desktop detection matrix.
+
+| Check | Result | Scope |
+|---|---|---|
+| Shell syntax | **Passed** | `bash -n` through `scripts/validate.sh` and direct syntax checks for the desktop theme, target setup, and installer scripts. |
+| Calamares YAML and packagechooser structure | **Passed (static)** | `scripts/check-desktops.py`, `scripts/check-overlay.py`, YAML parsing and Calamares ordering checks. No Calamares runtime was available. |
+| Desktop profile package names against current Arch repositories | **Partially checked** | COSMIC session dependencies and representative GNOME, Xfce, Openbox and Sway package names were checked against the current Arch package index. A complete pacman resolution transaction remains outstanding. |
+| Branding payload synchronization | **Passed** | `scripts/sync-branding.sh` ran; `scripts/check-desktops.py` verified canonical GTK, GNOME Shell, Openbox, wallpaper and script payloads. |
+| Project static validation | **Passed** | `bash scripts/validate.sh` passed all existing kernel, driver, devtools, welcome, overlay, metadata, YAML, JSON, XML, SVG and desktop-profile checks. |
+| Qt application compilation and offscreen tests | Not run | Qt 6 development libraries and `desktop-file-validate` are not installed in this environment. |
+| Arch package builds and package ownership/upgrade tests | Not run | Requires makepkg and a disposable Arch Linux environment. |
+| Online Calamares install for all six desktops | Not run | Requires the built ISO, network access and disposable virtual machines. |
+| SDDM login, desktop appearance and first-login applications | Not run | Requires booting installed targets into each of the six sessions. |
+| ISO size comparison, BIOS/UEFI boot and release workflow | Not run | No ISO was built or booted in this environment. |
+
+Do not treat the desktop package choices as release-qualified until the package-resolution, online install, SDDM login and first-boot checks have passed for each profile. The exact current COSMIC package set is based on the Arch `cosmic` group and `cosmic-session` dependency metadata; the group is deliberately not installed wholesale because the installer should not prompt for an interactive group member selection.
+
+---
+
 # Novae Linux 0.1 validation
 
 ## Novae Drivers 1.0.0-1
@@ -117,3 +138,6 @@ pacman -Qo "/usr/lib/modules/$(uname -r)/vmlinuz" "/usr/lib/modules/$(uname -r)/
 pacman -Qo /usr/share/linux-novae/firmware-packages
 systemctl is-enabled sddm NetworkManager
 ```
+
+
+Application compile status for the desktop-independent integration update: **not run** in this container because Qt 6 development headers and pkg-config modules (`Qt6Widgets`, `Qt6Svg`, and `Qt6Concurrent`) are not installed. `make check` was attempted for all three applications and stopped at missing Qt headers before compilation. Run the package checks in the Arch Linux CI build environment to complete compile and offscreen UI tests.

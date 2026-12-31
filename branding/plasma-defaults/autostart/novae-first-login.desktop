@@ -3,4 +3,3 @@ Type=Application
 Name=Novae First Login Setup
 Comment=Apply the supplied Novae desktop wallpaper once
 Exec=/usr/bin/novae-first-login
-OnlyShowIn=KDE;

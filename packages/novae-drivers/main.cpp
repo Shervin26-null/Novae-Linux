@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "window.hpp"
+#include "desktop.hpp"
 #include "catalog.hpp"
 #include <QApplication>
 #include <QPalette>
@@ -29,7 +30,7 @@ int main(int argc,char **argv) {
     app.setApplicationName("Novae Drivers");
     app.setApplicationVersion(NOVAE_VERSION);
     app.setDesktopFileName("novae-drivers");
-    Window w(app.palette().color(QPalette::Window).lightness()<128,
+    Window w(darkPalette(app.palette()),
              "/usr/share/icons/hicolor/scalable/apps/novae-drivers.svg");
     if (app.arguments().contains("--smoke-test")) {
         // Do not probe a build runner while it assembles a live image.

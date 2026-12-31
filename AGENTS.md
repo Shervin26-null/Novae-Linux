@@ -5,10 +5,10 @@ These instructions apply to the entire repository.
 ## Mission and invariants
 - Build a real bootable and installable Novae Linux distribution; screenshots and mockups are not deliverables.
 - User-facing identity: `NAME="Novae Linux"`, `ID=novae`, `VERSION_ID="0.1"`, rolling release model.
-- KDE Plasma is the supported desktop. NovaeDark is the default; NovaeLight remains available.
+- KDE Plasma is the live ISO desktop. Calamares offers KDE Plasma, GNOME, COSMIC, Xfce, Openbox, and Sway as downloadable target desktop profiles. NovaeDark is the default across sessions; NovaeLight remains available.
 - Use Archiso and build through GitHub Actions in `archlinux:latest`.
 - Preserve the supplied wallpaper and GRUB background byte-for-byte.
-- Calamares must install offline from the single read-only Archiso filesystem. Keep the live session’s writable layer out of the installation source.
+- Calamares must unpack the base OS from the single read-only Archiso filesystem. The selected desktop is downloaded through the target pacman package job; require network access for that step. Keep the live session’s writable layer out of the installation source.
 - Never claim build, boot, installation, or upgrade tests passed unless actually executed.
 
 ## Preserve the repository
@@ -26,6 +26,13 @@ These instructions apply to the entire repository.
 - Test SVGs by XML parsing and rasterization (CairoSVG, librsvg/rsvg-convert, or Inkscape).
 - Inspect window-control icons at small sizes.
 - Keep package payload copies synchronized with canonical source artwork.
+
+## Desktop integration rules
+- Keep the live ISO on KDE Plasma only; do not add GNOME, COSMIC, Xfce, Openbox, or Sway packages to `profile/packages.x86_64`.
+- Install the selected target desktop through Calamares `packagechooser` and the pacman `packages` job, not through a second embedded filesystem.
+- Preserve SDDM as the display manager for every session. Do not enable GDM or greetd.
+- Keep the Novae theme helper and Qt applications independent of KDE libraries. Provide GTK, Qt, GNOME, COSMIC, Xfce, Openbox, Sway, and Plasma-specific integration as optional adapters.
+- Keep desktop selection, theme payloads, and package recipes synchronized with validation tests.
 
 ## KDE theme rules
 - Keep color schemes, Plasma desktop themes, Aurorae decorations, and Look-and-Feel packages distinct and correctly installed.

@@ -6,7 +6,7 @@
 
 **Dream · Build · Explore**
 
-A KDE Plasma desktop distribution with a custom visual identity, Archiso-based live media, and an offline-first Calamares installation design.
+A multi-desktop Arch-based distribution with a KDE Plasma live ISO, downloadable desktop choices, custom Novae branding, and a Calamares installer.
 
 [Build workflow](.github/workflows/build-iso.yml) · [Welcome](#novae-welcome) · [Drivers](#novae-drivers) · [DevTools](#novae-devtools) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
 
@@ -27,7 +27,8 @@ A KDE Plasma desktop distribution with a custom visual identity, Archiso-based l
 | Build system | Archiso |
 | Kernel | Linux 7.3.11 · `linux-novae` · x86-64 |
 | Build container | `archlinux:latest` |
-| Desktop | KDE Plasma |
+| Live desktop | KDE Plasma |
+| Installable desktops | KDE Plasma, GNOME, COSMIC, Xfce, Openbox, Sway |
 | Display manager | SDDM |
 | Installer | Calamares |
 | Default theme | NovaeDark |
@@ -38,7 +39,9 @@ Novae Linux uses Arch Linux packages and pacman internally. It is an independent
 ## Features
 
 - Source-built x86-64 kernel with Intel and AMD KVM, matching module headers, firmware and CPU microcode.
-- KDE Plasma live desktop profile.
+- KDE Plasma-only live desktop profile; alternative desktops are downloaded during installation.
+- Calamares desktop selection for KDE Plasma, GNOME, COSMIC, Xfce, Openbox and Sway. The target receives only the selected desktop package set; SDDM remains the display manager.
+- Shared NovaeDark/NovaeLight GTK and Qt appearance, desktop-aware wallpaper setup, COSMIC mode/background integration, Xfce wallpaper settings, Openbox tint2/Rofi presets, and Sway configuration.
 - NovaeDark and NovaeLight theme source, including color schemes, Plasma desktop-theme assets, Aurorae window decorations, and Plasma Look-and-Feel metadata.
 - Custom GRUB theme, Plymouth theme, SDDM theme, wallpaper, logos, and application icon assets.
 - Kitty themes NovaeDark and NovaeLight, with a theme-switching helper.
@@ -54,13 +57,15 @@ Novae Linux uses Arch Linux packages and pacman internally. It is an independent
 ```text
 .github/workflows/       GitHub Actions build
 AGENTS.md                Contributor and coding-agent rules
-branding/                GRUB, SDDM, Plymouth, Calamares, logos, wallpapers
+branding/                GRUB, SDDM, Plymouth, Calamares, multi-desktop themes, logos, wallpapers
+branding/desktop/        GTK, GNOME Shell, COSMIC, Xfce, Openbox and Sway integration
 fastfetch/               Fastfetch configuration and Novae logo
 kernel/                  Linux source recipe, configuration, firmware and tests
 kitty/                   Kitty themes and theme switcher
 packages/                Release, branding, Drivers, DevTools, Welcome and installer packages
 profile/                 Archiso boot profile and shared image setup
 overlay/                 Live session and Calamares target preparation
+docs/                    Desktop installation, theming and validation guides
 scripts/                 CI build, branding sync, GRUB patch, validation
 themes/NovaeDark/         Plasma, Aurorae, Look-and-Feel, color scheme
 themes/NovaeLight/        Plasma, Aurorae, Look-and-Feel, color scheme
@@ -68,7 +73,7 @@ themes/NovaeLight/        Plasma, Aurorae, Look-and-Feel, color scheme
 
 ## Live installer
 
-Boot the ISO and choose **Install Novae Linux** in the application launcher. The live desktop signs in automatically. Use the same credentials for the lock screen and the installer authorization prompt.
+The ISO boots into KDE Plasma only. Boot the ISO and choose **Install Novae Linux** in the application launcher. In Calamares, select one desktop: KDE Plasma, GNOME, COSMIC, Xfce, Openbox, or Sway. The installer removes the live Plasma session from the target copy, synchronizes the target package set, refreshes the target package database, and downloads the selected desktop and its dependencies. The other desktop environments are not embedded in the ISO. An internet connection is required for this desktop installation step. SDDM remains the login manager for every choice. For the package sets and desktop-specific behavior, see [Desktop installation and theming](docs/desktop-support.md). The live desktop signs in automatically. Use the same credentials for the lock screen and the installer authorization prompt.
 
 | Live username | Live password |
 |---|---|
@@ -80,17 +85,17 @@ These credentials are public and belong only to the live session. Calamares asks
 
 Push to `main` or select **Actions → Build Novae Linux ISO → Run workflow**. The workflow starts a dedicated kernel job in `archlinux:latest`. It builds the packages, tests the headers with a small external module and boots the kernel in QEMU. The ISO job downloads the packages from that same run, checks the hashes, and assembles one Archiso filesystem. The first job compiles thousands of drivers and may take much longer than the desktop build. The build log reports both the shared filesystem size and the ISO size in bytes.
 
-The build also creates and tests the standalone Novae Welcome package alongside DevTools before the ISO job consumes both packages. A successful publication creates a [tagged release](https://github.com/Shervin26-null/Novae-Linux/releases) with the ZIP volumes and `SHA256SUMS`. Keep all volumes together, verify them with `sha256sum -c SHA256SUMS` and open the final `.zip` with a split-ZIP capable extractor such as 7-Zip. Extract the ISO before writing it to a USB drive.
+The build also creates and tests the standalone Novae Welcome package alongside DevTools before the ISO job consumes both packages. The live ISO package list intentionally contains KDE Plasma only; GNOME, COSMIC, Xfce, Openbox and Sway are installer-time downloads. A successful publication creates a [tagged release](https://github.com/Shervin26-null/Novae-Linux/releases) with the ZIP volumes and `SHA256SUMS`. Keep all volumes together, verify them with `sha256sum -c SHA256SUMS` and open the final `.zip` with a split-ZIP capable extractor such as 7-Zip. Extract the ISO before writing it to a USB drive.
 
 ## Novae Welcome
 
-Novae Welcome is the first-run guide for a new Novae desktop. It follows the project’s NovaeDark/NovaeLight purple-accented visual language and provides four focused areas: an overview with useful starting actions, a live system summary, a read-only package update check, and links to documentation and community resources. The application opens automatically once for each user on their first KDE login; it remains available from the application launcher as **Novae Welcome** or with `novae-welcome`.
+Novae Welcome is the first-run guide for every supported Novae desktop. It selects the appropriate native settings application for the active session and follows the project’s NovaeDark/NovaeLight purple-accented visual language and provides four focused areas: an overview with useful starting actions, a live system summary, a read-only package update check, and links to documentation and community resources. The application opens automatically once for each user on their first login; it remains available from the application launcher as **Novae Welcome** or with `novae-welcome`.
 
-The update check runs `pacman -Qu` only. It never installs or upgrades packages. Use Discover to review and apply updates. The application links to System Settings, Discover and Novae DevTools when those applications are installed.
+The update check runs `pacman -Qu` only. It never installs or upgrades packages. Use the software center available in the selected desktop to review and apply updates. The application links to the active desktop settings application, a detected software center and Novae DevTools when those applications are installed.
 
 ## Novae Drivers
 
-Open **Novae Drivers** from Plasma or run `novae-drivers`. The native C++26 and Qt 6 application scans locally on launch. Use **Ctrl+R** after connecting a device. **Ctrl+K** searches the current group.
+Open **Novae Drivers** from the application menu or run `novae-drivers`. The native C++26 and Qt 6 application scans locally on launch. Use **Ctrl+R** after connecting a device. **Ctrl+K** searches the current group.
 
 | Group | Meaning |
 | --- | --- |
@@ -98,7 +103,7 @@ Open **Novae Drivers** from Plasma or run `novae-drivers`. The native C++26 and 
 | Optional | Additional capabilities, including Vulkan, vendor firmware, supported NVIDIA driver changes and lighting tools. |
 | Not needed | An active kernel driver, an installed package or an unsuitable alternative. |
 
-**Review & install** lists the selected packages once. KDE handles authorization. Review pacman’s proposed changes before confirming. The transaction can upgrade the entire system. Reboot after changing a kernel driver or firmware and rescan. Live session installations are temporary.
+**Review & install** lists the selected packages once. The active desktop polkit agent handles authorization. Review pacman’s proposed changes before confirming. The transaction can upgrade the entire system. Reboot after changing a kernel driver or firmware and rescan. Live session installations are temporary.
 
 ![Novae Drivers with a simulated desktop inventory](docs/drivers.png)
 
@@ -111,9 +116,9 @@ The [hardware guide](packages/novae-drivers/README.md) explains detection limits
   <img src="docs/devtools-light.png" alt="Novae DevTools showing the LLVM kit and installed versions of GCC and Python">
 </picture>
 
-Open **Development → Novae DevTools** in Plasma or run `novae-devtools`. Browse 155 tools across 10 categories. Press **Ctrl+K** to find a language, a package name or a task. Select individual tools or use the C/C++, LLVM, Python, Web, Java, Rust, Zig and Qt starter kits. Overlapping kits share one selection. **Ctrl+R** refreshes installed versions.
+Open **Development → Novae DevTools** from the application menu or run `novae-devtools`. Browse 155 tools across 10 categories. Press **Ctrl+K** to find a language, a package name or a task. Select individual tools or use the C/C++, LLVM, Python, Web, Java, Rust, Zig and Qt starter kits. Overlapping kits share one selection. **Ctrl+R** refreshes installed versions.
 
-**Review & install** lists the packages before KDE asks for administrator authentication. Read pacman’s transaction summary before confirming. The transaction runs `pacman -Syu --needed`, so it can also upgrade unrelated software. Downloading tools requires a network connection. In the live session these changes are temporary. Calamares installs the store itself offline with the rest of the system.
+**Review & install** lists the packages before the active desktop polkit agent asks for administrator authentication. Read pacman’s transaction summary before confirming. The transaction runs `pacman -Syu --needed`, so it can also upgrade unrelated software. Downloading tools requires a network connection. In the live session these changes are temporary. Calamares installs the store itself offline with the rest of the system.
 
 ### Get the package without building an ISO
 
@@ -125,7 +130,7 @@ sudo pacman -U ./novae-devtools-*.pkg.tar.zst
 novae-devtools
 ```
 
-The [package directory](packages/novae-devtools) contains the C++26 sources, Qt Widgets interface, catalog, desktop launcher, icon, polkit policy, tests and packaging files. The GUI reads installed versions with pacman. Only the small installation helper runs with elevated permissions. It accepts known package IDs from the [compiled catalog](packages/novae-devtools/catalog.hpp). It rejects arbitrary package names, options and file paths. KDE handles credentials.
+The [package directory](packages/novae-devtools) contains the C++26 sources, Qt Widgets interface, catalog, desktop launcher, icon, polkit policy, tests and packaging files. The GUI reads installed versions with pacman. Only the small installation helper runs with elevated permissions. It accepts known package IDs from the [compiled catalog](packages/novae-devtools/catalog.hpp). It rejects arbitrary package names, options and file paths. The active desktop polkit agent handles credentials.
 
 ## Novae kernel
 
@@ -133,7 +138,7 @@ The live session and the installed system use the same `linux-novae` package. Th
 
 The [kernel guide](kernel/README.md) covers driver selection, the configuration checks and upgrades. Each kernel job publishes a separate Actions artifact with the three pacman packages, resolved kernel configuration and checksums. Novae currently has no public package repository for kernel updates. Maintainers need to advance the source pin and users need to install new kernel packages together.
 
-## One filesystem for live use and offline installation
+## One filesystem for live use and base installation
 
 Novae uses its own overlay-based build approach. It stages its own packages, desktop, kernel presets and installer files. The [Calamares source](branding/calamares/config/modules/unpackfs.conf) uses the Novae directory on the boot medium.
 
@@ -143,7 +148,7 @@ Novae uses its own overlay-based build approach. It stages its own packages, des
 4. A chrooted job removes live services, installer authorization and live-only packages. It restores `/boot/vmlinuz-linux-novae` from `/usr/lib/modules`, selects a disk boot preset and initializes a fresh pacman keyring from local keys.
 5. Calamares creates the account, configures storage and generates the target initramfs and GRUB menu. A final check runs before unmounting the target.
 
-The system can be installed from the bundled contents. The build needs network access, as do later updates. See [validation status](VALIDATION.md) for what has been tested.
+The base system is extracted from the bundled contents; the selected desktop is downloaded during installation. The build needs network access, as do later updates. See [validation status](VALIDATION.md) for what has been tested.
 
 ## System logo
 
@@ -196,3 +201,5 @@ Read [AGENTS.md](AGENTS.md) before making changes. Preserve existing source dire
 ## License
 
 See [LICENSE](LICENSE). Third-party software, fonts, and externally sourced artwork remain subject to their respective licenses.
+
+Novae Welcome, Drivers, and DevTools are desktop-independent Qt 6 applications for KDE Plasma, GNOME, COSMIC, Xfce, Openbox, and Sway; they do not require KDE Frameworks. See [desktop support](docs/desktop-support.md) for session detection and build/test instructions.

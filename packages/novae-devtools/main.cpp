@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "store.hpp"
+#include "desktop.hpp"
 #include <QApplication>
 #include <QPalette>
 #include <QTimer>
@@ -20,7 +21,7 @@ int main(int argc, char **argv) {
     app.setApplicationName("Novae DevTools");
     app.setApplicationVersion(NOVAE_VERSION);
     app.setDesktopFileName("novae-devtools");
-    styleApplication(app.palette().color(QPalette::Window).lightness() < 128);
+    styleApplication(darkPalette(app.palette()));
     Store store;
     store.show();
     store.refresh();
