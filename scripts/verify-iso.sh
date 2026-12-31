@@ -50,9 +50,11 @@ unsquashfs -cat "$image" "$modules/build/.config" | cmp - "$bundle/kernel.config
 unsquashfs -cat "$image" "$modules/build/include/config/kernel.release" | cmp - "$bundle/kernel.release"
 for path in "$modules/build/Module.symvers" usr/share/linux-novae/{config,firmware-packages} \
     etc/mkinitcpio.d/linux-novae.preset etc/novae-release etc/novae-lsb-release etc/xdg/kcm-about-distrorc \
-    usr/bin/novae-devtools usr/lib/novae-devtools/install \
+    usr/bin/novae-devtools usr/bin/novae-welcome usr/lib/novae-devtools/install \
     usr/share/applications/novae-devtools.desktop usr/share/polkit-1/actions/org.novae.devtools.policy \
     usr/share/icons/hicolor/scalable/apps/novae-devtools.svg \
+    usr/share/applications/novae-welcome.desktop etc/xdg/autostart/novae-welcome.desktop \
+    usr/share/icons/hicolor/scalable/apps/novae-welcome.svg \
     usr/share/icons/hicolor/256x256/apps/novae-linux.png usr/bin/calamares \
     usr/local/lib/novae-installer/{live-user,prepare-target,finish-target,check-kernel,linux-novae.preset} \
     etc/systemd/system/sddm.service.d/20-novae-live.conf etc/skel/.config/kdeglobals; do
