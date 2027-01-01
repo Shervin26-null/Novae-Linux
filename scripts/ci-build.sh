@@ -64,6 +64,7 @@ magick branding/grub/novae-grub-background.webp -resize 1920x1080^ -gravity cent
 cp packages/novae-branding/payload/usr/share/grub/themes/novae/background.png packages/novae-branding/payload/usr/share/plymouth/themes/novae/background.png
 cp packages/novae-branding/payload/usr/share/grub/themes/novae/background.png packages/novae-branding/payload/usr/share/sddm/themes/novae/background.png
 magick branding/wallpapers/novae-wallpaper.webp -resize 1920x1080^ -gravity center -extent 1920x1080 -strip PNG24:packages/novae-branding/payload/usr/share/backgrounds/novae/novae-wallpaper.png
+magick branding/wallpapers/novae-wallpaper-light.webp -strip PNG24:packages/novae-branding/payload/usr/share/backgrounds/novae/novae-wallpaper-light.png
 cp packages/novae-branding/payload/usr/share/backgrounds/novae/novae-wallpaper.png packages/novae-branding/payload/usr/share/wallpapers/Novae/contents/images/1920x1080.png
 cp packages/novae-branding/payload/usr/share/icons/hicolor/512x512/apps/novae-linux.png packages/novae-calamares/payload/usr/share/calamares/branding/novae/novae-logo.png
 cp packages/novae-branding/payload/usr/share/icons/hicolor/256x256/apps/novae-linux.png packages/novae-calamares/payload/usr/share/calamares/branding/novae/novae-icon.png

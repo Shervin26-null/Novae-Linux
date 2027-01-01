@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "scan.hpp"
+#include "desktop.hpp"
 #include "catalog.hpp"
 #include "hardware.hpp"
 #include <QDir>
@@ -247,8 +248,12 @@ Scan inspect(const Host &host) {
         if (net) {++s.devices;network(wifi?"Wireless":"Ethernet",id,name,module,iface);}
         if (bluetooth) {
             ++s.devices;
-            item(Optional,"Bluetooth",name,"Bluetooth stack, command-line tools and Plasma controls.",
-                 {"bluez","bluez-utils","bluedevil"});
+            QStringList tools{"bluez", "bluez-utils"};
+            const bool plasma = desktopKind() == "plasma";
+            if (plasma) tools << "bluedevil";
+            item(Optional, "Bluetooth", name, plasma
+                 ? "Bluetooth stack, command-line tools and Plasma controls."
+                 : "Bluetooth stack and command-line tools.", tools);
         }
         if (contains(rgbIds,id)) {++s.devices;lights<<name;}
     }

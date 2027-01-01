@@ -1,33 +1,38 @@
 #!/usr/bin/env bash
-# Runs in the installed target after Calamares has installed the selected session.
+# Calamares runs this after the selected packages arrive and before user creation.
 set -Eeuo pipefail
-if pacman -Qq gnome-shell >/dev/null 2>&1; then desktop=gnome
-elif pacman -Qq cosmic-session >/dev/null 2>&1; then desktop=cosmic
-elif pacman -Qq xfce4-session >/dev/null 2>&1; then desktop=xfce
-elif pacman -Qq openbox >/dev/null 2>&1; then desktop=openbox
-elif pacman -Qq sway >/dev/null 2>&1; then desktop=sway
-elif pacman -Qq plasma-workspace >/dev/null 2>&1; then desktop=plasma
-else echo 'No supported Novae desktop session was installed.' >&2; exit 1
+base=/usr/local/lib/novae-installer
+source "$base/target-guard"
+[[ -f $base/prepared ]] || fail "Target preparation has not completed"
+installed() { pacman -Qq "$1" >/dev/null 2>&1; }
+if installed gnome-shell; then desktop=gnome
+elif installed cosmic-session; then desktop=cosmic
+elif installed xfce4-session; then desktop=xfce
+elif installed openbox; then desktop=openbox
+elif installed sway; then desktop=sway
+elif installed plasma-workspace && installed discover; then desktop=plasma
+else fail "No complete desktop profile found. Check the package transaction."
 fi
-install -d /etc/novae
+
+skel=/etc/skel/.config
+install -d /etc/novae "$skel"
 printf '%s\n' "$desktop" > /etc/novae/desktop
-chmod 0644 /etc/novae/desktop
-# Plasma-only user defaults are applied only when Plasma was selected. Other
-# desktop sessions receive no stray KDE configuration in their home directory.
 if [[ $desktop == plasma ]]; then
-    install -d /etc/skel/.config
     for file in kdeglobals plasmarc kwinrc; do
-        install -m 0644 "/usr/share/novae/plasma-defaults/$file" "/etc/skel/.config/$file"
+        install -m 0644 "/usr/share/novae/plasma-defaults/$file" "$skel/$file"
     done
-    for home in /home/*; do
-        [[ -d $home ]] || continue
-        for file in kdeglobals plasmarc kwinrc; do
-            [[ -e $home/.config/$file ]] && continue
-            install -D -m 0644 "/usr/share/novae/plasma-defaults/$file" "$home/.config/$file"
-        done
-        owner=$(stat -c '%u:%g' "$home")
-        chown "$owner" "$home/.config" "$home/.config/"{kdeglobals,plasmarc,kwinrc} 2>/dev/null || true
+else
+    # Keep the new session's dependencies. Never cascade removals to packages
+    # that depend on Plasma. pacman will stop us on an unexpected dependency.
+    old=()
+    for package in plasma-desktop plasma-workspace plasma-nm aurorae systemsettings kinfocenter \
+                   konsole dolphin ark kate sddm-kcm polkit-kde-agent; do
+        if installed "$package"; then old+=("$package"); fi
     done
+    if (( ${#old[@]} )); then pacman -Rns --noconfirm -- "${old[@]}"; fi
 fi
-# Ensure SDDM remains the only display manager, regardless of desktop choice.
+if [[ $desktop == sway || $desktop == openbox ]]; then
+    cp -an "/usr/share/novae/sessions/$desktop/." "$skel/"
+fi
+/usr/lib/novae/theme-config.py "$skel" "$desktop" dark
 systemctl enable sddm.service NetworkManager.service

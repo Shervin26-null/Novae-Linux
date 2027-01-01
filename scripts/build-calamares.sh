@@ -11,6 +11,15 @@ export SRCDEST="$cache/sources"
 export CCACHE_DIR="$cache/ccache" CCACHE_MAXSIZE=512M CCACHE_COMPILERCHECK=content
 export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
 revision=$(git rev-parse HEAD)
+# Enable only the Qt Widgets chooser. Keep the optional QML variant skipped.
+# The resulting recipe is included in the cache fingerprint below.
+sed -i -E '/^[[:space:]]*packagechooser[[:space:]]*$/d' PKGBUILD
+has_chooser() {
+    local entries
+    entries=$(bsdtar -tf "$1") || return 1
+    grep -Eq '(^|/)calamares/modules/packagechooser/module.desc$' <<<"$entries" &&
+        grep -Eq '(^|/)calamares/modules/packagechooser/[^/]+\.so$' <<<"$entries"
+}
 # A package update can change a download while retaining its old filename.
 if [[ ! -f $cache/revision || $(<"$cache/revision") != "$revision" ]]; then
     rm -rf -- "$SRCDEST"
@@ -60,6 +69,7 @@ if [[ -f $runtime/inputs && $(<"$runtime/inputs") == "$key" ]]; then
         [[ -f $runtime/digest && ! -L $pkg ]] || continue
         [[ $(sha256sum "$pkg" | cut -d' ' -f1) == "$(<"$runtime/digest")" ]] || continue
         [[ $(pacman -Qqp "$pkg") == calamares ]] || continue
+        has_chooser "$pkg" || continue
         cp -- "$pkg" "$PKGDEST/"
         echo "Reusing verified Calamares package: ${pkg##*/}"
         exit 0
@@ -74,6 +84,7 @@ makepkg --syncdeps --noconfirm --noextract
 for pkg in "$PKGDEST"/calamares-*.pkg.tar.*; do
     [[ $pkg != *.sig ]] || continue
     [[ $(pacman -Qqp "$pkg") == calamares ]] || continue
+    has_chooser "$pkg" || { echo "Calamares lacks the packagechooser plugin. Check SKIP_MODULES." >&2; exit 1; }
     rm -rf -- "$runtime"
     mkdir -p "$runtime"
     cp -- "$pkg" "$runtime/"

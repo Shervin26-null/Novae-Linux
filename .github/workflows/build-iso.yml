@@ -26,6 +26,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check sources before compiling the kernel
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-yaml
+          bash scripts/validate.sh
+
       - name: Restore the kernel compiler cache
         uses: actions/cache@v6
         with:
@@ -34,7 +40,7 @@ jobs:
             ~/.cache/ccache/
           key: novae-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('kernel/linux-novae/PKGBUILD', 'kernel/linux-novae/novae.config', 'kernel/linux-novae/config.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            novae-
+            novae-ccache-v1-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Build kernel and headers in Arch Linux
         shell: bash
@@ -49,6 +55,14 @@ jobs:
             -e SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
             -v "$GITHUB_WORKSPACE:/work" \
             -w /work archlinux:latest bash ./kernel/build.sh
+
+      - name: Verify the runner can archive the kernel and compiler caches
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          problem=$(find work/kernel-build "$HOME/.cache/ccache" \
+            \( -name signing_key.pem -o \( ! -type l ! -readable \) -o \( -type d ! -executable \) \) -print -quit)
+          [[ -z "$problem" ]] || { echo "::error::Unsafe or unreadable cache entry $problem"; exit 1; }
 
       - name: Save tested kernel packages and resolved configuration
         uses: actions/upload-artifact@v7
@@ -280,8 +294,3 @@ jobs:
             release/SHA256SUMS
           if-no-files-found: error
           compression-level: 0
-
-      - name: Fix kernel build permissions
-        if: always()
-        run: |
-          sudo chmod -R u+rwX,go+rX work/kernel-build/linux-novae

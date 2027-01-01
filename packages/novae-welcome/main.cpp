@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "welcome.hpp"
+#include "desktop.hpp"
 #include <QApplication>
 #include <QPalette>
 #include <QTimer>
@@ -22,7 +23,7 @@ int main(int argc, char **argv) {
     QSettings settings("Novae", "Welcome");
     if (firstRun && settings.value("onboarding/completed", false).toBool()) return 0;
     if (firstRun) settings.setValue("onboarding/completed", true);
-    const bool dark = app.palette().color(QPalette::Window).lightness() < 128;
+    const bool dark = darkPalette(app.palette());
     auto palette = app.palette();
     palette.setColor(QPalette::Window, QColor(dark ? "#11111a" : "#f7f7fc"));
     palette.setColor(QPalette::WindowText, QColor(dark ? "#f5f3fc" : "#201a35"));

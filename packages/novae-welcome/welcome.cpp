@@ -94,7 +94,7 @@ Welcome::Welcome(QWidget *parent) : QMainWindow(parent) {
     nav->addWidget(label("YOUR DESKTOP", "legend"));
     const QStringList names{"Overview", "System", "Updates", "Help & community"};
     for (int i = 0; i < names.size(); ++i) {
-        auto *button = new QPushButton(names[i]);
+        auto *button = new QPushButton(QString(names[i]).replace("&", "&&"));
         button->setObjectName("nav");
         button->setCheckable(true);
         button->setCursor(Qt::PointingHandCursor);
@@ -134,7 +134,7 @@ Welcome::Welcome(QWidget *parent) : QMainWindow(parent) {
     column->addLayout(footer);
     root->addWidget(body, 1);
 
-    const bool dark = palette().color(QPalette::Window).lightness() < 128;
+    const bool dark = darkPalette(palette());
     const QString bg = dark ? "#11111a" : "#f7f7fc";
     const QString railColor = dark ? "#171721" : "#f0eff7";
     const QString ink = dark ? "#f5f3fc" : "#201a35";
@@ -263,8 +263,8 @@ QWidget *Welcome::makeSystem() {
     auto *shortcuts = new QGridLayout;
     shortcuts->setSpacing(10);
     shortcuts->addWidget(makeCard("Appearance", "Colors & style", "Switch Novae dark and light appearance and configure the desktop wallpaper.", "Open settings", "novae-settings"), 0, 0);
-    shortcuts->addWidget(makeCard("Connectivity", "Network & Bluetooth", "Manage wireless networks, wired connections and nearby devices.", "Network settings", "novae-settings"), 0, 1);
-    shortcuts->addWidget(makeCard("Devices", "Displays & sound", "Open the display and input settings available in this desktop session.", "Display settings", "novae-settings"), 1, 0);
+    shortcuts->addWidget(makeCard("Security", "Flamewall Manager", "Review network rules and manage the firewall for this computer.", "Open Flamewall", "flamewall-manager"), 0, 1);
+    shortcuts->addWidget(makeCard("Devices", "Hardware & drivers", "Check detected devices and review recommended drivers.", "Open Drivers", "novae-drivers"), 1, 0);
     shortcuts->addWidget(makeCard("Accounts", "Users & privacy", "Review account and privacy controls provided by your desktop environment.", "User settings", "novae-settings"), 1, 1);
     layout->addLayout(shortcuts);
     layout->addStretch();

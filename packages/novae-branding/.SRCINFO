@@ -1,7 +1,7 @@
 pkgbase = novae-branding
 	pkgdesc = Novae Linux desktop branding, themes, and artwork
 	pkgver = 0.1
-	pkgrel = 7
+	pkgrel = 8
 	depends = fish
 	url = https://github.com/Shervin26-null/Novae-Linux
 	arch = any
@@ -13,6 +13,7 @@ pkgbase = novae-branding
 	depends = fastfetch
 	depends = hicolor-icon-theme
 	depends = qt6ct
+	depends = python
 	backup = etc/sddm.conf.d/10-novae.conf
 	backup = etc/xdg/kcm-about-distrorc
 
@@ -25,5 +26,5 @@ pkgbase = novae-branding
 	optdepends = sway: Sway session
 	optdepends = gsettings-desktop-schemas: GTK and GNOME appearance settings
 	optdepends = xfconf: Xfce appearance settings
-	optdepends = feh: Openbox wallpaper support
+	optdepends = xwallpaper: Openbox wallpaper support
 pkgname = novae-branding

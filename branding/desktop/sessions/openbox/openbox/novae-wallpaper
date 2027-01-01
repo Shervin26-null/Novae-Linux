@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+image=/usr/share/backgrounds/novae/novae-wallpaper.png
+if [ "$(cat "$config/novae/mode")" = light ]; then
+    image=/usr/share/backgrounds/novae/novae-wallpaper-light.png
+fi
+# Stop only our own listener before changing the image.
+pidfile="${XDG_RUNTIME_DIR:?}/novae-xwallpaper.pid"
+if [ -r "$pidfile" ]; then
+    read -r pid <"$pidfile"
+    if [ "$(readlink "/proc/$pid/exe" || true)" = /usr/bin/xwallpaper ]; then
+        kill "$pid" 2>/dev/null || true
+    fi
+fi
+xwallpaper --daemon --zoom "$image" &
+echo "$!" > "$pidfile"

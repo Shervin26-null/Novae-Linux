@@ -6,6 +6,12 @@ set -euo pipefail
 if ! id -u novae >/dev/null 2>&1; then
     useradd --create-home --groups wheel --shell /bin/bash novae
 fi
+# The live user gets Plasma defaults without changing the shared skeleton.
+install -d -o novae -g "$(id -gn novae)" /home/novae/.config
+for file in kdeglobals plasmarc kwinrc; do
+    [[ -e /home/novae/.config/$file ]] ||
+        install -m0644 -o novae -g "$(id -gn novae)" "/usr/share/novae/plasma-defaults/$file" /home/novae/.config/
+done
 printf '%s\n' 'novae:novae' | chpasswd --crypt-method SHA512
 install -d /etc/sddm.conf.d
 cat >/etc/sddm.conf.d/20-live-autologin.conf <<'SDDM'

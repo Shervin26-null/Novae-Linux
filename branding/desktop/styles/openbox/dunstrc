@@ -1,0 +1,19 @@
+[global]
+    monitor = 0
+    follow = mouse
+    width = 340
+    origin = top-right
+    offset = 16x16
+    font = Noto Sans 10
+    padding = 16
+    horizontal_padding = 16
+    corner_radius = 12
+    frame_width = 2
+    frame_color = "@accent@"
+    background = "@panel@"
+    foreground = "@fg@"
+    timeout = 6
+    max_icon_size = 48
+[urgency_critical]
+    frame_color = "#ce364f"
+    timeout = 0

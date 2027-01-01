@@ -63,8 +63,8 @@ for script in ('novae-theme', 'novae-desktop-setup'):
     check((root / 'packages/novae-branding/payload/usr/bin' / script).read_bytes() == source.read_bytes(),
           f'{script} package payload stale')
 
-theme = (root / 'branding/desktop/novae-theme').read_text()
-for integration in ('gsettings', 'xfconf-query', 'CosmicBackground', 'neutral_tint', 'swaymsg', 'plasma-apply-colorscheme', 'qt6ct'):
+theme = (root / 'branding/desktop/novae-theme').read_text() + (root / 'branding/desktop/theme-config.py').read_text()
+for integration in ('gsettings', 'xfconf-query', 'ThemeBundle.cosmic-', 'neutral_tint', 'swaymsg', 'plasma-apply-colorscheme', 'qt6ct'):
     check(integration in theme, f'missing desktop theme integration: {integration}')
 check('plasma-workspace' not in theme and 'KDE Framework' not in theme,
       'theme helper must not require KDE libraries')

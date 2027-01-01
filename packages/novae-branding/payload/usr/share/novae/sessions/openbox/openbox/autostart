@@ -1,0 +1,7 @@
+#!/bin/sh
+# The session's XDG autostart runner handles Welcome and nm-applet.
+"${XDG_CONFIG_HOME:-$HOME/.config}/openbox/novae-wallpaper"
+picom --config "${XDG_CONFIG_HOME:-$HOME/.config}/openbox/picom.conf" &
+dunst &
+tint2 -c "${XDG_CONFIG_HOME:-$HOME/.config}/novae/tint2rc" &
+/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &

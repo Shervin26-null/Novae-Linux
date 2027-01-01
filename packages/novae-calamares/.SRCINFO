@@ -1,7 +1,7 @@
 pkgbase = novae-calamares
 	pkgdesc = Novae Linux Calamares configuration and branding
 	pkgver = 0.1
-	pkgrel = 4
+	pkgrel = 5
 	url = https://github.com/Shervin26-null/Novae-Linux
 	arch = any
 	license = GPL-3.0-or-later

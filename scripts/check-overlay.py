@@ -61,9 +61,9 @@ for folder in ("profile/airootfs", "overlay"):
 
 settings = yaml_file(cal/"settings.conf")
 jobs, = [phase["exec"] for phase in settings["sequence"] if "exec" in phase]
-ordered = ["mount", "unpackfs", "shellprocess", "packages", "luksbootkeyfile", "fstab",
+ordered = ["mount", "unpackfs", "shellprocess", "packages", "shellprocess@desktop-setup", "luksbootkeyfile", "fstab",
            "initcpiocfg", "initcpio", "users", "grubcfg", "bootloader",
-           "shellprocess@desktop-setup", "shellprocess@novae-finish", "umount"]
+           "shellprocess@novae-finish", "umount"]
 check([name for name in jobs if name in ordered] == ordered, "unexpected Calamares install order")
 check(dict(id="novae-finish", module="shellprocess", config="novae-finish.conf")
       in settings["instances"], "missing final shellprocess instance")
@@ -85,8 +85,12 @@ setup_job = yaml_file(cal/"modules/desktop-setup.conf")
 check(setup_job["script"] == ["/usr/bin/novae-desktop-setup"] and setup_job["dontChroot"] is False,
       "desktop setup must run in the target after package installation")
 check((brand/"usr/bin/novae-desktop-setup").is_file(), "missing installed desktop selector")
-check(not {"plasma-desktop", "plasma-workspace", "plasma-nm", "aurorae", "systemsettings", "kinfocenter", "konsole", "dolphin", "ark", "kate", "sddm-kcm", "polkit-kde-agent", "plasma-discover"} <= set((installer/"live-packages").read_text().splitlines()),
-      "KDE live packages must be removed from the target before the desktop choice")
+check(not {"plasma-desktop", "plasma-workspace"} & set((installer/"live-packages").read_text().splitlines()),
+      "never remove the live Plasma packages unconditionally")
+check("plasma_live=" not in (installer/"prepare-target").read_text()
+      and packages_job["pacman"]["needed_only"], "Plasma must not be reinstalled unnecessarily")
+check("internet" in yaml_file(cal/"modules/welcome.conf")["requirements"]["required"],
+      "network must be checked before installation")
 for name, script in [("shellprocess", "prepare-target"), ("novae-finish", "finish-target")]:
     job = yaml_file(cal / "modules" / (name + ".conf"))
     check(job["dontChroot"] is False and job["script"] == [f"/usr/local/lib/novae-installer/{script}"],

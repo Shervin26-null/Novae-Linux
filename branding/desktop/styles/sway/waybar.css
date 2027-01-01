@@ -1,0 +1,8 @@
+* { font-family: "Noto Sans", sans-serif; font-size: 13px; border: 0; min-height: 0; }
+window#waybar, tooltip { background: @panel@; color: @fg@; border: 1px solid @edge@; border-radius: 12px; }
+#custom-novae, #custom-lock, #clock { color: @highlight@; font-weight: bold; padding: 0 14px; }
+#tray, #network, #pulseaudio, #battery, #window { padding: 0 8px; }
+#workspaces button { background: @card@; color: @fg@; border-radius: 7px; padding: 0 10px; margin: 4px 2px; }
+#workspaces button.focused, #workspaces button:hover { color: #ffffff; background: @accent@; }
+#workspaces button.urgent { background: #ce364f; color: #ffffff; }
+#mode { color: @highlight@; }

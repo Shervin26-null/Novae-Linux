@@ -1,0 +1,7 @@
+window { background: @panel@; border: 2px solid @accent@; border-radius: 16px; color: @fg@; font: 15px "Noto Sans"; }
+#outer-box { padding: 18px; }
+#input { background: @card@; color: @fg@; border: 1px solid @edge@; padding: 12px; margin-bottom: 12px; border-radius: 10px; }
+#entry { padding: 9px; border-radius: 8px; }
+#entry:selected { background: @accent@; }
+#text:selected { color: white; }
+#img { margin-right: 12px; }

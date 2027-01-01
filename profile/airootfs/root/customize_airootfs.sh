@@ -35,7 +35,7 @@ fi
 sed -i 's/^#en_US.UTF-8 UTF-8$/en_US.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 # Catch missing libraries or modules in the actual package before compression.
-for module in unpackfs shellprocess initcpiocfg initcpio bootloader grubcfg; do
+for module in unpackfs packagechooser packages shellprocess initcpiocfg initcpio bootloader grubcfg; do
     test -s "/usr/lib/calamares/modules/$module/module.desc" || {
         echo "Missing Calamares module $module" >&2
         exit 1

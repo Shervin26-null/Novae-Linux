@@ -21,7 +21,7 @@ Rectangle {
             wrapMode: Text.WordWrap
             color: "#eee4ff"
             font.pixelSize: 17
-            text: "A thoughtfully branded KDE Plasma desktop. Your installation is already included on this image; no operating-system download is required."
+            text: "The base system comes from the live image. Stay online while Novae installs your desktop and updates. You can switch between NovaeDark and NovaeLight after login."
         }
     }
 }

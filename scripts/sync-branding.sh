@@ -60,6 +60,11 @@ install -Dm0644 kitty/kitty.conf "$P/etc/skel/.config/kitty/kitty.conf"
 install -Dm0644 kitty/NovaeDark.conf "$P/etc/skel/.config/kitty/current-theme.conf"
 install -Dm0755 branding/desktop/novae-theme "$P/usr/bin/novae-theme"
 install -Dm0755 branding/desktop/novae-desktop-setup "$P/usr/bin/novae-desktop-setup"
+install -Dm0755 branding/desktop/theme-config.py "$P/usr/lib/novae/theme-config.py"
+for part in sessions styles qt6ct; do
+  install -d "$P/usr/share/novae/$part"
+  cp -a "branding/desktop/$part/." "$P/usr/share/novae/$part/"
+done
 install -Dm0644 fastfetch/novae.txt "$P/usr/share/fastfetch/novae.txt"
 install -Dm0644 fastfetch/config.jsonc "$P/usr/share/fastfetch/config.jsonc"
 install -Dm0644 fastfetch/config.jsonc "$P/etc/skel/.config/fastfetch/config.jsonc"
@@ -67,7 +72,7 @@ install -Dm0644 fastfetch/config.jsonc "$P/etc/skel/.config/fastfetch/config.jso
 # Keep Plasma-only defaults as templates; the target setup applies them only
 # when KDE Plasma was selected. Every user gets only the desktop-neutral hook.
 install -d "$P/etc/skel/.config/autostart" "$P/usr/share/novae/plasma-defaults"
-install -Dm0644 branding/plasma-defaults/kdeglobals "$P/etc/skel/.config/kdeglobals"
+rm -f "$P/etc/skel/.config/kdeglobals"
 rm -f "$P/etc/skel/.config/plasmarc" "$P/etc/skel/.config/kwinrc"
 install -Dm0644 branding/plasma-defaults/autostart/novae-first-login.desktop "$P/etc/skel/.config/autostart/novae-first-login.desktop"
 install -Dm0644 branding/plasma-defaults/kdeglobals "$P/usr/share/novae/plasma-defaults/kdeglobals"

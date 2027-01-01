@@ -1,12 +1,12 @@
 pkgname=novae-branding
 pkgver=0.1
-pkgrel=7
+pkgrel=8
 pkgdesc='Novae Linux desktop branding, themes, and artwork'
 url='https://github.com/Shervin26-null/Novae-Linux'
 arch=('any')
 license=('GPL-3.0-or-later')
-depends=('fish' 'sddm' 'grub' 'plymouth' 'kitty' 'fastfetch' 'hicolor-icon-theme' 'qt6ct')
-optdepends=('plasma-workspace: Novae Plasma session and Plasma-specific theme support' 'aurorae: Novae Plasma window decorations' 'gnome-shell: GNOME session' 'cosmic-session: COSMIC session' 'xfce4-session: Xfce session' 'openbox: Openbox session' 'sway: Sway session' 'gsettings-desktop-schemas: GTK and GNOME appearance settings' 'xfconf: Xfce appearance settings' 'feh: Openbox wallpaper support')
+depends=('fish' 'sddm' 'grub' 'plymouth' 'kitty' 'fastfetch' 'hicolor-icon-theme' 'qt6ct' 'python')
+optdepends=('plasma-workspace: Novae Plasma session and Plasma-specific theme support' 'aurorae: Novae Plasma window decorations' 'gnome-shell: GNOME session' 'cosmic-session: COSMIC session' 'xfce4-session: Xfce session' 'openbox: Openbox session' 'sway: Sway session' 'gsettings-desktop-schemas: GTK and GNOME appearance settings' 'xfconf: Xfce appearance settings' 'xwallpaper: Openbox wallpaper support')
 backup=('etc/sddm.conf.d/10-novae.conf' 'etc/xdg/kcm-about-distrorc')
 package() {
   install -d "$pkgdir"

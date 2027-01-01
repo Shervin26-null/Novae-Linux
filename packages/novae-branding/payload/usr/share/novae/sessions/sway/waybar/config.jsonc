@@ -1,0 +1,19 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "margin": "8 12 0 12",
+  "spacing": 6,
+  "modules-left": ["custom/novae", "sway/workspaces", "sway/mode", "sway/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["tray", "network", "pulseaudio", "battery", "custom/lock"],
+  "custom/novae": {"format": "✦  NOVAE", "on-click": "wofi --show drun --allow-images --style ~/.config/novae/wofi.css", "tooltip": false},
+  "sway/workspaces": {"disable-scroll": true, "all-outputs": true},
+  "sway/window": {"max-length": 28},
+  "clock": {"format": "{:%a, %b %d   %H:%M}", "tooltip-format": "<tt>{calendar}</tt>"},
+  "tray": {"icon-size": 16, "spacing": 8},
+  "network": {"format-wifi": "Wi-Fi  {signalStrength}%", "format-ethernet": "Wired", "format-disconnected": "Offline", "on-click": "nm-connection-editor"},
+  "pulseaudio": {"format": "Vol  {volume}%", "format-muted": "Muted", "on-click": "pavucontrol", "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"},
+  "battery": {"format": "Bat  {capacity}%", "format-charging": "AC  {capacity}%"},
+  "custom/lock": {"format": "Lock", "on-click": "swaylock -f -c 171721", "tooltip": false}
+}

@@ -59,7 +59,8 @@ for path in "$modules/build/Module.symvers" usr/share/linux-novae/{config,firmwa
     usr/share/icons/hicolor/scalable/apps/novae-welcome.svg \
     usr/share/icons/hicolor/256x256/apps/novae-linux.png usr/bin/calamares \
     usr/local/lib/novae-installer/{live-user,prepare-target,finish-target,check-kernel,linux-novae.preset} \
-    etc/systemd/system/sddm.service.d/20-novae-live.conf etc/skel/.config/kdeglobals; do
+    etc/systemd/system/sddm.service.d/20-novae-live.conf usr/share/novae/plasma-defaults/{kdeglobals,plasmarc,kwinrc} \
+    usr/lib/calamares/modules/{packagechooser,packages}/module.desc; do
     grep -Fxq "squashfs-root/$path" "$work/root-files" || fail "missing $path in shared root"
 done
 unsquashfs -cat "$image" etc/calamares/modules/unpackfs.conf | \

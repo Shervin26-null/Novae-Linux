@@ -30,7 +30,10 @@ chown -R novae-builder:novae-builder "$scratch"
 }
 cache_owner=$(stat -c '%u:%g' "$CCACHE_DIR")
 restore_cache_owner() {
-    chown -hR "$cache_owner" "$CCACHE_DIR"
+    # Kbuild regenerates this private key on the next build. Never publish it
+    # to the Actions cache. Preserve owner-only modes for the generated cpio.
+    find "$scratch" -name signing_key.pem -delete
+    chown -hR "$cache_owner" "$CCACHE_DIR" "$scratch"
 }
 trap restore_cache_owner EXIT
 chown -hR novae-builder:novae-builder "$CCACHE_DIR"

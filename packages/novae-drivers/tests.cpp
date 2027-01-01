@@ -76,6 +76,18 @@ int main(int argc,char **argv) {
     CHECK((transaction(ok)==Arguments{managerPath,"-Syu","--needed","--color","never","--noprogressbar","--","openrgb","brightnessctl"}));
     CHECK(parsePrompt("Proceed with installation? [Y/n] ")==Prompt::Confirm);
     CHECK(parsePrompt("Enter a number (default=1): ")==Prompt::Number);
+    Fixture bt;
+    bt.usb("1-2","8087:0026");
+    bt.put("/sys/bus/usb/devices/1-2:1.0/bInterfaceClass","e0");
+    bt.put("/sys/bus/usb/devices/1-2:1.0/bInterfaceSubClass","01");
+    bt.put("/sys/bus/usb/devices/1-2:1.0/bInterfaceProtocol","01");
+    for (auto desktop : {"GNOME","COSMIC","XFCE","openbox","sway"}) {
+        setDesktop("XDG_CURRENT_DESKTOP",desktop);
+        CHECK(bt.offers("bluez",Optional) && !bt.offers("bluedevil",Optional));
+    }
+    setDesktop("XDG_CURRENT_DESKTOP","KDE");
+    CHECK(bt.offers("bluedevil",Optional));
+    qunsetenv("XDG_CURRENT_DESKTOP");
     Fixture legacy;
     legacy.headers();legacy.pci("00","10de:1b80","0300");
     CHECK(!legacy.offers("nvidia-open-dkms",Mandatory));
