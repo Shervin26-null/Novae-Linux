@@ -173,7 +173,7 @@ case $session in
         # shared-memory buffers on runners without a GPU.
         unset DISPLAY QT_QPA_PLATFORMTHEME
         export QT_QPA_PLATFORM=wayland
-        export KWIN_RENDER_NODES=/dev/null KWIN_DISABLE_VULKAN=1
+        export KWIN_DISABLE_VULKAN=1
         start kwin_wayland --wayland-display "$parent" --socket wayland-kde --width 1600 --height 900
         compositor=$!
         for n in {1..100}; do
