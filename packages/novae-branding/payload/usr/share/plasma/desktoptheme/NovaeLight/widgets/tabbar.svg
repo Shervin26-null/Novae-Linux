@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<path id="north-active-tab-topleft" d="M0,8 V5 Q0,0 5,0 H8 V8 Z" fill="#f6effc"/>
+<path id="north-active-tab-top" d="M8,0 H56 V8 H8 Z" fill="#f6effc"/>
+<path id="north-active-tab-topright" d="M56,0 H59 Q64,0 64,5 V8 H56 Z" fill="#f6effc"/>
+<rect id="north-active-tab-left" x="0" y="8" width="8" height="48" fill="#f6effc"/>
+<rect id="north-active-tab-center" x="8" y="8" width="48" height="48" fill="#f6effc"/>
+<rect id="north-active-tab-right" x="56" y="8" width="8" height="48" fill="#f6effc"/>
+<rect id="north-active-tab-bottomleft" x="0" y="56" width="8" height="8" fill="#f6effc"/>
+<rect id="north-active-tab-bottom" x="8" y="56" width="48" height="8" fill="#f6effc"/>
+<rect id="north-active-tab-bottomright" x="56" y="56" width="8" height="8" fill="#f6effc"/>
+<rect id="north-active-tab-accent" x="0" y="62" width="64" height="2" fill="#8037c3"/>
+<rect id="east-active-tab-topleft" x="0" y="0" width="8" height="8" fill="#f6effc"/>
+<rect id="east-active-tab-top" x="8" y="0" width="48" height="8" fill="#f6effc"/>
+<path id="east-active-tab-topright" d="M56,0 H59 Q64,0 64,5 V8 H56 Z" fill="#f6effc"/>
+<rect id="east-active-tab-left" x="0" y="8" width="8" height="48" fill="#f6effc"/>
+<rect id="east-active-tab-center" x="8" y="8" width="48" height="48" fill="#f6effc"/>
+<path id="east-active-tab-right" d="M56,8 H64 V56 H56 Z" fill="#f6effc"/>
+<rect id="east-active-tab-bottomleft" x="0" y="56" width="8" height="8" fill="#f6effc"/>
+<rect id="east-active-tab-bottom" x="8" y="56" width="48" height="8" fill="#f6effc"/>
+<path id="east-active-tab-bottomright" d="M56,56 H64 V59 Q64,64 59,64 H56 Z" fill="#f6effc"/>
+<rect id="east-active-tab-accent" x="0" y="0" width="2" height="64" fill="#8037c3"/>
+<rect id="south-active-tab-topleft" x="0" y="0" width="8" height="8" fill="#f6effc"/>
+<rect id="south-active-tab-top" x="8" y="0" width="48" height="8" fill="#f6effc"/>
+<rect id="south-active-tab-topright" x="56" y="0" width="8" height="8" fill="#f6effc"/>
+<rect id="south-active-tab-left" x="0" y="8" width="8" height="48" fill="#f6effc"/>
+<rect id="south-active-tab-center" x="8" y="8" width="48" height="48" fill="#f6effc"/>
+<rect id="south-active-tab-right" x="56" y="8" width="8" height="48" fill="#f6effc"/>
+<path id="south-active-tab-bottomleft" d="M0,56 H8 V64 H5 Q0,64 0,59 Z" fill="#f6effc"/>
+<path id="south-active-tab-bottom" d="M8,56 H56 V64 H8 Z" fill="#f6effc"/>
+<path id="south-active-tab-bottomright" d="M56,56 H64 V59 Q64,64 59,64 H56 Z" fill="#f6effc"/>
+<rect id="south-active-tab-accent" x="0" y="0" width="64" height="2" fill="#8037c3"/>
+<path id="west-active-tab-topleft" d="M0,8 V5 Q0,0 5,0 H8 V8 Z" fill="#f6effc"/>
+<rect id="west-active-tab-top" x="8" y="0" width="48" height="8" fill="#f6effc"/>
+<rect id="west-active-tab-topright" x="56" y="0" width="8" height="8" fill="#f6effc"/>
+<path id="west-active-tab-left" d="M0,8 H8 V56 H0 Z" fill="#f6effc"/>
+<rect id="west-active-tab-center" x="8" y="8" width="48" height="48" fill="#f6effc"/>
+<rect id="west-active-tab-right" x="56" y="8" width="8" height="48" fill="#f6effc"/>
+<path id="west-active-tab-bottomleft" d="M0,56 H8 V64 H5 Q0,64 0,59 Z" fill="#f6effc"/>
+<rect id="west-active-tab-bottom" x="8" y="56" width="48" height="8" fill="#f6effc"/>
+<rect id="west-active-tab-bottomright" x="56" y="56" width="8" height="8" fill="#f6effc"/>
+<rect id="west-active-tab-accent" x="62" y="0" width="2" height="64" fill="#8037c3"/>
+</svg>
