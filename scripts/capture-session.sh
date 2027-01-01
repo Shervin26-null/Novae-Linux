@@ -131,6 +131,7 @@ if [[ $session == openbox || $session == xfce ]]; then
     scrot /frames/welcome.png
     exit 0
 fi
+if [[ $session != plasma ]]; then
 export XDG_SESSION_TYPE=wayland
 printf 'output * mode 1600x900\ndefault_border none\nfor_window [app_id=".*"] fullscreen enable\n' >.host.conf
 config=$HOME/.host.conf
@@ -152,6 +153,7 @@ child() {
   tail -20 /frames/*.log || true
   exit 1
 }
+fi
 case $session in
     sway)
         capture panel
@@ -169,12 +171,16 @@ case $session in
     plasma)
         export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
         export QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1
-        # KWin's X11 output requires DRI3. Use a Wayland host which accepts
-        # shared-memory buffers on runners without a GPU.
-        unset DISPLAY QT_QPA_PLATFORMTHEME
+        # Use KWin's native virtual framebuffer; Plasma does not need Sway.
+        unset DISPLAY WAYLAND_DISPLAY QT_QPA_PLATFORMTHEME
         export QT_QPA_PLATFORM=wayland
         export KWIN_DISABLE_VULKAN=1
-        start kwin_wayland --wayland-display "$parent" --socket wayland-kde --width 1600 --height 900
+        kwin_help=$(kwin_wayland --help 2>&1 || true)
+        grep -q -- '--virtual' <<<"$kwin_help" || {
+            echo "ERROR: installed KWin does not support --virtual"
+            exit 1
+        }
+        start kwin_wayland --virtual --socket wayland-kde --width 1600 --height 900
         compositor=$!
         for n in {1..100}; do
             [[ -S $XDG_RUNTIME_DIR/wayland-kde ]] && break
