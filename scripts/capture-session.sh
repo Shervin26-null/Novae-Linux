@@ -173,6 +173,7 @@ case $session in
         # shared-memory buffers on runners without a GPU.
         unset DISPLAY QT_QPA_PLATFORMTHEME
         export KWIN_COMPOSE=Q QT_QPA_PLATFORM=wayland
+        export KWIN_RENDER_NODES=/dev/null KWIN_DISABLE_VULKAN=1
         start kwin_wayland --wayland-display "$parent" --socket wayland-kde --width 1600 --height 900
         compositor=$!
         for n in {1..100}; do
@@ -191,14 +192,20 @@ case $session in
             if timeout 4 plasma-apply-wallpaperimage /usr/share/backgrounds/novae/novae-wallpaper.png; then break; fi
         done
         sleep 4
-        kscreen-doctor -o || true
-        swaymsg -t get_tree > /frames/tree.log
-        swaymsg '[app_id=".*"] fullscreen enable' || true
         capture() {
             local png="/frames/$1.png"
-            WAYLAND_DISPLAY="$parent" grim "$png"
-            if [[ $(stat -c %s "$png") -lt 80000 ]]; then
-                echo "WARNING: Host-side screenshot is unexpectedly small: $png" >&2
+            rm -f "$png"
+
+            if ! timeout 20 spectacle -b -n -f -o "$png" \
+                >"/frames/spectacle-$1.log" 2>&1; then
+                cat "/frames/spectacle-$1.log"
+                return 1
+            fi
+
+            if [[ ! -s "$png" ]] || [[ $(stat -c %s "$png") -le 80000 ]]; then
+                echo "ERROR: Plasma screenshot is empty or too small: $png"
+                cat "/frames/spectacle-$1.log"
+                return 1
             fi
         }
         capture panel
