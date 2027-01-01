@@ -2,20 +2,20 @@
   <!-- Keep a 32 px bounding box when Aurorae scales each state independently. -->
   <g id="active-center" transform="translate(0 0)">
     <rect width="32" height="32" fill="#000000" fill-opacity="0"/>
-    <path d="M16 12h4v4l-1.6-1.6-2 2-.8-.8 2-2z M16 20h-4v-4l1.6 1.6 2-2 .8.8-2 2z" fill="#c4a4ff"/>
+    <path d="M16 11h5v5l-2-2-2.5 2.5-1-1L18 13z M16 21h-5v-5l2 2 2.5-2.5 1 1L14 19z" fill="#c4a4ff"/>
   </g>
   <g id="inactive-center" transform="translate(32 0)">
     <rect width="32" height="32" fill="#000000" fill-opacity="0"/>
-    <path d="M16 12h4v4l-1.6-1.6-2 2-.8-.8 2-2z M16 20h-4v-4l1.6 1.6 2-2 .8.8-2 2z" fill="#9292a2"/>
+    <path d="M16 11h5v5l-2-2-2.5 2.5-1-1L18 13z M16 21h-5v-5l2 2 2.5-2.5 1 1L14 19z" fill="#9292a2"/>
   </g>
   <g id="hover-center" transform="translate(64 0)">
     <rect width="32" height="32" fill="#000000" fill-opacity="0"/>
     <rect x="1" y="1" width="30" height="30" rx="8" fill="#312941"/>
-    <path d="M16 12h4v4l-1.6-1.6-2 2-.8-.8 2-2z M16 20h-4v-4l1.6 1.6 2-2 .8.8-2 2z" fill="#ede4ff"/>
+    <path d="M16 11h5v5l-2-2-2.5 2.5-1-1L18 13z M16 21h-5v-5l2 2 2.5-2.5 1 1L14 19z" fill="#ede4ff"/>
   </g>
   <g id="pressed-center" transform="translate(96 0)">
     <rect width="32" height="32" fill="#000000" fill-opacity="0"/>
     <rect x="1" y="1" width="30" height="30" rx="8" fill="#47365f"/>
-    <path d="M16 12h4v4l-1.6-1.6-2 2-.8-.8 2-2z M16 20h-4v-4l1.6 1.6 2-2 .8.8-2 2z" fill="#ede4ff"/>
+    <path d="M16 11h5v5l-2-2-2.5 2.5-1-1L18 13z M16 21h-5v-5l2 2 2.5-2.5 1 1L14 19z" fill="#ede4ff"/>
   </g>
 </svg>
