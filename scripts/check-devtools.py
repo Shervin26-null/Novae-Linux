@@ -58,7 +58,7 @@ check(policy.findtext(".//allow_active") == "auth_admin" and
 check(Path("scripts/build-devtools.sh").stat().st_mode & 0o111, "builder executable")
 for path in ("devtools", "build-iso"):
     workflow = yaml.load(Path(f".github/workflows/{path}.yml").read_text(), Loader=yaml.BaseLoader)
-    steps = [step for job in workflow["jobs"].values() for step in job["steps"]]
+    steps = [step for job in workflow["jobs"].values() for step in job.get("steps", [])]
     check(any("archlinux:latest bash ./scripts/build-devtools.sh" in s.get("run", "") for s in steps),
           f"{path} missing package build")
     for step in steps:

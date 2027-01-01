@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=nterm
+GenericName=Terminal Emulator
+Comment=Open the Novae terminal
+Exec=nterm
+TryExec=nterm
+Icon=nterm
+Terminal=false
+StartupWMClass=nterm
+Categories=System;TerminalEmulator;
+MimeType=x-scheme-handler/terminal;
+Keywords=shell;command;console;terminal;
+X-KDE-Shortcuts=Ctrl+Alt+T
+X-TerminalArgExec=--
+X-TerminalArgDir=--working-directory
+X-TerminalArgAppId=--class
+X-TerminalArgTitle=--title
+X-TerminalArgHold=--hold

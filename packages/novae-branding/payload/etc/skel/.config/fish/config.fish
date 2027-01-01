@@ -7,7 +7,7 @@ set -g fish_greeting
 
 set -gx EDITOR nano
 set -gx VISUAL nano
-set -gx TERMINAL kitty
+set -gx TERMINAL nterm
 
 # Novae terminal colors
 set -U fish_color_normal E6E6F0

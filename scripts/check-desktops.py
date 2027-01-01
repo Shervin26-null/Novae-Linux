@@ -48,7 +48,7 @@ check((root / 'branding/desktop/theme-config.py').read_bytes() ==
       (root / 'packages/novae-branding/payload/usr/lib/novae/theme-config.py').read_bytes(),
       'stale theme generator')
 cosmic = set(profiles['cosmic']['packages'])
-check({'cosmic-session', 'cosmic-terminal', 'cosmic-text-editor', 'cosmic-store'} <= cosmic,
+check({'cosmic-session', 'cosmic-settings', 'cosmic-text-editor', 'cosmic-store'} <= cosmic,
       'COSMIC package names')
 gnome = set(profiles['gnome']['packages'])
 check({'gnome-shell', 'gnome-session', 'gnome-control-center', 'gnome-software'} <= gnome,

@@ -26,7 +26,11 @@ done
 systemctl enable flamewall.service
 test -x /usr/bin/flamewall-manager
 test -x /usr/lib/flamewall/manage
-pacman -Q flamewall novae-branding novae-release novae-devtools novae-welcome novae-drivers >/dev/null
+test -x /usr/bin/nterm
+test -x /usr/bin/nterm-theme
+test -s /usr/share/applications/nterm.desktop
+test -s /etc/skel/.config/nterm/nterm.conf
+pacman -Q nterm flamewall novae-branding novae-release novae-devtools novae-welcome novae-drivers >/dev/null
 test -x /usr/bin/novae-drivers
 test -x /usr/lib/novae-drivers/install
 test -x /usr/bin/novae-devtools

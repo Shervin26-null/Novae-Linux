@@ -10,7 +10,10 @@ on:
 permissions:
   contents: read
 jobs:
+  nterm:
+    uses: ./.github/workflows/nterm.yml
   capture:
+    needs: nterm
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -21,6 +24,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Retrieve nterm for the Arch desktop sessions
+        if: matrix.session != 'plasma'
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.nterm.outputs.artifact }}
+          merge-multiple: true
+          path: work/nterm-package
       - name: Run desktop and capture the virtual display
         run: |
           mkdir -p frames

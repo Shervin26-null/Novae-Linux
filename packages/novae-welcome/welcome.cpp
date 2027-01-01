@@ -339,14 +339,14 @@ void Welcome::launch(const QString &target) {
         else if (desktop == "openbox") candidates = {"obconf", "lxappearance"};
         else if (desktop == "sway") {
             const QString config = QDir::homePath() + "/.config/sway/config";
-            const QStringList terminals{"foot", "kitty", "alacritty"};
+            const QStringList terminals{"nterm", "xdg-terminal-exec"};
             const QStringList editors{"nvim", "vim", "nano", "vi"};
             for (const auto &terminal : terminals) {
                 const QString executable = QStandardPaths::findExecutable(terminal);
                 if (executable.isEmpty()) continue;
                 for (const auto &editor : editors) {
                     const QString editorPath = QStandardPaths::findExecutable(editor);
-                    if (!editorPath.isEmpty() && QProcess::startDetached(executable, {"-e", editorPath, config})) return;
+                    if (!editorPath.isEmpty() && QProcess::startDetached(executable, {"--", editorPath, config})) return;
                 }
             }
             candidates = {"nwg-look", "lxappearance"};
@@ -366,7 +366,7 @@ void Welcome::launch(const QString &target) {
         else if (desktop == "plasma") candidates = {"plasma-discover", "gnome-software", "cosmic-store"};
         else candidates = {"pamac-manager", "gnome-software", "cosmic-store", "plasma-discover"};
         if (launchFirstAvailable(candidates)) return;
-        const QString terminal = QStandardPaths::findExecutable("kitty");
+        const QString terminal = QStandardPaths::findExecutable("nterm");
         if (!terminal.isEmpty() && QProcess::startDetached(terminal, {"--", "sh", "-lc",
                 "printf 'Install packages with: sudo pacman -S <package>\\n\\n'; exec bash"})) return;
         updateStatus("No graphical software center is installed. Use pacman from a terminal to install packages.");

@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 P=packages/novae-branding/payload
 
-install -d "$P/usr/share" "$P/usr/share/wallpapers/Novae/contents/images" "$P/usr/share/grub/themes/novae" "$P/usr/share/plymouth/themes/novae" "$P/usr/share/sddm/themes/novae" "$P/usr/share/backgrounds/novae" "$P/etc/skel/.config/kitty" "$P/etc/skel/.config/fastfetch" "$P/etc/skel/.config/autostart" "$P/etc/sddm.conf.d" "$P/etc/profile.d" "$P/etc/sudoers.d" "$P/usr/bin"
+install -d "$P/usr/share" "$P/usr/share/wallpapers/Novae/contents/images" "$P/usr/share/grub/themes/novae" "$P/usr/share/plymouth/themes/novae" "$P/usr/share/sddm/themes/novae" "$P/usr/share/backgrounds/novae" "$P/etc/skel/.config/fastfetch" "$P/etc/skel/.config/autostart" "$P/etc/sddm.conf.d" "$P/etc/profile.d" "$P/etc/sudoers.d" "$P/usr/bin"
 
 # Installable Plasma desktop themes, look-and-feel packages, color schemes and Aurorae decorations.
 install -Dm0644 themes/NovaeDark/NovaeDark.colors "$P/usr/share/color-schemes/NovaeDark.colors"
@@ -53,11 +53,14 @@ install -Dm0644 "$P/usr/share/icons/hicolor/256x256/apps/novae-linux.png" "$P/us
 install -Dm0644 branding/logos/kcm-about-distrorc "$P/etc/xdg/kcm-about-distrorc"
 install -Dm0644 branding/wallpapers/Novae/metadata.json "$P/usr/share/wallpapers/Novae/metadata.json"
 
-# Kitty and Fastfetch configuration for new accounts and global defaults.
-install -Dm0644 kitty/NovaeDark.conf "$P/usr/share/kitty/themes/NovaeDark.conf"
-install -Dm0644 kitty/NovaeLight.conf "$P/usr/share/kitty/themes/NovaeLight.conf"
-install -Dm0644 kitty/kitty.conf "$P/etc/skel/.config/kitty/kitty.conf"
-install -Dm0644 kitty/NovaeDark.conf "$P/etc/skel/.config/kitty/current-theme.conf"
+# nterm owns its executable, themes and user configuration. Package only
+# the desktop defaults here, keeping the terminal independently installable.
+terminal=branding/desktop/terminal
+install -Dm0644 "$terminal/xfce-helper.desktop" "$P/usr/share/xfce4/helpers/nterm.desktop"
+install -Dm0644 "$terminal/gnome.gschema.override" "$P/usr/share/glib-2.0/schemas/90_novae.gschema.override"
+install -Dm0644 "$terminal/90-novae-terminal.conf" "$P/usr/lib/environment.d/90-novae-terminal.conf"
+install -Dm0644 "$terminal/xdg-terminals.list" "$P/etc/xdg/xdg-terminals.list"
+install -Dm0644 "$terminal/mimeapps.list" "$P/etc/skel/.config/mimeapps.list"
 install -Dm0755 branding/desktop/novae-theme "$P/usr/bin/novae-theme"
 install -Dm0755 branding/desktop/novae-desktop-setup "$P/usr/bin/novae-desktop-setup"
 install -Dm0755 branding/desktop/theme-config.py "$P/usr/lib/novae/theme-config.py"

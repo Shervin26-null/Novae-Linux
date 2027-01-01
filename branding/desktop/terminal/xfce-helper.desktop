@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-XFCE-Helper
+Name=nterm
+Icon=nterm
+NoDisplay=true
+X-XFCE-Category=TerminalEmulator
+X-XFCE-Commands=nterm;
+X-XFCE-CommandsWithParameter=nterm -e %s;

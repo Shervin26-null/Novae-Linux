@@ -1,6 +1,6 @@
 pkgname=novae-calamares
 pkgver=0.1
-pkgrel=5
+pkgrel=6
 pkgdesc='Novae Linux Calamares configuration and branding'
 url='https://github.com/Shervin26-null/Novae-Linux'
 arch=('any')

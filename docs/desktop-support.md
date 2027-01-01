@@ -18,7 +18,7 @@ Both window managers include a network tray and a Polkit agent.
 | Keys | Action |
 | --- | --- |
 | Super + Space | Find an application |
-| Super + Enter | Open Kitty |
+| Super + Enter | Open nterm |
 | Super + E | Browse files |
 | Super + L | Lock |
 | Super + Q | Close focused window |

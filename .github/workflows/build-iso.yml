@@ -114,8 +114,13 @@ jobs:
           compression-level: 0
           overwrite: true
 
+  nterm:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/nterm.yml
+
   build:
-    needs: [kernel, flamewall, sessions]
+    needs: [kernel, flamewall, sessions, nterm]
     runs-on: ubuntu-latest
 
     steps:
@@ -182,6 +187,13 @@ jobs:
           artifact-ids: ${{ needs.flamewall.outputs.artifact }}
           merge-multiple: true
           path: work/flamewall-package
+
+      - name: Retrieve this run's verified nterm package
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.nterm.outputs.artifact }}
+          merge-multiple: true
+          path: work/nterm-package
 
       - name: Restore pacman and Archiso downloads
         id: pacman_restore

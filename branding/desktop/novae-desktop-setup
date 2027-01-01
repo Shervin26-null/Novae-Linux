@@ -26,12 +26,12 @@ else
     # that depend on Plasma. pacman will stop us on an unexpected dependency.
     old=()
     for package in plasma-desktop plasma-workspace plasma-nm aurorae systemsettings kinfocenter \
-                   konsole dolphin ark kate sddm-kcm polkit-kde-agent; do
+                   dolphin ark kate sddm-kcm polkit-kde-agent; do
         if installed "$package"; then old+=("$package"); fi
     done
     if (( ${#old[@]} )); then pacman -Rns --noconfirm -- "${old[@]}"; fi
 fi
-if [[ $desktop == sway || $desktop == openbox ]]; then
+if [[ -d /usr/share/novae/sessions/$desktop ]]; then
     cp -an "/usr/share/novae/sessions/$desktop/." "$skel/"
 fi
 /usr/lib/novae/theme-config.py "$skel" "$desktop" dark

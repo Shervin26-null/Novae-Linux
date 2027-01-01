@@ -1,6 +1,6 @@
 # Novae Sway • Super+Space launches apps, Super+Return opens a terminal.
 set $mod Mod4
-set $term kitty
+set $term nterm
 set $menu wofi --show drun --allow-images --style ~/.config/novae/wofi.css
 font pango:Noto Sans 10
 floating_modifier $mod normal

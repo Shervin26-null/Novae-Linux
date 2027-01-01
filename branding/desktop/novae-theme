@@ -19,7 +19,7 @@ case "${session,,}" in
 esac
 wallpaper="/usr/share/backgrounds/novae/novae-wallpaper-$mode.webp"
 /usr/lib/novae/theme-config.py "$config" "$desktop" "$mode"
-install -Dm0644 "/usr/share/kitty/themes/$theme.conf" "$config/kitty/current-theme.conf"
+/usr/bin/nterm-theme "$theme"
 case "$desktop" in
   gnome)
     scheme=default

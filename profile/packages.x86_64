@@ -29,7 +29,6 @@ bash-completion
 plasma-desktop
 plasma-workspace
 plasma-nm
-konsole
 dolphin
 ark
 kate
@@ -38,7 +37,8 @@ sddm-kcm
 qt6-virtualkeyboard
 qt6-imageformats
 qt6ct
-kitty
+nterm
+xdg-terminal-exec
 fastfetch
 polkit
 polkit-kde-agent

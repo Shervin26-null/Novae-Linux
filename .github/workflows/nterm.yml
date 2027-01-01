@@ -1,0 +1,36 @@
+name: Package nterm
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      artifact:
+        description: Verified nterm package for this run
+        value: ${{ jobs.package.outputs.artifact }}
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build native nterm and verify it on a virtual display
+        run: |
+          docker run --rm --pull always --shm-size=512m \
+            -v "$GITHUB_WORKSPACE:/work" -w /work \
+            archlinux:latest bash ./scripts/build-nterm.sh
+      - name: Save tested nterm package
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: nterm-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/nterm-package/
+          if-no-files-found: error
+          compression-level: 0

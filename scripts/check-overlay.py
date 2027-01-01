@@ -107,11 +107,11 @@ removed = set((installer/"live-packages").read_text().splitlines())
 check(not {"linux", "linux-headers"} & packages, "stock kernel in live package list")
 kept = {"linux-novae", "linux-novae-headers", "linux-novae-firmware", "mkinitcpio", "grub", "efibootmgr", "plymouth",
         "novae-branding", "novae-release", "novae-devtools", "novae-drivers", "novae-welcome", "flamewall", "networkmanager", "sudo", "lsb-release",
-        "hicolor-icon-theme", "sddm", "kitty", "fastfetch", "qt6ct"}
+        "hicolor-icon-theme", "sddm", "nterm", "xdg-terminal-exec", "fastfetch", "qt6ct"}
 check(kept <= packages - removed, f"missing installed packages: {kept - (packages - removed)}")
 check({"calamares", "novae-calamares", "mkinitcpio-archiso"} <= removed <= packages,
       "invalid live-only package list")
-plasma = {"plasma-desktop", "plasma-workspace", "plasma-nm", "systemsettings", "kinfocenter", "konsole", "dolphin", "ark", "kate", "sddm-kcm", "polkit-kde-agent", }
+plasma = {"plasma-desktop", "plasma-workspace", "plasma-nm", "systemsettings", "kinfocenter", "dolphin", "ark", "kate", "sddm-kcm", "polkit-kde-agent", }
 check(plasma <= packages, "the KDE live session must remain complete")
 check("sddm" in packages and "gdm" not in packages, "SDDM must remain the only display manager")
 policy = ET.parse("overlay/usr/share/polkit-1/actions/org.novae.installer.policy")
@@ -149,8 +149,8 @@ check(config(brand/"usr/share/novae/plasma-defaults/kdeglobals")["General"]["Col
 check(not any((brand/"etc/skel/.config"/name).exists() for name in ("kdeglobals", "plasmarc", "kwinrc")),
       "KDE-only defaults must not be copied to every desktop's skeleton")
 workflow = yaml.load(Path(".github/workflows/build-iso.yml").read_text(), Loader=yaml.BaseLoader)
-check({"kernel", "flamewall", "sessions"} <= set(workflow["jobs"]["build"]["needs"]),
-      "kernel, Flamewall and desktop checks must precede the ISO")
+check({"kernel", "flamewall", "sessions", "nterm"} <= set(workflow["jobs"]["build"]["needs"]),
+      "kernel, nterm, Flamewall and desktop checks must precede the ISO")
 firewall_download, = [s["with"] for s in workflow["jobs"]["build"]["steps"]
                       if "download-artifact" in s.get("uses", "")
                       and s["with"].get("path") == "work/flamewall-package"]
@@ -161,7 +161,7 @@ check(firewall_download.get("artifact-ids") == "${{ needs.flamewall.outputs.arti
 for standalone in ("drivers", "devtools"):
     app = yaml.load(Path(f".github/workflows/{standalone}.yml").read_text(), Loader=yaml.BaseLoader)
     check("work/kernel-build" not in str(app["jobs"]), f"{standalone} must not modify the kernel cache")
-for step in (s for job in workflow["jobs"].values() for s in job["steps"]):
+for step in (s for job in workflow["jobs"].values() for s in job.get("steps", [])):
     if "run" in step:
         subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
 print(f"Shared system {src}, target cleanup, workflow and {w}x{h} logo with 11 icon sizes passed.")

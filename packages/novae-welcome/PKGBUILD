@@ -1,7 +1,7 @@
 # Maintainer: Novae Linux
 pkgname=novae-welcome
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="Native desktop welcome and first-run guide for Novae Linux"
 arch=('x86_64')
 url="https://github.com/Shervin26-null/Novae-Linux"
@@ -17,7 +17,7 @@ sha256sums=(
     '01c28f1f5fa3058973d67a1705a787eb58d8196ea3ce3fde243726146aa8618e'
     'bae72d35d5642732264ae5616fe1b3e77950ade6d104a21f6acd10bc9fb4de99'
     '6747860a5b578fe039d07741ea374931e66a4daa307b22f35157c4fcedce3a1a'
-    '3dab31e36e33410da2a79f8f37ec2949a5332a7d7b475326538e783b57528c38'
+    'b01ca4ecaa41fcdf6f745ef5efda39a8ecd211ea0aafeda68af348e4d264d5a6'
     'a28e245685a3438c0869e63b0a269a2ca7546c4581d31a1a67b871b50ebfa78b'
     'd0a2cb80031b78744e040b74a98a1192f46a6fc8bcf537194b4d95a3f48bceeb'
     '3affa67629c5b801eb2f94b8889b13b1438112b83823d6df445247a2d51da0d9'

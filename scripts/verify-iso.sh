@@ -50,6 +50,9 @@ unsquashfs -cat "$image" "$modules/build/.config" | cmp - "$bundle/kernel.config
 unsquashfs -cat "$image" "$modules/build/include/config/kernel.release" | cmp - "$bundle/kernel.release"
 for path in "$modules/build/Module.symvers" usr/share/linux-novae/{config,firmware-packages} \
     etc/mkinitcpio.d/linux-novae.preset etc/novae-release etc/novae-lsb-release etc/xdg/kcm-about-distrorc \
+    usr/bin/nterm usr/bin/nterm-theme usr/lib/nterm/bin/nterm usr/share/applications/nterm.desktop \
+    usr/share/nterm/themes/{NovaeDark,NovaeLight}.conf etc/skel/.config/nterm/{nterm,current-theme}.conf \
+    etc/xdg/xdg-terminals.list usr/share/icons/hicolor/scalable/apps/nterm.svg \
     usr/bin/flamewall usr/bin/flamewall-manager usr/lib/flamewall/manage usr/lib/systemd/system/flamewall.service \
     usr/share/applications/flamewall-manager.desktop etc/flamewall/flamewall.conf \
     usr/lib/novae/theme-config.py usr/share/novae/sessions/{sway/sway/config,openbox/openbox/rc.xml} \

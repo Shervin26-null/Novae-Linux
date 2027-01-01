@@ -7,16 +7,19 @@ if ((EUID == 0)); then
     case $session in
         plasma) extra=(plasma-desktop plasma-workspace dolphin aurorae plasma-nm kwin breeze breeze-icons plasma-integration qt6-wayland spectacle kscreen) ;;
         gnome) extra=(gnome-shell gnome-shell-extensions gnome-session mutter-devkit nautilus gnome-control-center gnome-settings-daemon) ;;
-        cosmic) extra=(cosmic-session cosmic-theme-bundles cosmic-terminal cosmic-text-editor) ;;
-        xfce) extra=(tigervnc xfce4-session xfce4-settings xfwm4 xfce4-panel xfdesktop thunar xfce4-terminal) ;;
+        cosmic) extra=(cosmic-session cosmic-theme-bundles cosmic-text-editor) ;;
+        xfce) extra=(tigervnc xfce4-session xfce4-settings xfwm4 xfce4-panel xfdesktop thunar) ;;
         openbox) extra=(tigervnc openbox xwallpaper pcmanfm python-pyxdg tint2 dunst rofi picom) ;;
-        sway) extra=(waybar wofi swaybg swayidle swaylock foot mako thunar) ;;
+        sway) extra=(waybar wofi swaybg swayidle swaylock mako thunar) ;;
         *) exit 2 ;;
     esac
     pacman -Syu --noconfirm --needed --noprogressbar "${extra[@]}" python imagemagick \
-        dbus dbus-glib ttf-dejavu noto-fonts adwaita-icon-theme kitty qt6ct qt6-base qt6-svg \
+        dbus dbus-glib ttf-dejavu noto-fonts adwaita-icon-theme xdg-terminal-exec qt6ct qt6-base qt6-svg \
         qt6-imageformats gcc make pkgconf mesa vulkan-swrast xorg-server-xvfb xorg-xdpyinfo \
         xorg-xprop xorg-xrandr xorg-xwayland xorg-xwininfo xdotool scrot grim sway swaybg webp-pixbuf-loader polkit-gnome network-manager-applet
+    (cd work/nterm-package && sha256sum -c SHA256SUMS)
+    pacman -U --noconfirm work/nterm-package/nterm-*.pkg.tar.zst
+    install -Dm0644 branding/desktop/terminal/xdg-terminals.list /etc/xdg/xdg-terminals.list
     dbus-uuidgen --ensure
     mkdir -p /run/dbus
     dbus-daemon --system --fork
@@ -172,7 +175,7 @@ case $session in
         pkill -x wofi || true
         start thunar "$HOME"
         sleep 2
-        start foot
+        start nterm
         sleep 3
         capture files
         start wofi --show drun --allow-images --style "$HOME/.config/novae/wofi.css"

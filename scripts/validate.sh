@@ -8,16 +8,17 @@ fail() { echo "VALIDATION ERROR: $*" >&2; exit 1; }
 bash -n profile/profiledef.sh || fail "shell syntax: profile/profiledef.sh"
 while IFS= read -r -d '' script_file; do
     bash -n "$script_file" || fail "shell syntax: $script_file"
-done < <(find scripts branding/grub branding/desktop profile/airootfs packages kitty overlay kernel -type d \
+done < <(find scripts branding/grub branding/desktop profile/airootfs packages overlay kernel -type d \
     \( -name src -o -name pkg \) -prune -o -type f \
     \( -name '*.sh' -o -name 'PKGBUILD' -o -name '*.preset' -o -name 'novae-identity' \
-    -o -path '*/usr/bin/novae-*' -o -path 'kitty/novae-theme' -o -path '*/mkinitcpio.conf.d/*.conf' \
+    -o -path '*/usr/bin/novae-*' -o -path '*/mkinitcpio.conf.d/*.conf' \
     -o \( -path '*/lib/novae-installer/*' ! -name live-packages \) \) -print0)
 bash scripts/check-hooks.sh || fail "initramfs hook regression"
 python3 scripts/check-devtools.py || fail "DevTools checks"
 python3 scripts/check-drivers.py || fail "Drivers checks"
 python3 scripts/check-welcome.py || fail "Welcome checks"
 python3 scripts/check-flamewall.py || fail "Flamewall checks"
+python3 scripts/check-nterm.py || fail "nterm integration checks"
 python3 scripts/check-overlay.py || fail "overlay checks"
 python3 kernel/tests/test_kernel.py || fail "kernel integration tests"
 
@@ -292,7 +293,7 @@ do
 done
 
 if command -v makepkg >/dev/null 2>&1; then
-    for package in packages/flamewall packages/novae-branding packages/novae-release packages/novae-calamares packages/novae-devtools packages/novae-drivers packages/novae-welcome kernel/linux-novae kernel/linux-novae-firmware; do
+    for package in packages/nterm packages/flamewall packages/novae-branding packages/novae-release packages/novae-calamares packages/novae-devtools packages/novae-drivers packages/novae-welcome kernel/linux-novae kernel/linux-novae-firmware; do
         if [[ "$EUID" -eq 0 ]]; then
             id novae-builder >/dev/null 2>&1 || {
                 echo "ERROR: novae-builder user does not exist" >&2

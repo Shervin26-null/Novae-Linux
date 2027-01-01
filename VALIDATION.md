@@ -129,7 +129,7 @@ Run the workflow on GitHub. Inspect the resolved config, the module test and the
 
 Boot disposable BIOS and UEFI VMs. Disconnect networking and leave installation media attached until Calamares finishes. Verify that `novae` authenticates the installer and choose a different account and password for the installation. Include an encrypted installation test. Reboot without the ISO. Check that live autologin, the temporary account, installer actions, Archiso hooks and the live boot preset are gone.
 
-Follow the [running kernel checks](kernel/README.md#verify-a-running-installation). Confirm that GRUB selects `vmlinuz-linux-novae`, SDDM opens, Plasma uses NovaeDark, and KDE About, Kitty and Fastfetch display Novae branding. Repeat the checks after upgrading a snapshot, including the following ownership checks.
+Follow the [running kernel checks](kernel/README.md#verify-a-running-installation). Confirm that GRUB selects `vmlinuz-linux-novae`, SDDM opens, Plasma uses NovaeDark, and KDE About, nterm and Fastfetch display Novae branding. Repeat the checks after upgrading a snapshot, including the following ownership checks.
 
 ```bash
 cat /etc/os-release /etc/lsb-release

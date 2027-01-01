@@ -7,7 +7,7 @@
   </theme>
   <desktops><number>4</number><firstdesk>1</firstdesk><popupTime>650</popupTime></desktops>
   <keyboard>
-    <keybind key="W-Return"><action name="Execute"><command>kitty</command></action></keybind>
+    <keybind key="W-Return"><action name="Execute"><command>nterm</command></action></keybind>
     <keybind key="W-space"><action name="Execute"><command>rofi -show drun -theme ~/.config/novae/rofi.rasi</command></action></keybind>
     <keybind key="W-e"><action name="Execute"><command>pcmanfm</command></action></keybind>
     <keybind key="W-l"><action name="Execute"><command>i3lock -c 171721</command></action></keybind>

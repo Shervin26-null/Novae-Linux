@@ -10,7 +10,7 @@ export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 # Archiso and the build container share pacman's normal download cache.
 # Locally rebuilt packages can keep a filename across different commits.
 prune_iso_downloads() {
-    rm -f -- /var/cache/pacman/pkg/{novae-*,linux-novae-*,calamares-*,flamewall-*}.pkg.tar.* \
+    rm -f -- /var/cache/pacman/pkg/{novae-*,linux-novae-*,calamares-*,flamewall-*,nterm-*}.pkg.tar.* \
         /var/cache/pacman/pkg/*.part
 }
 prune_iso_downloads
@@ -19,6 +19,12 @@ pacman -Syu ccache --noconfirm --needed qt6-base hicolor-icon-theme archiso arch
 # Accept exactly the three verified packages from this run's kernel job.
 kernel_dir="$ROOT/work/kernel-packages"
 bash kernel/check-bundle.sh "$kernel_dir"
+
+nterm_dir="$ROOT/work/nterm-package"
+(cd "$nterm_dir" && sha256sum -c SHA256SUMS)
+nterm=("$nterm_dir"/nterm-*.pkg.tar.zst)
+[[ ${#nterm[@]} == 1 && -s ${nterm[0]} ]]
+[[ $(pacman -Qqp "${nterm[0]}") == nterm ]]
 
 fw_dir="$ROOT/work/flamewall-package"
 (cd "$fw_dir" && sha256sum -c SHA256SUMS)
@@ -128,7 +134,7 @@ mkdir -p "$ROOT/out"
 rm -rf -- "$PROFILE" "$WORK"
 bash scripts/stage-profile.sh "$PROFILE"
 mkdir -p "$PROFILE/novae-repo"
-cp "$kernel_dir"/*.pkg.tar.zst "${devtools[0]}" "${welcome[0]}" "${drivers[0]}" "${fw[0]}" "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst packages/novae-calamares/*.pkg.tar.zst "$PROFILE/novae-repo/"
+cp "$kernel_dir"/*.pkg.tar.zst "${devtools[0]}" "${welcome[0]}" "${drivers[0]}" "${fw[0]}" "${nterm[0]}" "$CALAMARES_PKG" packages/novae-branding/*.pkg.tar.zst packages/novae-release/*.pkg.tar.zst packages/novae-calamares/*.pkg.tar.zst "$PROFILE/novae-repo/"
 repo-add "$PROFILE/novae-repo/novae-local.db.tar.gz" "$PROFILE/novae-repo/"*.pkg.tar.zst
 cat >> "$PROFILE/pacman.conf" <<REPO
 

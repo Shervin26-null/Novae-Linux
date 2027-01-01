@@ -44,7 +44,7 @@ Novae Linux uses Arch Linux packages and pacman internally. It is an independent
 - Shared NovaeDark/NovaeLight GTK and Qt appearance, desktop-aware wallpaper setup, COSMIC mode/background integration, Xfce wallpaper settings, Openbox tint2/Rofi presets, and Sway configuration.
 - NovaeDark and NovaeLight theme source, including color schemes, Plasma desktop-theme assets, Aurorae window decorations, and Plasma Look-and-Feel metadata.
 - Custom GRUB theme, Plymouth theme, SDDM theme, wallpaper, logos, and application icon assets.
-- Kitty themes NovaeDark and NovaeLight, with a theme-switching helper.
+- nterm, the native Novae terminal built from Kitty with NovaeDark and NovaeLight.
 - Fastfetch Novae logo and system identity configuration.
 - A native Qt 6 welcome application with first-run onboarding, system overview, update discovery and help links.
 - A native Qt 6 developer tool installer with 155 packages and eight starter kits.
@@ -61,7 +61,7 @@ branding/                GRUB, SDDM, Plymouth, Calamares, multi-desktop themes, 
 branding/desktop/        GTK, GNOME Shell, COSMIC, Xfce, Openbox and Sway integration
 fastfetch/               Fastfetch configuration and Novae logo
 kernel/                  Linux source recipe, configuration, firmware and tests
-kitty/                   Kitty themes and theme switcher
+packages/nterm/          Terminal source patch, package recipe, launcher and themes
 packages/                Release, branding, Drivers, DevTools, Welcome and installer packages
 profile/                 Archiso boot profile and shared image setup
 overlay/                 Live session and Calamares target preparation
@@ -70,6 +70,16 @@ scripts/                 CI build, branding sync, GRUB patch, validation
 themes/NovaeDark/         Plasma, Aurorae, Look-and-Feel, color scheme
 themes/NovaeLight/        Plasma, Aurorae, Look-and-Feel, color scheme
 ```
+
+## nterm
+
+Search for **nterm** in the application launcher or run `nterm`. On Sway and Openbox, press **Super + Enter**. The live session and all six installation choices share the same terminal package.
+
+Edit `~/.config/nterm/nterm.conf` for personal settings. Leave `include current-theme.conf` in place to follow the desktop palette. Use `nterm-theme light` or `nterm-theme dark` to change only the terminal. Reload with **Ctrl + Shift + F5** or open a new window.
+
+On first launch with no nterm configuration, nterm imports regular files from an existing Kitty profile under the same XDG config root. The old files stay in place. A fresh profile starts with NovaeDark. Set `NTERM_CONFIG_DIRECTORY` for an isolated profile. nterm retains `xterm-kitty` for terminal compatibility.
+
+The [package recipe](packages/nterm/PKGBUILD) pins the [Kitty source release](https://github.com/kovidgoyal/kitty) by SHA-256. The **Package nterm** workflow builds the native binary, installs it in an Arch container, and tests both palettes on a virtual display.
 
 ## Live installer
 
@@ -209,7 +219,7 @@ Do not describe a release as production-ready until all of these are recorded as
 - ISO boots in a VM using UEFI and BIOS where supported.
 - Live KDE Plasma session starts and Novae branding is present.
 - Calamares completes an installation from the shared read-only filesystem without network access.
-- Installed system boots and retains NovaeDark, SDDM, GRUB, Plymouth, Kitty, Fastfetch, and wallpaper defaults.
+- Installed system boots and retains NovaeDark, SDDM, GRUB, Plymouth, nterm, Fastfetch, and wallpaper defaults.
 - Package upgrade testing confirms Novae-owned files remain managed by Novae packages and upstream upgrades do not silently erase branding.
 
 ## Contributing

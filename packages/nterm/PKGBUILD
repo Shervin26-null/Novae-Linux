@@ -1,0 +1,76 @@
+# Maintainer: Novae Linux
+# Native Kitty build based on the Arch packaging recipe. The desktop entry,
+# application identity and configuration belong to nterm. Preserve the upstream
+# terminfo and internal module names for escape sequences and shell integration.
+pkgname=nterm
+pkgver=0.51.1
+pkgrel=1
+pkgdesc='GPU-accelerated Novae terminal based on Kitty'
+arch=('x86_64')
+url='https://github.com/Shervin26-null/Novae-Linux'
+license=('GPL-3.0-only')
+depends=(cairo dbus fontconfig freetype2 harfbuzz hicolor-icon-theme kitty-terminfo
+         lcms2 libgl libpng librsync libx11 libxcursor libxi libxkbcommon
+         libxkbcommon-x11 openssl python wayland xxhash zlib)
+makedepends=(go libxinerama libxrandr shader-slang simde ttf-nerd-fonts-symbols-mono
+             wayland-protocols librsvg)
+checkdepends=(desktop-file-utils)
+options=('!lto' '!debug')
+source=("https://github.com/kovidgoyal/kitty/releases/download/v${pkgver}/kitty-${pkgver}.tar.xz"
+        nterm.patch nterm_config.py nterm.desktop nterm.svg nterm.conf NovaeDark.conf NovaeLight.conf)
+sha256sums=(
+    'd10050949feed8bfa584eb28c2a458996aa6e96d9c6b199f8f03980e37c42312'
+    '94065c3e83d7de8df820cc5f104d9e08489371824c47004416928b9ad7c40813'
+    '2930d1706333533b2132835315458a695356e148d298dff2f8dfe0170690c145'
+    '240ab577652b6ca4d16196f67d9d76a6a7ecbb76137b1ca9c3da0d0c2bee4398'
+    'f44bf733cd4d2fb6d645fc5609e157be9c657526fe598671c0f046a375b72417'
+    '220cb9e3c6bb7e381496cf90cf0e6f509c3c2fc2286266c052ca88c9b4694d42'
+    '9042b5f23ac03bf1044217314a9bee3141eeb46810fb0842a2bef19134cf4202'
+    '757ff8b8fc3cfe744885f52b243ab1fa2c3db1943524c99fe96c34d7e078ecb5'
+)
+
+prepare() {
+    cd "kitty-$pkgver"
+    patch -Np1 --fuzz=0 < "$srcdir/nterm.patch"
+    install -m0644 "$srcdir/nterm_config.py" kitty/nterm_config.py
+    for size in 128 256; do
+        rsvg-convert -w "$size" -h "$size" "$srcdir/nterm.svg" -o "logo/kitty-$size.png"
+    done
+    cp logo/kitty-256.png logo/kitty.png
+}
+
+build() {
+    cd "kitty-$pkgver"
+    export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+    export GOFLAGS="-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw"
+    python3 setup.py linux-package --update-check-interval=0
+}
+
+check() {
+    desktop-file-validate nterm.desktop
+    cd "kitty-$pkgver"
+    linux-package/bin/nterm --version | grep -q '^nterm '
+    XDG_CONFIG_HOME="$srcdir/config" linux-package/bin/nterm +runpy \
+        'from kitty.constants import appname, defconf; import os; assert appname == "nterm" and defconf == os.path.join(os.environ["XDG_CONFIG_HOME"], "nterm/nterm.conf")'
+}
+
+package() {
+    local private="$pkgdir/usr/lib/nterm" share="$pkgdir/usr/share"
+    # Keep the launcher and its matching kitten helper together. Resolve their
+    # paths via /proc/self/exe without taking over /usr/bin/kitty or kitten.
+    install -d "$private" "$pkgdir/usr/bin"
+    cp -a "kitty-$pkgver/linux-package/"{bin,lib} "$private/"
+    ln -s ../lib/nterm/bin/nterm "$pkgdir/usr/bin/nterm"
+    chmod 0755 "$private/lib/kitty/kitty/nterm_config.py"
+    ln -s ../lib/nterm/lib/kitty/kitty/nterm_config.py "$pkgdir/usr/bin/nterm-theme"
+    install -Dm0644 nterm.desktop "$share/applications/nterm.desktop"
+    install -d "$share/kglobalaccel"
+    ln -s ../applications/nterm.desktop "$share/kglobalaccel/nterm.desktop"
+    install -Dm0644 nterm.svg "$share/icons/hicolor/scalable/apps/nterm.svg"
+    install -Dm0644 "kitty-$pkgver/logo/kitty.png" "$share/icons/hicolor/256x256/apps/nterm.png"
+    install -Dm0644 "kitty-$pkgver/LICENSE" "$share/licenses/nterm/LICENSE"
+    install -Dm0644 nterm.conf "$share/nterm/nterm.conf"
+    install -Dm0644 -t "$share/nterm/themes" NovaeDark.conf NovaeLight.conf
+    install -Dm0644 nterm.conf "$pkgdir/etc/skel/.config/nterm/nterm.conf"
+    install -Dm0644 NovaeDark.conf "$pkgdir/etc/skel/.config/nterm/current-theme.conf"
+}

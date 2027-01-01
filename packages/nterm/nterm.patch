@@ -1,0 +1,295 @@
+--- a/setup.py
++++ b/setup.py
+@@ -1716,3 +1716,3 @@
+         )
+-    dest = kitty_exe = os.path.join(launcher_dir, 'kitty')
++    dest = kitty_exe = os.path.join(launcher_dir, appname)
+     link_targets.append(os.path.abspath(dest))
+@@ -1720,3 +1720,3 @@
+     cmd = env.cc + ldflags + objects + libs + pylib + ['-o', dest]
+-    args.compilation_database.add_command(desc, cmd, partial(newer, dest, *objects), key=LinkKey('kitty'))
++    args.compilation_database.add_command(desc, cmd, partial(newer, dest, *objects), key=LinkKey(appname))
+     if args.build_dsym and is_macos:
+@@ -1790,4 +1790,4 @@
+     base = Path(ddir)
+-    in_src_launcher = base / (f'{libdir_name}/kitty/kitty/launcher/kitty')
+-    launcher = base / 'bin/kitty'
++    in_src_launcher = base / (f'{libdir_name}/kitty/kitty/launcher/{appname}')
++    launcher = base / 'bin' / appname
+     skip_docs = False
+--- a/kitty/launcher/utils.h
++++ b/kitty/launcher/utils.h
+@@ -192,5 +192,6 @@
+     size_t len = strlen(q);
+-    memcpy(q + len, "/kitty", sizeof("/kitty"));
+-    len += sizeof("/kitty") - 1;
+-    memcpy(q + len, "/kitty.conf", sizeof("/kitty.conf"));
++    if (len + sizeof("/nterm/nterm.conf") > PATH_MAX) return false;
++    memcpy(q + len, "/nterm", sizeof("/nterm"));
++    len += sizeof("/nterm") - 1;
++    memcpy(q + len, "/nterm.conf", sizeof("/nterm.conf"));
+     if (access(q, F_OK) != 0) return false;
+@@ -209,3 +210,3 @@
+     }
+-    q = getenv("KITTY_CONFIG_DIRECTORY");
++    q = getenv("NTERM_CONFIG_DIRECTORY");
+     if (q && q[0]) {
+@@ -237,3 +238,3 @@
+     expand(q, buf2, sizeof(buf2));
+-    safe_snprintf(output, outputsz, "%s/kitty", buf2);
++    safe_snprintf(output, outputsz, "%s/nterm", buf2);
+     if (makedirs(output, 0755)) return true;
+--- a/kitty/launcher/main.c
++++ b/kitty/launcher/main.c
+@@ -428,5 +428,5 @@
+         if (isatty(STDOUT_FILENO)) {
+-            printf("\x1b[3mkitty\x1b[23m \x1b[32m%s\x1b[39m created by \x1b[1;34mKovid Goyal\x1b[22;39m\n", KITTY_VERSION);
++            printf("\x1b[3mnterm\x1b[23m \x1b[32m%s\x1b[39m (Novae Linux, based on kitty by \x1b[1;34mKovid Goyal\x1b[22;39m)\n", KITTY_VERSION);
+         } else {
+-            printf("kitty %s created by Kovid Goyal\n", KITTY_VERSION);
++            printf("nterm %s (Novae Linux, based on kitty by Kovid Goyal)\n", KITTY_VERSION);
+         }
+--- a/kitty/launcher/single-instance.c
++++ b/kitty/launcher/single-instance.c
+@@ -366,3 +366,3 @@
+         char addr[128];
+-        snprintf(addr, sizeof(addr), "kitty-os-window-close-notify-%d-%d", getpid(), geteuid());
++        snprintf(addr, sizeof(addr), "nterm-os-window-close-notify-%d-%d", getpid(), geteuid());
+         if (!bind_unix_socket(notify_socket, addr, &server_addr, &cleanup_entries.notify)) fail_on_errno("Failed to bind notification socket");
+@@ -422,4 +422,4 @@
+     char addr_buf[sizeof(server_addr.sun_path) - 1];
+-    if (opts->instance_group) snprintf(addr_buf, sizeof(addr_buf), "kitty-ipc-%d-%s", geteuid(), opts->instance_group);
+-    else snprintf(addr_buf, sizeof(addr_buf), "kitty-ipc-%d", geteuid());
++    if (opts->instance_group) snprintf(addr_buf, sizeof(addr_buf), "nterm-ipc-%d-%s", geteuid(), opts->instance_group);
++    else snprintf(addr_buf, sizeof(addr_buf), "nterm-ipc-%d", geteuid());
+
+--- a/kitty/launcher/cmdline.c
++++ b/kitty/launcher/cmdline.c
+@@ -94,3 +94,3 @@
+             default:
+-                if (ans.count == 1 && strcmp(s.buf, "kitty") == 0) continue;
++                if (ans.count == 1 && strcmp(s.buf, "nterm") == 0) continue;
+                 if (!add_to_argv(&ans, s.buf, q)) goto oom;
+--- a/kitty/constants.py
++++ b/kitty/constants.py
+@@ -22,3 +22,3 @@
+
+-appname: str = 'kitty'
++appname: str = 'nterm'
+ kitty_face = '🐱'
+@@ -95,3 +95,3 @@
+                 seen.add(candidate)
+-                if os.access(os.path.join(candidate, 'kitty'), os.X_OK):
++                if os.access(os.path.join(candidate, appname), os.X_OK):
+                     rpath = candidate
+@@ -99,4 +99,4 @@
+         else:
+-            raise RuntimeError('kitty binary not found')
+-    return os.path.join(rpath, 'kitty')
++            raise RuntimeError('nterm binary not found')
++    return os.path.join(rpath, appname)
+
+@@ -115,3 +115,3 @@
+
+-    ans = tempfile.mkdtemp(prefix='kitty-conf-')
++    ans = tempfile.mkdtemp(prefix='nterm-conf-')
+
+@@ -129,3 +129,3 @@
+ del _get_config_dir
+-defconf = os.path.join(config_dir, 'kitty.conf')
++defconf = os.path.join(config_dir, 'nterm.conf')
+ # When True, auxiliary files in config_dir that kitty loads implicitly, such as
+@@ -147,4 +147,4 @@
+ def cache_dir() -> str:
+-    if 'KITTY_CACHE_DIRECTORY' in os.environ:
+-        candidate = os.path.abspath(os.environ['KITTY_CACHE_DIRECTORY'])
++    if 'NTERM_CACHE_DIRECTORY' in os.environ:
++        candidate = os.path.abspath(os.environ['NTERM_CACHE_DIRECTORY'])
+     elif is_macos:
+@@ -160,4 +160,4 @@
+ def runtime_dir() -> str:
+-    if 'KITTY_RUNTIME_DIRECTORY' in os.environ:
+-        candidate = os.path.abspath(os.environ['KITTY_RUNTIME_DIRECTORY'])
++    if 'NTERM_RUNTIME_DIRECTORY' in os.environ:
++        candidate = os.path.abspath(os.environ['NTERM_RUNTIME_DIRECTORY'])
+     elif is_macos:
+--- a/kitty/cli.py
++++ b/kitty/cli.py
+@@ -253,3 +253,3 @@
+ def file(x: str) -> str:
+-    if x == 'kitty.conf':
++    if x == 'nterm.conf':
+         x = hyperlink_for_path(os.path.join(config_dir, x), x)
+@@ -329,3 +329,3 @@
+             rev = f' ({fast_data_types.KITTY_VCS_REV[:10]})'
+-    return '{} {}{} created by {}'.format(italic(appname), green(str_version + suffix), rev, title('Kovid Goyal'))
++    return '{} {}{} (Novae Linux, based on kitty by {})'.format(italic(appname), green(str_version + suffix), rev, title('Kovid Goyal'))
+
+@@ -721,2 +721,10 @@
+ def default_config_paths(conf_paths: Sequence[str]) -> tuple[str, ...]:
++    if not conf_paths and not os.path.exists(defconf):
++        from .constants import config_dir_is_temporary
++        if not config_dir_is_temporary:
++            from .nterm_config import seed
++            try:
++                seed(config_dir)
++            except OSError as err:
++                print(f'nterm: could not initialize {config_dir}: {err}', file=sys.stderr)
+     return tuple(resolve_config(SYSTEM_CONF, defconf, conf_paths))
+--- a/kitty/main.py
++++ b/kitty/main.py
+@@ -504,7 +504,7 @@
+
+-def prepend_if_not_present(path: str, paths_serialized: str) -> str:
+-    # prepend a path only if path/kitty is not already present, even as a symlink
+-    pq = os.path.join(path, 'kitty')
++def prepend_if_not_present(path: str, paths_serialized: str, name: str = appname) -> str:
++    # Check the actual binary, including symlinks.
++    pq = os.path.join(path, name)
+     for candidate in paths_serialized.split(os.pathsep):
+-        q = os.path.join(candidate, 'kitty')
++        q = os.path.join(candidate, name)
+         if safe_samefile(q, pq):
+@@ -522,6 +522,6 @@
+         modify_path = is_macos or getattr(sys, 'frozen', False) or krd.get('from_source')
+-        existing = shutil.which('kitty')
++        existing = shutil.which(appname)
+         if modify_path or not existing:
+             env_path = os.environ.get('PATH', '')
+-            correct_kitty = os.path.join(rpath, 'kitty')
++            correct_kitty = os.path.join(rpath, appname)
+             if not existing or not safe_samefile(existing, correct_kitty):
+@@ -536,3 +536,3 @@
+     env_path = os.environ.get('PATH', '')
+-    os.environ['PATH'] = prepend_if_not_present(os.path.dirname(correct_kitten), env_path)
++    os.environ['PATH'] = prepend_if_not_present(os.path.dirname(correct_kitten), env_path, 'kitten')
+
+@@ -578,3 +578,3 @@
+     ensure_kitten_in_path()
+-    kitty_path = shutil.which('kitty')
++    kitty_path = shutil.which(appname)
+     if kitty_path:
+--- a/kitty/boss.py
++++ b/kitty/boss.py
+@@ -2828,3 +2828,3 @@
+                 env['KITTEN_RUNNING_AS_UI'] = '1'
+-                env['KITTY_CONFIG_DIRECTORY'] = config_dir
++                env['NTERM_CONFIG_DIRECTORY'] = config_dir
+                 if w is not None:
+@@ -2982,3 +2982,3 @@
+         env['KITTEN_RUNNING_AS_UI'] = '1'
+-        env['KITTY_CONFIG_DIRECTORY'] = config_dir
++        env['NTERM_CONFIG_DIRECTORY'] = config_dir
+         return SpecialWindow(
+--- a/kitty/debug_config.py
++++ b/kitty/debug_config.py
+@@ -344,3 +344,3 @@
+     for k in (
+-        'PATH LANG KITTY_CONFIG_DIRECTORY KITTY_CACHE_DIRECTORY VISUAL EDITOR SHELL'
++        'PATH LANG NTERM_CONFIG_DIRECTORY NTERM_CACHE_DIRECTORY VISUAL EDITOR SHELL'
+         ' GLFW_IM_MODULE KITTY_WAYLAND_DETECT_MODIFIERS DISPLAY WAYLAND_DISPLAY USER XCURSOR_SIZE'
+--- a/kitty/entry_points.py
++++ b/kitty/entry_points.py
+@@ -22,4 +22,4 @@
+     if len(args) < 2:
+-        raise SystemExit('Usage: kitty +runpy "some python code"')
+-    sys.argv = ['kitty'] + args[2:]
++        raise SystemExit('Usage: nterm +runpy "some python code"')
++    sys.argv = ['nterm'] + args[2:]
+     exec(args[1])
+@@ -50,3 +50,3 @@
+     setattr(sys, 'cmdline_args_for_open', True)
+-    sys.argv = ['kitty'] + args[1:]
++    sys.argv = ['nterm'] + args[1:]
+     from kitty.main import main as kitty_main
+--- a/kitty/simple_cli_definitions.py
++++ b/kitty/simple_cli_definitions.py
+@@ -345,3 +345,3 @@
+ is set to either: :code:`yes`, :code:`socket` or :code:`socket-only`. This can
+-also be specified in :file:`kitty.conf`.
++also be specified in :file:`nterm.conf`.
+ """
+@@ -379,3 +379,3 @@
+
+-If the environment variable :envvar:`KITTY_CONFIG_DIRECTORY` is specified, that
++If the environment variable :envvar:`NTERM_CONFIG_DIRECTORY` is specified, that
+ directory is always used and the above searching does not happen.
+@@ -448,3 +448,3 @@
+ The special value :code:`none` means no session will be used, even if
+-the :opt:`startup_session` option has been specified in kitty.conf.
++the :opt:`startup_session` option has been specified in nterm.conf.
+ Note that using this option means the command line arguments to kitty specifying
+--- a/tools/utils/paths.go
++++ b/tools/utils/paths.go
+@@ -74 +74 @@
+-				if exe, err := p.Exe(); err == nil && filepath.IsAbs(exe) && filepath.Base(exe) == "kitty" {
++				if exe, err := p.Exe(); err == nil && filepath.IsAbs(exe) && filepath.Base(exe) == "nterm" {
+@@ -81 +81 @@
+-		ans := filepath.Join(filepath.Dir(exe), "kitty")
++		ans := filepath.Join(filepath.Dir(exe), "nterm")
+@@ -90 +90 @@
+-	if kcd := os.Getenv("KITTY_CONFIG_DIRECTORY"); kcd != "" {
++	if kcd := os.Getenv("NTERM_CONFIG_DIRECTORY"); kcd != "" {
+@@ -116 +116 @@
+-			q := filepath.Join(loc, "kitty")
++			q := filepath.Join(loc, "nterm")
+@@ -129 +129 @@
+-	config_dir = filepath.Join(Expanduser(config_dir), "kitty")
++	config_dir = filepath.Join(Expanduser(config_dir), "nterm")
+@@ -134 +134 @@
+-	return ConfigDirForName("kitty.conf")
++	return ConfigDirForName("nterm.conf")
+@@ -139 +139 @@
+-	if edir := os.Getenv("KITTY_CACHE_DIRECTORY"); edir != "" {
++	if edir := os.Getenv("NTERM_CACHE_DIRECTORY"); edir != "" {
+@@ -148 +148 @@
+-		candidate = filepath.Join(Expanduser(candidate), "kitty")
++		candidate = filepath.Join(Expanduser(candidate), "nterm")
+@@ -194 +194 @@
+-	if q := os.Getenv("KITTY_RUNTIME_DIRECTORY"); q != "" {
++	if q := os.Getenv("NTERM_RUNTIME_DIRECTORY"); q != "" {
+--- a/tools/config/api.go
++++ b/tools/config/api.go
+@@ -298 +298 @@
+-	const SYSTEM_CONF = "/etc/xdg/kitty"
++	const SYSTEM_CONF = "/etc/xdg/nterm"
+@@ -490 +490 @@
+-		kitty_conf_path = filepath.Join(utils.ConfigDir(), "kitty.conf")
++		kitty_conf_path = filepath.Join(utils.ConfigDir(), "nterm.conf")
+--- a/kittens/choose_fonts/main.go
++++ b/kittens/choose_fonts/main.go
+@@ -101 +101 @@
+-		Default: "kitty.conf",
++		Default: "nterm.conf",
+@@ -104,3 +104,3 @@
+-file, kitty.conf is edited. This is most useful if you add include
+-fonts.conf to your kitty.conf and then have the kitten operate only on
+-fonts.conf, allowing kitty.conf to remain unchanged.`,
++file, nterm.conf is edited. This is most useful if you add include
++fonts.conf to your nterm.conf and then have the kitten operate only on
++fonts.conf, allowing nterm.conf to remain unchanged.`,
+--- a/kittens/themes/main.py
++++ b/kittens/themes/main.py
+@@ -88,3 +88,3 @@
+ kitty instances. Note that if you have config autoreload enabled
+-in kitty.conf (it is enabled by default) then :code:`parent`
++in nterm.conf (it is enabled by default) then :code:`parent`
+ is the same as :code:`all`, since all kitty instances will detect the config
+@@ -97,3 +97,3 @@
+ When running non-interactively, dump the specified theme to STDOUT
+-instead of changing kitty.conf.
++instead of changing nterm.conf.
+
+@@ -101,8 +101,8 @@
+ --config-file-name
+-default=kitty.conf
++default=nterm.conf
+ The name or path to the config file to edit. Relative paths are interpreted
+ with respect to the kitty config directory. By default the kitty config file,
+-kitty.conf is edited. This is most useful if you add :code:`include themes.conf`
+-to your kitty.conf and then have the kitten operate only on :file:`themes.conf`,
+-allowing :code:`kitty.conf` to remain unchanged.
++nterm.conf is edited. This is most useful if you add :code:`include themes.conf`
++to your nterm.conf and then have the kitten operate only on :file:`themes.conf`,
++allowing :code:`nterm.conf` to remain unchanged.
+ """.format

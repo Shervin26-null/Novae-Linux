@@ -1,4 +1,6 @@
 [General]
+TerminalApplication=nterm
+TerminalService=nterm.desktop
 ColorScheme=NovaeDark
 [KDE]
 LookAndFeelPackage=org.novae.novaedark
