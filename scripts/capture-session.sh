@@ -24,6 +24,15 @@ if ((EUID == 0)); then
     # non-systemd session backend instead of requesting a nonexistent seat.
     rmdir /run/systemd/seats 2>/dev/null || true
     useradd -m novae
+    if [[ -e /dev/dri/renderD128 ]]; then
+        render_gid=$(stat -c '%g' /dev/dri/renderD128)
+        render_group=$(getent group "$render_gid" | cut -d: -f1)
+        if [[ -z $render_group ]]; then
+            groupadd -g "$render_gid" host-render
+            render_group=host-render
+        fi
+        usermod -aG "$render_group" novae
+    fi
     sed -i 's/^#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
     locale-gen
     chown novae:novae /frames

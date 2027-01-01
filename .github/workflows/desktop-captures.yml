@@ -23,10 +23,19 @@ jobs:
       - name: Run desktop and capture the virtual display
         run: |
           mkdir -p frames
-          docker run --rm --shm-size=1g -v "$GITHUB_WORKSPACE:/src:ro" \
+          if [[ "${{ matrix.session }}" == plasma ]]; then
+            ls -la /dev/dri/ || true
+            if ! compgen -G '/dev/dri/renderD*' >/dev/null; then
+              echo "::error::No DRM render device available for KWin."
+              exit 1
+            fi
+          fi
+          docker_args=()
+          if [[ -d /dev/dri ]]; then docker_args+=(--device /dev/dri); fi
+          docker run --rm --shm-size=1g "${docker_args[@]}" \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
             -v "$GITHUB_WORKSPACE/frames:/frames" -w /src \
             archlinux:latest bash scripts/capture-session.sh "${{ matrix.session }}"
-          # An empty compositor frame is never a successful capture.
           test -s frames/desktop.png
           test "$(stat -c %s frames/desktop.png)" -gt 80000
           if grep -Eq "error loading system (dark|light) theme|Error loading (dark|light) theme:" frames/cosmic-*.log 2>/dev/null; then exit 1; fi
