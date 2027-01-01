@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 trap 'echo "Flamewall package failed on line $LINENO" >&2' ERR
 cd "$(dirname "$0")/.."
-pacman -Syu --noconfirm --needed base-devel diffutils python iptables systemd qt6-base qt6-svg \
+pacman -Syu --noconfirm --needed base-devel gcc-libs diffutils python iptables systemd qt6-base qt6-svg \
     polkit hicolor-icon-theme ttf-dejavu desktop-file-utils
 id novae-builder >/dev/null 2>&1 || useradd -m novae-builder
 stage=$(mktemp -d)

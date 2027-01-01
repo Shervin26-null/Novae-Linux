@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 pacman -Syu --noconfirm --needed sway swaybg openbox rofi python python-yaml ttf-dejavu \
     xorg-server-xvfb xorg-xdpyinfo cosmic-theme-bundles
 useradd -m novae-test
+# The packaged sway carries cap_sys_nice. Headless checks need no capabilities.
+install -m755 /usr/bin/sway /usr/local/bin/sway-headless
 install -d /usr/share/novae
 cp -a branding/desktop/styles /usr/share/novae/
 runuser -u novae-test -- bash <<'TEST'
@@ -21,7 +23,7 @@ for desktop in openbox sway cosmic; do
 done
 grep -qx true "$HOME/cosmic/cosmic/com.system76.CosmicTheme.Mode/v1/is_dark"
 export XDG_CONFIG_HOME="$HOME/sway"
-sway --validate --config "$XDG_CONFIG_HOME/sway/config"
+sway-headless --validate --config "$XDG_CONFIG_HOME/sway/config"
 export XDG_CONFIG_HOME="$HOME/openbox" DISPLAY=:92
 Xvfb "$DISPLAY" -screen 0 1280x720x24 -nolisten tcp & server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT

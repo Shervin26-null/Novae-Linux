@@ -1,0 +1,34 @@
+name: Capture Novae desktops
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/desktop-captures.yml
+      - scripts/capture-session.sh
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        session: [openbox, sway, xfce, plasma, gnome, cosmic]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run desktop and capture the virtual display
+        run: |
+          mkdir -p frames
+          docker run --rm --shm-size=1g -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$GITHUB_WORKSPACE/frames:/frames" -w /src \
+            archlinux:latest bash scripts/capture-session.sh "${{ matrix.session }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: desktop-${{ matrix.session }}
+          path: frames/
+          retention-days: 7
+          if-no-files-found: warn

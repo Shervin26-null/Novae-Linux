@@ -5,6 +5,11 @@
     "sha256": "7e61fe8c0e15070e1ca6205c0e8fdee1adab261024c458cbbb209aa314a7e7c7"
   },
   {
+    "path": ".github/workflows/desktop-captures.yml",
+    "size": 987,
+    "sha256": "882c41902fb287302344551a9a2569569c6e9bd5efec7fee5795f4f9039c6872"
+  },
+  {
     "path": ".github/workflows/devtools.yml",
     "size": 1553,
     "sha256": "d9751b4d2aeee3dfe439009e9ee3d6a38d13c6f74cf03af71a8d59043df339a6"
@@ -2036,13 +2041,18 @@
   },
   {
     "path": "scripts/build-flamewall.sh",
-    "size": 1733,
-    "sha256": "08654549f148308006e609673074c6b730a8a04870cfe867833e779b43f79bc3"
+    "size": 1742,
+    "sha256": "c1aa17b7a8fc051148540d8537f3c28ae7767f99f586b7fd5788c66ba0097ee7"
   },
   {
     "path": "scripts/build-welcome.sh",
     "size": 1751,
     "sha256": "cfc6af25055bfac6aa3544b6e2411a2dee327ae3be6fe3bf1653a733dcaad082"
+  },
+  {
+    "path": "scripts/capture-session.sh",
+    "size": 6827,
+    "sha256": "2b33f0e7f0c0525306681fa3f5fae41870bc8384260a2f7c586dec26dcbd3c79"
   },
   {
     "path": "scripts/check-desktops.py",
@@ -2076,8 +2086,8 @@
   },
   {
     "path": "scripts/check-sessions.sh",
-    "size": 1504,
-    "sha256": "08bf8ce0c72281efb77d30c751c5c84166ced763b6123117f56a3b065426e5b6"
+    "size": 1650,
+    "sha256": "9015eb7b727407f5ec3446204c88bb5b0a166314c68179e5cd5483a3f7c79d53"
   },
   {
     "path": "scripts/check-welcome.py",
