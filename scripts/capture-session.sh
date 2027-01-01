@@ -198,8 +198,7 @@ case $session in
             local png="/frames/$1.png"
             WAYLAND_DISPLAY="$parent" grim "$png"
             if [[ $(stat -c %s "$png") -lt 80000 ]]; then
-                mv "$png" "/frames/host-$1.png"
-                timeout 12 spectacle -b -n -f -o "$png" || true
+                echo "WARNING: Host-side screenshot is unexpectedly small: $png" >&2
             fi
         }
         capture panel
