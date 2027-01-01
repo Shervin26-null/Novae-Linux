@@ -28,6 +28,25 @@ for key, item in profiles.items():
     check(item.get('screenshot') == '/usr/share/backgrounds/novae/novae-wallpaper.webp',
           f'{key} profile references an unshipped screenshot')
 
+for key, required in {
+    'kde': {'discover', 'plasma-workspace'},
+    'xfce': {'xfwm4', 'xfce4-panel', 'xfdesktop'},
+    'cosmic': {'cosmic-theme-bundles', 'cosmic-bg'},
+    'sway': {'swaybg', 'waybar', 'wofi', 'mako', 'polkit-gnome', 'swaylock'},
+    'openbox': {'python-pyxdg', 'xwallpaper', 'dunst', 'tint2', 'polkit-gnome', 'rofi'},
+}.items():
+    check(required <= set(profiles[key]['packages']), f'incomplete {key} package list')
+for path in (root / 'branding/desktop/sessions/openbox/openbox').glob('*.xml'):
+    ET.parse(path)
+for part in ('sessions', 'styles', 'qt6ct'):
+    src = root / 'branding/desktop' / part
+    dest = root / 'packages/novae-branding/payload/usr/share/novae' / part
+    for path in src.rglob('*'):
+        if path.is_file():
+            check((dest / path.relative_to(src)).read_bytes() == path.read_bytes(), str(path))
+check((root / 'branding/desktop/theme-config.py').read_bytes() ==
+      (root / 'packages/novae-branding/payload/usr/lib/novae/theme-config.py').read_bytes(),
+      'stale theme generator')
 cosmic = set(profiles['cosmic']['packages'])
 check({'cosmic-session', 'cosmic-terminal', 'cosmic-text-editor', 'cosmic-store'} <= cosmic,
       'COSMIC package names')

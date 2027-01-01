@@ -14,6 +14,19 @@ env:
   RELEASE_TAG: v0.1.${{ github.run_number }}
 
 jobs:
+  sessions:
+    name: Validate Openbox, Sway and COSMIC configurations
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          docker run --rm --pull always -v "$GITHUB_WORKSPACE:/work:ro" -w /work \
+            archlinux:latest bash ./scripts/check-sessions.sh
+
   kernel:
     name: Build and verify Novae kernel packages
     runs-on: ubuntu-latest
