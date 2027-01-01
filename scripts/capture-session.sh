@@ -172,7 +172,7 @@ case $session in
         # KWin's X11 output requires DRI3. Use a Wayland host which accepts
         # shared-memory buffers on runners without a GPU.
         unset DISPLAY QT_QPA_PLATFORMTHEME
-        export KWIN_COMPOSE=Q QT_QPA_PLATFORM=wayland
+        export QT_QPA_PLATFORM=wayland
         export KWIN_RENDER_NODES=/dev/null KWIN_DISABLE_VULKAN=1
         start kwin_wayland --wayland-display "$parent" --socket wayland-kde --width 1600 --height 900
         compositor=$!
