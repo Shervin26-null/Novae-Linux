@@ -1,12 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="64" viewBox="0 0 256 64">
-  <!-- Continuous titlebar tile: no rounded edges or repeated borders. -->
-  <g id="decoration-top"><rect width="256" height="42" fill="#321b45"/></g>
-  <g id="decoration-left"><rect width="6" height="64" fill="#24152f"/></g>
-  <g id="decoration-right"><rect x="250" width="6" height="64" fill="#24152f"/></g>
-  <g id="decoration-bottom"><rect y="58" width="256" height="6" fill="#24152f"/></g>
-  <g id="decoration-topleft"><path d="M0 8V0H8" fill="none" stroke="#65427d" stroke-width="2"/></g>
-  <g id="decoration-topright"><path d="M248 0H256V8" fill="none" stroke="#65427d" stroke-width="2"/></g>
-  <g id="decoration-bottomleft"><rect y="56" width="8" height="8" fill="#24152f"/></g>
-  <g id="decoration-bottomright"><rect x="248" y="56" width="8" height="8" fill="#24152f"/></g>
-  <g id="decoration-center"><rect x="8" y="42" width="240" height="16" fill="#24152f"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="64" viewBox="0 0 192 64">
+  <defs>
+    <linearGradient id="focus" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0.35" stop-color="#c4a4ff"/>
+      <stop offset="1" stop-color="#24152f"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 0)">
+    <g id="decoration-top">
+      <rect x="16" width="64" height="39" fill="#11111a"/>
+      <rect x="16" width="64" height="4" fill="#444444"/>
+      <rect x="16" width="64" height="3" fill="#c4a4ff"/>
+    </g>
+    <g id="decoration-topleft">
+      <path d="M0 15A15 15 0 0 1 15 0H16V39H0Z" fill="url(#focus)"/>
+      <path d="M3 15A12 12 0 0 1 15 3H16V39H3Z" fill="#444444"/>
+      <path d="M4 15A11 11 0 0 1 15 4H16V39H4Z" fill="#11111a"/>
+    </g>
+    <g id="decoration-topright" transform="translate(96 0) scale(-1 1)">
+      <path d="M0 15A15 15 0 0 1 15 0H16V39H0Z" fill="url(#focus)"/>
+      <path d="M3 15A12 12 0 0 1 15 3H16V39H3Z" fill="#444444"/>
+      <path d="M4 15A11 11 0 0 1 15 4H16V39H4Z" fill="#11111a"/>
+    </g>
+    <rect id="decoration-left" x="0" y="39" width="16" height="19" fill="#24152f"/>
+    <rect id="decoration-right" x="80" y="39" width="16" height="19" fill="#24152f"/>
+    <rect id="decoration-center" x="16" y="39" width="64" height="19" fill="#11111a"/>
+    <rect id="decoration-bottomleft" x="0" y="58" width="16" height="6" fill="#24152f"/>
+    <rect id="decoration-bottom" x="16" y="58" width="64" height="6" fill="#24152f"/>
+    <rect id="decoration-bottomright" x="80" y="58" width="16" height="6" fill="#24152f"/>
+  </g>
+  <g transform="translate(96 0)">
+    <g id="decoration-inactive-top">
+      <rect x="16" width="64" height="39" fill="#11111a"/>
+      <rect x="16" width="64" height="4" fill="#444444"/>
+      <rect x="16" width="64" height="3" fill="#24152f"/>
+    </g>
+    <g id="decoration-inactive-topleft">
+      <path d="M0 15A15 15 0 0 1 15 0H16V39H0Z" fill="#24152f"/>
+      <path d="M3 15A12 12 0 0 1 15 3H16V39H3Z" fill="#444444"/>
+      <path d="M4 15A11 11 0 0 1 15 4H16V39H4Z" fill="#11111a"/>
+    </g>
+    <g id="decoration-inactive-topright" transform="translate(96 0) scale(-1 1)">
+      <path d="M0 15A15 15 0 0 1 15 0H16V39H0Z" fill="#24152f"/>
+      <path d="M3 15A12 12 0 0 1 15 3H16V39H3Z" fill="#444444"/>
+      <path d="M4 15A11 11 0 0 1 15 4H16V39H4Z" fill="#11111a"/>
+    </g>
+    <rect id="decoration-inactive-left" x="0" y="39" width="16" height="19" fill="#24152f"/>
+    <rect id="decoration-inactive-right" x="80" y="39" width="16" height="19" fill="#24152f"/>
+    <rect id="decoration-inactive-center" x="16" y="39" width="64" height="19" fill="#11111a"/>
+    <rect id="decoration-inactive-bottomleft" x="0" y="58" width="16" height="6" fill="#24152f"/>
+    <rect id="decoration-inactive-bottom" x="16" y="58" width="64" height="6" fill="#24152f"/>
+    <rect id="decoration-inactive-bottomright" x="80" y="58" width="16" height="6" fill="#24152f"/>
+  </g>
 </svg>

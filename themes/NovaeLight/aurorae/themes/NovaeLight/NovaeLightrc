@@ -2,6 +2,23 @@
 TitleAlignment=Center
 TitleVerticalAlignment=Center
 Animation=100
-ActiveTextColor=39,25,54,255
-InactiveTextColor=105,92,122,255
+ActiveTextColor=32,26,53,255
+InactiveTextColor=92,87,109,255
 UseTextShadow=false
+
+[Layout]
+TitleHeight=32
+TitleEdgeTop=5
+TitleEdgeBottom=2
+TitleEdgeLeft=11
+TitleEdgeRight=11
+TitleEdgeTopMaximized=2
+TitleEdgeBottomMaximized=2
+TitleEdgeLeftMaximized=0
+TitleEdgeRightMaximized=0
+# Balance the default right button group (3 x 32 + 2 x 8) and allow 8 px for text.
+TitleBorderLeft=120
+TitleBorderRight=8
+ButtonWidth=32
+ButtonHeight=32
+ButtonSpacing=8
