@@ -71,7 +71,7 @@ if [[ $session == openbox || $session == xfce || $session == plasma ]]; then
     # Keep one virtual 16:9 connector. Xvfb 26 can advertise a 1280x1024
     # CRTC for a 1600x900 framebuffer. Disable all remote display listeners.
     export DISPLAY=:90 XDG_SESSION_TYPE=x11
-    start Xvnc "$DISPLAY" -geometry 1600x900 -depth 24 -rfbport -1 -localhost -nolisten tcp -noreset
+    start Xvnc "$DISPLAY" -geometry 1600x900 -depth 24 -rfbport -1 -rfbunixpath "$XDG_RUNTIME_DIR/display.vnc" -localhost -nolisten tcp -noreset
     for n in {1..60}; do xdpyinfo >/dev/null 2>&1 && break; sleep .1; done
     xdpyinfo >/dev/null || { cat /frames/Xvnc.log; exit 1; }
     xrandr --query
