@@ -8,7 +8,7 @@
 
 A multi-desktop Arch-based distribution with a KDE Plasma live ISO, downloadable desktop choices, custom Novae branding, and a Calamares installer.
 
-[Build workflow](.github/workflows/build-iso.yml) · [Welcome](#novae-welcome) · [Drivers](#novae-drivers) · [DevTools](#novae-devtools) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
+[Build workflow](.github/workflows/build-iso.yml) · [Welcome](#novae-welcome) · [Flamewall](#flamewall) · [Drivers](#novae-drivers) · [DevTools](#novae-devtools) · [Novae kernel](kernel/README.md) · [Validation](scripts/validate.sh) · [Agent instructions](AGENTS.md)
 
 </div>
 
@@ -73,7 +73,7 @@ themes/NovaeLight/        Plasma, Aurorae, Look-and-Feel, color scheme
 
 ## Live installer
 
-The ISO boots into KDE Plasma only. Boot the ISO and choose **Install Novae Linux** in the application launcher. In Calamares, select one desktop: KDE Plasma, GNOME, COSMIC, Xfce, Openbox, or Sway. The installer removes the live Plasma session from the target copy, synchronizes the target package set, refreshes the target package database, and downloads the selected desktop and its dependencies. The other desktop environments are not embedded in the ISO. An internet connection is required for this desktop installation step. SDDM remains the login manager for every choice. For the package sets and desktop-specific behavior, see [Desktop installation and theming](docs/desktop-support.md). The live desktop signs in automatically. Use the same credentials for the lock screen and the installer authorization prompt.
+The ISO boots into KDE Plasma only. Boot the ISO and choose **Install Novae Linux** in the application launcher. In Calamares, select one desktop: KDE Plasma, GNOME, COSMIC, Xfce, Openbox, or Sway. The installer refreshes the target package database, installs updates and downloads missing packages. Choosing Plasma reuses the live packages. Other choices remove the live Plasma session after the replacement has installed. The other desktop environments are not embedded in the ISO. An internet connection is required for this desktop installation step. SDDM remains the login manager for every choice. For the package sets and desktop-specific behavior, see [Desktop installation and theming](docs/desktop-support.md). The live desktop signs in automatically. Use the same credentials for the lock screen and the installer authorization prompt.
 
 | Live username | Live password |
 |---|---|
@@ -92,6 +92,24 @@ The build also creates and tests the standalone Novae Welcome package alongside 
 Novae Welcome is the first-run guide for every supported Novae desktop. It selects the appropriate native settings application for the active session and follows the project’s NovaeDark/NovaeLight purple-accented visual language and provides four focused areas: an overview with useful starting actions, a live system summary, a read-only package update check, and links to documentation and community resources. The application opens automatically once for each user on their first login; it remains available from the application launcher as **Novae Welcome** or with `novae-welcome`.
 
 The update check runs `pacman -Qu` only. It never installs or upgrades packages. Use the software center available in the selected desktop to review and apply updates. The application links to the active desktop settings application, a detected software center and Novae DevTools when those applications are installed.
+
+| NovaeDark · Overview | NovaeLight · Help |
+|---|---|
+| ![Welcome overview](docs/welcome-dark.png) | ![Help and community](docs/welcome-light.png) |
+
+## Flamewall
+
+Open **Flamewall Manager** from the app menu or **Welcome → System**. Select **Check status** to authenticate. Review rules by number, add incoming or outgoing TCP and UDP rules, restrict the remote address, or enable and disable protection. Removing a numbered rule affects that entry alone. IPv4 and IPv6 may have separate entries.
+
+The package ships with protection disabled. Allow the port you use for remote access before enabling protection. The installed system starts the service at boot and respects your saved choice. Live session changes disappear after reboot.
+
+```sh
+flamewall --help
+sudo flamewall status numbered
+sudo flamewall --dry-run allow 443/tcp
+```
+
+The CLI adapts [UFW](https://launchpad.net/ufw) 0.36.2 under GPL-3.0-only. The package uses `/etc/flamewall`, `/etc/default/flamewall`, `/usr/lib/flamewall`, and `flamewall.service`. It conflicts with UFW because they manage the same netfilter chains. Existing UFW rules are not imported.
 
 ## Novae Drivers
 

@@ -22,7 +22,11 @@ for f in /etc/mkinitcpio.conf.d/archiso.conf /etc/systemd/system/novae-live-user
          /usr/share/applications/novae-installer.desktop /etc/sudoers.d/99-novae-live; do
     [[ ! -e $f ]] || fail "Live-only file remains on disk: $f"
 done
-pacman -Q novae-branding novae-release novae-devtools novae-welcome novae-drivers >/dev/null
+# The service honors ENABLED=no until the user actually turns on the firewall.
+systemctl enable flamewall.service
+test -x /usr/bin/flamewall-manager
+test -x /usr/lib/flamewall/manage
+pacman -Q flamewall novae-branding novae-release novae-devtools novae-welcome novae-drivers >/dev/null
 test -x /usr/bin/novae-drivers
 test -x /usr/lib/novae-drivers/install
 test -x /usr/bin/novae-devtools

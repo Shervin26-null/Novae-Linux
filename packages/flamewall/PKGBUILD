@@ -1,0 +1,54 @@
+# Maintainer: Novae Linux
+pkgname=flamewall
+pkgver=0.36.2
+pkgrel=1
+pkgdesc="Flamewall CLI based on UFW and the native Qt 6 Flamewall Manager"
+arch=('x86_64')
+url="https://github.com/Shervin26-null/Novae-Linux"
+license=('GPL-3.0-only')
+depends=('python' 'iptables' 'systemd' 'qt6-base' 'qt6-svg' 'glibc' 'gcc-libs' 'polkit' 'hicolor-icon-theme')
+makedepends=('gcc' 'make' 'pkgconf')
+checkdepends=('desktop-file-utils')
+# Both manage the same low-level netfilter chains.
+conflicts=('ufw')
+options=('!debug')
+backup=('etc/default/flamewall' 'etc/flamewall/flamewall.conf' 'etc/flamewall/sysctl.conf'
+        'etc/flamewall/before.init' 'etc/flamewall/after.init'
+        'etc/flamewall/before.rules' 'etc/flamewall/after.rules' 'etc/flamewall/user.rules'
+        'etc/flamewall/before6.rules' 'etc/flamewall/after6.rules' 'etc/flamewall/user6.rules')
+source=("https://deb.debian.org/debian/pool/main/u/ufw/ufw_${pkgver}.orig.tar.gz"
+        Makefile build-cli.py main.cpp manage.py tests.py flamewall.service
+        flamewall-manager.desktop flamewall-manager.svg org.novae.flamewall.policy)
+sha256sums=(
+    '2a57a99eecef6b44db3537ed2520b30bae3759f8465456e22e404cd643838bf5'
+    '77a7152ea8a77b4b86b76bc3dc6e2fcc50510487c26930cb2b0f36fab5d72eac'
+    '2ded853afaee68b0d5a30d09d1ed2715bf3eab364d4489b3ed981985004fbb31'
+    '39cb2ed3f54dab9e0db9d018342c46db53df06c430c3e9501a820a5a01206d2a'
+    '6e0a16410cc20d00fa40b5c1828dd9bfb85fef6426ef124754608ac83781be2f'
+    'eec40f8383de000c87167ddfe73baf6db8cfe0b61d83dafe423dc0bd9965d8c0'
+    '725200d4c70205bc49f3e5354ce77fb316fe37b04a4b01263915264dfd0e52be'
+    '27a34a17262169c2b29add0c0d1fb3909715718859aff924dd85690d8d958aaa'
+    'ecea5539bac00c2be0740d6e24493b5b7becdb42d171bd137a6000a72d220978'
+    '2e60970fb243f7f0a6e847a86ddc0e90e842d8f1ecd18a88913898c7f1f545f8'
+)
+
+build() {
+    python3 build-cli.py "ufw-$pkgver" stage
+    make
+}
+
+check() {
+    stage/usr/bin/flamewall --version
+    stage/usr/bin/flamewall --help
+    make check
+}
+
+package() {
+    cp -a stage/. "$pkgdir/"
+    install -Dm755 flamewall-manager "$pkgdir/usr/bin/flamewall-manager"
+    install -Dm755 manage.py "$pkgdir/usr/lib/flamewall/manage"
+    install -Dm644 flamewall.service "$pkgdir/usr/lib/systemd/system/flamewall.service"
+    install -Dm644 org.novae.flamewall.policy "$pkgdir/usr/share/polkit-1/actions/org.novae.flamewall.policy"
+    install -Dm644 flamewall-manager.desktop "$pkgdir/usr/share/applications/flamewall-manager.desktop"
+    install -Dm644 flamewall-manager.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/flamewall-manager.svg"
+}

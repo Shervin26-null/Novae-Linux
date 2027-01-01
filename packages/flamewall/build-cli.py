@@ -29,6 +29,8 @@ def install(src, dest, mode=0o644):
             text = text.replace('import flamewall.frontend', '''# Novae Linux changes the CLI and data paths. See /usr/share/licenses/flamewall.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "../lib/flamewall"))
 import flamewall.frontend''')
+        # Upstream 0.36.2 predates Python's stricter regex escape warnings.
+        text = re.sub(r"(re\.(?:match|split)\()'(?=[^']*\\[ds.])", r"\1r'", text)
         compile(text, dest, 'exec')
     elif src.startswith(('doc/', 'conf/ufw')):
         text = re.sub(r'\bufw\b(?!-(?:user|before|after|log|track|reject|skip))', 'flamewall', text)

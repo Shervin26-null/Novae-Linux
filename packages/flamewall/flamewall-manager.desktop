@@ -6,6 +6,6 @@ Comment=Review and manage inbound and outbound network rules
 Exec=flamewall-manager
 Icon=flamewall-manager
 Terminal=false
-Categories=System;Settings;Security;
+Categories=Settings;Security;
 Keywords=Network;Security;Firewall;UFW;Ports;Flamewall;
 StartupNotify=true

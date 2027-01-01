@@ -135,6 +135,20 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+      - name: Build and verify Flamewall and its Qt manager
+        run: |
+          docker run --rm --cap-add=NET_ADMIN --network bridge \
+            -v "$GITHUB_WORKSPACE:/work" -w /work \
+            archlinux:latest bash ./scripts/build-flamewall.sh
+
+      - name: Save Flamewall package
+        uses: actions/upload-artifact@v7
+        with:
+          name: flamewall-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/flamewall-package/
+          if-no-files-found: error
+          compression-level: 0
+
       - name: Restore pacman and Archiso downloads
         id: pacman_restore
         uses: actions/cache/restore@v6
