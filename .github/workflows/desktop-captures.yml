@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/desktop-captures.yml
       - scripts/capture-session.sh
+      - scripts/capture-plasma-waymux.sh
       - scripts/capture-gnome.js
 permissions:
   contents: read
@@ -24,18 +25,18 @@ jobs:
         run: |
           mkdir -p frames
           if [[ "${{ matrix.session }}" == plasma ]]; then
-            ls -la /dev/dri/ || true
-            if ! compgen -G '/dev/dri/renderD*' >/dev/null; then
-              echo "::error::No DRM render device available for KWin."
-              exit 1
-            fi
+            docker run --rm --pull=always --shm-size=1g \
+              -v "$GITHUB_WORKSPACE:/src:ro" \
+              -v "$GITHUB_WORKSPACE/frames:/frames" \
+              --entrypoint bash \
+              ghcr.io/waymux/waymux-ci-plasma:latest \
+              /src/scripts/capture-plasma-waymux.sh
+          else
+            docker run --rm --shm-size=1g \
+              -v "$GITHUB_WORKSPACE:/src:ro" \
+              -v "$GITHUB_WORKSPACE/frames:/frames" -w /src \
+              archlinux:latest bash scripts/capture-session.sh "${{ matrix.session }}"
           fi
-          docker_args=()
-          if [[ -d /dev/dri ]]; then docker_args+=(--device /dev/dri); fi
-          docker run --rm --shm-size=1g "${docker_args[@]}" \
-            -v "$GITHUB_WORKSPACE:/src:ro" \
-            -v "$GITHUB_WORKSPACE/frames:/frames" -w /src \
-            archlinux:latest bash scripts/capture-session.sh "${{ matrix.session }}"
           test -s frames/desktop.png
           test "$(stat -c %s frames/desktop.png)" -gt 80000
           if grep -Eq "error loading system (dark|light) theme|Error loading (dark|light) theme:" frames/cosmic-*.log 2>/dev/null; then exit 1; fi
