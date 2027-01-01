@@ -5,7 +5,7 @@ session=$1
 if ((EUID == 0)); then
     [[ $PWD == /src && -d /frames && -f /.dockerenv ]] || exit 1
     case $session in
-        plasma) extra=(plasma-desktop plasma-workspace dolphin aurorae plasma-nm kwin breeze breeze-icons plasma-integration qt6-wayland tigervnc openbox) ;;
+        plasma) extra=(plasma-desktop plasma-workspace dolphin aurorae plasma-nm kwin breeze breeze-icons plasma-integration qt6-wayland spectacle kscreen) ;;
         gnome) extra=(gnome-shell gnome-shell-extensions gnome-session mutter-devkit nautilus gnome-control-center gnome-settings-daemon) ;;
         cosmic) extra=(cosmic-session cosmic-theme-bundles cosmic-terminal cosmic-text-editor) ;;
         xfce) extra=(tigervnc xfce4-session xfce4-settings xfwm4 xfce4-panel xfdesktop thunar xfce4-terminal) ;;
@@ -67,7 +67,7 @@ mkdir -p "$HOME"/{Desktop,Documents,Downloads,Music,Pictures,Projects,Videos}
 cd "$HOME"
 exec > >(tee /frames/session.log) 2>&1
 start() { "$@" >"/frames/$(basename "$1").log" 2>&1 & }
-if [[ $session == openbox || $session == xfce || $session == plasma ]]; then
+if [[ $session == openbox || $session == xfce ]]; then
     # Keep one virtual 16:9 connector. Xvfb 26 can advertise a 1280x1024
     # CRTC for a 1600x900 framebuffer. Disable all remote display listeners.
     export DISPLAY=:90 XDG_SESSION_TYPE=x11
@@ -169,46 +169,40 @@ case $session in
     plasma)
         export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6
         export QT_QUICK_BACKEND=software QT_FORCE_STDERR_LOGGING=1
-        unset WAYLAND_DISPLAY SWAYSOCK KWIN_COMPOSE QT_QPA_PLATFORMTHEME
-        capture() { scrot "/frames/$1.png"; }
-        start kwin_wayland --x11-display "$DISPLAY" --socket wayland-kde --width 1600 --height 900
+        # KWin's X11 output requires DRI3. Use a Wayland host which accepts
+        # shared-memory buffers on runners without a GPU.
+        unset DISPLAY QT_QPA_PLATFORMTHEME
+        export KWIN_COMPOSE=Q QT_QPA_PLATFORM=wayland
+        start kwin_wayland --wayland-display "$parent" --socket wayland-kde --width 1600 --height 900
         compositor=$!
-        for n in {1..80}; do
+        for n in {1..100}; do
             [[ -S $XDG_RUNTIME_DIR/wayland-kde ]] && break
-            kill -0 "$compositor" 2>/dev/null || break
+            kill -0 "$compositor" 2>/dev/null || { cat /frames/kwin_wayland.log; exit 1; }
             sleep .1
         done
-        export WAYLAND_DISPLAY=wayland-kde QT_QPA_PLATFORM=wayland
-        launch_plasma() {
-            dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR QT_QPA_PLATFORM KDE_FULL_SESSION KDE_SESSION_VERSION QT_QUICK_BACKEND
-            start plasmashell
-            shell_pid=$!
-            for n in {1..16}; do
-                sleep 1
-                kill -0 "$shell_pid" 2>/dev/null || return 1
-                if timeout 3 plasma-apply-wallpaperimage /usr/share/backgrounds/novae/novae-wallpaper.png; then
-                    sleep 3
-                    capture panel
-                    [[ $(stat -c %s /frames/panel.png) -gt 80000 ]] && return 0
-                    rm -f /frames/panel.png
-                fi
-            done
-            return 1
-        }
-        if ! kill -0 "$compositor" 2>/dev/null || ! launch_plasma; then
-            # Keep the actual Plasma shell, panel and wallpaper on a plain X11
-            # display when nested KWin cannot render without a GPU.
-            if [[ -n ${shell_pid:-} ]]; then
-                kill "$shell_pid" 2>/dev/null || true
-                mv /frames/plasmashell.log /frames/plasmashell-wayland.log
-            fi
-            kill "$compositor" 2>/dev/null || true
-            wait "$compositor" || true
-            export WAYLAND_DISPLAY='' XDG_SESSION_TYPE=x11 QT_QPA_PLATFORM=xcb
-            start openbox
+        export WAYLAND_DISPLAY=wayland-kde
+        dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR QT_QPA_PLATFORM KDE_FULL_SESSION KDE_SESSION_VERSION QT_QUICK_BACKEND
+        kbuildsycoca6 --noincremental || true
+        start plasmashell
+        shell_pid=$!
+        for n in {1..12}; do
             sleep 1
-            launch_plasma || { tail -n 25 /frames/plasmashell.log; exit 1; }
-        fi
+            kill -0 "$shell_pid" || { cat /frames/plasmashell.log; exit 1; }
+            if timeout 4 plasma-apply-wallpaperimage /usr/share/backgrounds/novae/novae-wallpaper.png; then break; fi
+        done
+        sleep 4
+        kscreen-doctor -o || true
+        swaymsg -t get_tree > /frames/tree.log
+        swaymsg '[app_id=".*"] fullscreen enable' || true
+        capture() {
+            local png="/frames/$1.png"
+            WAYLAND_DISPLAY="$parent" grim "$png"
+            if [[ $(stat -c %s "$png") -lt 80000 ]]; then
+                mv "$png" "/frames/host-$1.png"
+                timeout 12 spectacle -b -n -f -o "$png" || true
+            fi
+        }
+        capture panel
         start dolphin "$HOME"
         ;;
     cosmic)
