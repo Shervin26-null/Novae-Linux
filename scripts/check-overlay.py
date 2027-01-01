@@ -149,7 +149,18 @@ check(config(brand/"usr/share/novae/plasma-defaults/kdeglobals")["General"]["Col
 check(not any((brand/"etc/skel/.config"/name).exists() for name in ("kdeglobals", "plasmarc", "kwinrc")),
       "KDE-only defaults must not be copied to every desktop's skeleton")
 workflow = yaml.load(Path(".github/workflows/build-iso.yml").read_text(), Loader=yaml.BaseLoader)
-check(workflow["jobs"]["build"]["needs"] == "kernel", "kernel job must precede ISO")
+check({"kernel", "flamewall", "sessions"} <= set(workflow["jobs"]["build"]["needs"]),
+      "kernel, Flamewall and desktop checks must precede the ISO")
+firewall_download, = [s["with"] for s in workflow["jobs"]["build"]["steps"]
+                      if "download-artifact" in s.get("uses", "")
+                      and s["with"].get("path") == "work/flamewall-package"]
+check(firewall_download.get("artifact-ids") == "${{ needs.flamewall.outputs.artifact }}"
+      and firewall_download.get("merge-multiple") == "true"
+      and workflow["jobs"]["flamewall"]["outputs"]["artifact"] == "${{ steps.upload.outputs.artifact-id }}",
+      "Flamewall must use the exact verified package from the current workflow")
+for standalone in ("drivers", "devtools"):
+    app = yaml.load(Path(f".github/workflows/{standalone}.yml").read_text(), Loader=yaml.BaseLoader)
+    check("work/kernel-build" not in str(app["jobs"]), f"{standalone} must not modify the kernel cache")
 for step in (s for job in workflow["jobs"].values() for s in job["steps"]):
     if "run" in step:
         subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)

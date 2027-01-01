@@ -201,7 +201,9 @@ class KernelTests(unittest.TestCase):
         workflow = yaml.load((ROOT / ".github/workflows/build-iso.yml").read_text(), Loader=yaml.BaseLoader)
         jobs = workflow["jobs"]
         upload, = [s for s in jobs["kernel"]["steps"] if "upload-artifact" in s.get("uses", "")]
-        download, = [s for s in jobs["build"]["steps"] if "download-artifact" in s.get("uses", "")]
+        download, = [s for s in jobs["build"]["steps"]
+                     if "download-artifact" in s.get("uses", "")
+                     and s["with"].get("path") == "work/kernel-packages"]
         self.assertEqual(upload["with"]["name"], download["with"]["name"])
         self.assertEqual(upload["with"]["path"].rstrip("/"), download["with"]["path"])
         self.assertIn("kernel/check-bundle.sh", (ROOT / "scripts/ci-build.sh").read_text())

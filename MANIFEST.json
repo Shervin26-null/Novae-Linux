@@ -1,8 +1,8 @@
 [
   {
     "path": ".github/workflows/build-iso.yml",
-    "size": 10997,
-    "sha256": "7e61fe8c0e15070e1ca6205c0e8fdee1adab261024c458cbbb209aa314a7e7c7"
+    "size": 11624,
+    "sha256": "6a10177b1bec0203fb227dac0f285d33675afdb9fe62612b47d5b8858c0d0441"
   },
   {
     "path": ".github/workflows/desktop-captures.yml",
@@ -11,13 +11,13 @@
   },
   {
     "path": ".github/workflows/devtools.yml",
-    "size": 1553,
-    "sha256": "d9751b4d2aeee3dfe439009e9ee3d6a38d13c6f74cf03af71a8d59043df339a6"
+    "size": 1407,
+    "sha256": "10ecbb843f17d48e83f842fbb90d23de8d0a69bd6f209ab88d376b13ba1c7150"
   },
   {
     "path": ".github/workflows/drivers.yml",
-    "size": 984,
-    "sha256": "b3ed4dbe65ae133eecd64ec713572ed7865623914fc98776832937f484eeb921"
+    "size": 838,
+    "sha256": "c60c7480c689c5c6b54c7c4088036c7e39e7fbb69e0c058c62e009b9d0974a2b"
   },
   {
     "path": ".gitignore",
@@ -736,8 +736,8 @@
   },
   {
     "path": "kernel/tests/test_kernel.py",
-    "size": 11292,
-    "sha256": "7857a986171da67f1d16d244b39fa617e676913784586190882944ba32ead7cc"
+    "size": 11386,
+    "sha256": "aa46b6edc3f530a29f3c59da02e6ce9a92ac1f9c8ecba8bdb0c9ae8a1e9e92a9"
   },
   {
     "path": "kitty/NovaeDark.conf",
@@ -2056,8 +2056,8 @@
   },
   {
     "path": "scripts/capture-session.sh",
-    "size": 10264,
-    "sha256": "c0735bbe17cff4b42b8a21d343d23fe856a06a806b408a417401b84589962395"
+    "size": 11313,
+    "sha256": "a1c49354697ebc4d16a4bfd10304c61f2b65a9a9a64e0b93d218549ae082e905"
   },
   {
     "path": "scripts/check-desktops.py",
@@ -2086,8 +2086,8 @@
   },
   {
     "path": "scripts/check-overlay.py",
-    "size": 9772,
-    "sha256": "4060ce18230f55766f277a4b2d106989ca4e95504bf922a0ebafbae4aeb433a6"
+    "size": 10647,
+    "sha256": "868c2e18d0e5143f40a8964dfbc5b3801773090aad83b6f3f3acff943670b81b"
   },
   {
     "path": "scripts/check-sessions.sh",

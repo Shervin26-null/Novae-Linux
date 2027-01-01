@@ -5,11 +5,11 @@ session=$1
 if ((EUID == 0)); then
     [[ $PWD == /src && -d /frames && -f /.dockerenv ]] || exit 1
     case $session in
-        plasma) extra=(plasma-desktop plasma-workspace dolphin aurorae plasma-nm kwin breeze breeze-icons plasma-integration spectacle) ;;
+        plasma) extra=(plasma-desktop plasma-workspace dolphin aurorae plasma-nm kwin breeze breeze-icons plasma-integration tigervnc) ;;
         gnome) extra=(gnome-shell gnome-shell-extensions gnome-session mutter-devkit nautilus gnome-control-center gnome-settings-daemon) ;;
         cosmic) extra=(cosmic-session cosmic-theme-bundles cosmic-terminal cosmic-text-editor) ;;
-        xfce) extra=(xfce4-session xfce4-settings xfwm4 xfce4-panel xfdesktop thunar xfce4-terminal) ;;
-        openbox) extra=(openbox xwallpaper pcmanfm python-pyxdg tint2 dunst rofi picom) ;;
+        xfce) extra=(tigervnc xfce4-session xfce4-settings xfwm4 xfce4-panel xfdesktop thunar xfce4-terminal) ;;
+        openbox) extra=(tigervnc openbox xwallpaper pcmanfm python-pyxdg tint2 dunst rofi picom) ;;
         sway) extra=(waybar wofi swaybg swayidle swaylock foot mako thunar) ;;
         *) exit 2 ;;
     esac
@@ -67,21 +67,30 @@ mkdir -p "$HOME"/{Desktop,Documents,Downloads,Music,Pictures,Projects,Videos}
 cd "$HOME"
 exec > >(tee /frames/session.log) 2>&1
 start() { "$@" >"/frames/$(basename "$1").log" 2>&1 & }
-if [[ $session == openbox || $session == xfce ]]; then
+if [[ $session == openbox || $session == xfce || $session == plasma ]]; then
+    # Keep one virtual 16:9 connector. Xvfb 26 can advertise a 1280x1024
+    # CRTC for a 1600x900 framebuffer. Disable all remote display listeners.
     export DISPLAY=:90 XDG_SESSION_TYPE=x11
-    start Xvfb "$DISPLAY" -screen 0 1600x900x24 -nolisten tcp -noreset
-    for n in {1..50}; do xdpyinfo >/dev/null 2>&1 && break; sleep .1; done
+    start Xvnc "$DISPLAY" -geometry 1600x900 -depth 24 -rfbport -1 -localhost -nolisten tcp -noreset
+    for n in {1..60}; do xdpyinfo >/dev/null 2>&1 && break; sleep .1; done
+    xdpyinfo >/dev/null || { cat /frames/Xvnc.log; exit 1; }
     xrandr --query
-    xrandr --output screen --mode 1600x900 || xrandr --fb 1600x900 || true
+fi
+if [[ $session == openbox || $session == xfce ]]; then
     if [[ $session == openbox ]]; then
-        # The Xvfb display has no physical vblank source.
+        # The virtual display has no physical vblank source.
         sed -i 's/vsync = true/vsync = false/' "$XDG_CONFIG_HOME/openbox/picom.conf"
         start openbox-session
         sleep 4
-        xrandr --output screen --mode 1600x900 || true
         "$XDG_CONFIG_HOME/openbox/novae-wallpaper"
+        xprop -root _XROOTPMAP_ID || true
         sleep 1
         scrot /frames/panel.png
+        if [[ $(stat -c %s /frames/panel.png) -lt 80000 ]]; then
+            # A headless server with no active output must use the X root.
+            xwallpaper --no-randr --zoom /usr/share/backgrounds/novae/novae-wallpaper.png
+            sleep 1
+        fi
         start pcmanfm "$HOME"
         sleep 3
         scrot /frames/files.png
@@ -92,7 +101,6 @@ if [[ $session == openbox || $session == xfce ]]; then
         sleep 1
         start xfsettingsd --no-daemon
         sleep 1
-        xrandr --output screen --mode 1600x900 || true
         start xfdesktop
         if [[ -f /etc/xdg/xfce4/panel/default.xml ]]; then
             install -Dm644 /etc/xdg/xfce4/panel/default.xml "$XDG_CONFIG_HOME/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
@@ -111,7 +119,13 @@ if [[ $session == openbox || $session == xfce ]]; then
     sleep 4
     xwininfo -root -tree | head -55 || true
     scrot /frames/desktop.png
-    if [[ $session == openbox ]]; then xdotool key Escape; fi
+    if [[ $session == openbox ]]; then
+        xdotool key Escape
+        start flamewall-manager
+        sleep 2
+        scrot /frames/flamewall.png
+        pkill -x -f '^flamewall-manager$' || true
+    fi
     start novae-welcome
     sleep 3
     scrot /frames/welcome.png
@@ -155,15 +169,20 @@ case $session in
     plasma)
         export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 QT_QPA_PLATFORM=wayland
         export QT_QUICK_BACKEND=software KWIN_COMPOSE=Q QT_QPA_PLATFORMTHEME=kde
-        start kwin_wayland --virtual --socket wayland-kde --width 1600 --height 900
+        export QT_LOGGING_RULES="kwin*.info=true;kwin*.warning=true"
+        if kwin_wayland --help | grep -q -- '--x11-display'; then
+            start kwin_wayland --x11-display "$DISPLAY" --socket wayland-kde --width 1600 --height 900
+            capture() { scrot "/frames/$1.png"; }
+        else
+            start kwin_wayland --wayland-display "$parent" --socket wayland-kde --width 1600 --height 900
+        fi
         child
-        capture() {
-            timeout 18s spectacle --background --nonotify --fullscreen --output "/frames/$1.png"
-        }
+        dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR QT_QPA_PLATFORM KDE_FULL_SESSION KDE_SESSION_VERSION QT_QUICK_BACKEND
         start plasmashell
         sleep 7
         plasma-apply-wallpaperimage /usr/share/backgrounds/novae/novae-wallpaper-dark.webp || true
         sleep 2
+        xwininfo -root -tree | head -15 || true
         capture panel
         start dolphin "$HOME"
         ;;
