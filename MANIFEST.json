@@ -2056,8 +2056,8 @@
   },
   {
     "path": "scripts/capture-session.sh",
-    "size": 11357,
-    "sha256": "146d9bf627d1ea3e2a427ce1f25175a447929667fa23100d22c1a31ed465effd"
+    "size": 12479,
+    "sha256": "d1f0d89f0a912b6617999fae66a3519f31837d6b60ecc3d49784a7792cd0fb03"
   },
   {
     "path": "scripts/check-desktops.py",
