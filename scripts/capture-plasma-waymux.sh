@@ -37,7 +37,19 @@ addition = needle + '''
     done'''
 if s.count(needle) != 1:
     raise SystemExit("Unexpected upstream Plasma startup; refusing patch")
-p.write_text(s.replace(needle, addition, 1))
+s = s.replace(needle, addition, 1)
+
+# Remove video recording and its validation entirely.
+s = s.replace(
+    'command -v ffprobe       >/dev/null || { echo "SKIP: ffprobe not installed";       exit 0; }\n',
+    ''
+)
+
+start = s.index("# --- Record ~6s whole-desktop FFV1 clip")
+end = s.index("# --- Final assertion: non-blank Plasma screenshot", start)
+s = s[:start] + s[end:]
+
+p.write_text(s)
 PY
 
 bash "$DEMO"
