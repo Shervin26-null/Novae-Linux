@@ -67,10 +67,11 @@ def cosmic(root, mode):
             return (Path(f'{source}.{kind}') / version / 'base').read_text()
         theme, builder = part('Theme', 'v2'), part('Builder', 'v2')
         background = part('Background', 'v1')
-        accent = colors['highlight'].upper()
+        # The builder accepts hex, but Theme.window_hint is an Option<Srgb>.
+        # Preserve its native None so cosmic-comp follows the active accent.
         overrides = dict(bg_color='bg', primary_container_bg='panel',
                          secondary_container_bg='card', neutral_tint='edge',
-                         text_tint='fg', accent='highlight', window_hint='highlight')
+                         text_tint='fg', accent='highlight')
         for field, role in overrides.items():
             value = colors[role].upper() + 'FF'
             builder = re.sub(rf'^    {field}: .+,$', f'    {field}: Some("{value}"),', builder, flags=re.M)
@@ -81,7 +82,6 @@ def cosmic(root, mode):
             if not match:
                 raise ValueError(f'Unsupported COSMIC theme field {field}')
             theme = theme.replace(match[1], colors[role].upper())
-        theme = re.sub(r'^    window_hint: .+,$', f'    window_hint: Some("{accent}FF"),', theme, flags=re.M)
         wallpaper = f'/usr/share/backgrounds/novae/novae-wallpaper-{variant}.webp'
         background, count = re.subn(r'source: Path\("[^"]*"\)', f'source: Path("{wallpaper}")', background)
         if count != 1:

@@ -22,6 +22,11 @@ for desktop in openbox sway cosmic; do
     done
 done
 grep -qx true "$HOME/cosmic/cosmic/com.system76.CosmicTheme.Mode/v1/is_dark"
+for variant in Dark Light; do
+    theme="$HOME/cosmic/cosmic/com.system76.CosmicTheme.$variant/v2"
+    grep -qx None "$theme/window_hint"
+    grep -qx "\"Novae$variant\"" "$theme/name"
+done
 export XDG_CONFIG_HOME="$HOME/sway"
 sway-headless --validate --config "$XDG_CONFIG_HOME/sway/config"
 export XDG_CONFIG_HOME="$HOME/openbox" DISPLAY=:92

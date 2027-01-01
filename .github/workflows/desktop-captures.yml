@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/desktop-captures.yml
       - scripts/capture-session.sh
+      - scripts/capture-gnome.js
 permissions:
   contents: read
 jobs:
@@ -25,6 +26,10 @@ jobs:
           docker run --rm --shm-size=1g -v "$GITHUB_WORKSPACE:/src:ro" \
             -v "$GITHUB_WORKSPACE/frames:/frames" -w /src \
             archlinux:latest bash scripts/capture-session.sh "${{ matrix.session }}"
+          # An empty compositor frame is never a successful capture.
+          test -s frames/desktop.png
+          test "$(stat -c %s frames/desktop.png)" -gt 80000
+          if grep -Eq "error loading system (dark|light) theme|Error loading (dark|light) theme:" frames/cosmic-*.log 2>/dev/null; then exit 1; fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:

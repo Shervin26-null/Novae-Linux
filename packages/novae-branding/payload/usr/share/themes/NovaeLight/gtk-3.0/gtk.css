@@ -1,3 +1,4 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
 @define-color theme_bg_color #f7f7fc;
 @define-color theme_fg_color #201a35;
 @define-color theme_base_color #ffffff;
@@ -23,3 +24,6 @@
 button, entry, spinbutton, dropdown, combobox, popover, menu, .background { border-radius: 8px; }
 button:checked, button.suggested-action { background-color: #6131bc; color: #fff; }
 selection { background-color: #6131bc; color: #fff; }
+.background, menubar, toolbar, headerbar, menu, .sidebar { background-image: none; background-color: @theme_bg_color; color: @theme_fg_color; }
+.view, entry { background-color: @theme_base_color; color: @theme_text_color; }
+.view:selected, row:selected, menuitem:hover { background-color: @theme_selected_bg_color; color: @theme_selected_fg_color; }

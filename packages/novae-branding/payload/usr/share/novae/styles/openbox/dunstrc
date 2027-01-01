@@ -3,7 +3,7 @@
     follow = mouse
     width = 340
     origin = top-right
-    offset = 16x16
+    offset = (16, 16)
     font = Noto Sans 10
     padding = 16
     horizontal_padding = 16

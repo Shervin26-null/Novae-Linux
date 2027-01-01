@@ -5,8 +5,8 @@ session=$1
 if ((EUID == 0)); then
     [[ $PWD == /src && -d /frames && -f /.dockerenv ]] || exit 1
     case $session in
-        plasma) extra=(plasma-desktop plasma-workspace dolphin aurorae plasma-nm kwin) ;;
-        gnome) extra=(gnome-shell gnome-shell-extensions mutter-devkit nautilus gnome-control-center gnome-settings-daemon) ;;
+        plasma) extra=(plasma-desktop plasma-workspace dolphin aurorae plasma-nm kwin breeze breeze-icons plasma-integration spectacle) ;;
+        gnome) extra=(gnome-shell gnome-shell-extensions gnome-session mutter-devkit nautilus gnome-control-center gnome-settings-daemon) ;;
         cosmic) extra=(cosmic-session cosmic-theme-bundles cosmic-terminal cosmic-text-editor) ;;
         xfce) extra=(xfce4-session xfce4-settings xfwm4 xfce4-panel xfdesktop thunar xfce4-terminal) ;;
         openbox) extra=(openbox xwallpaper pcmanfm python-pyxdg tint2 dunst rofi picom) ;;
@@ -16,11 +16,16 @@ if ((EUID == 0)); then
     pacman -Syu --noconfirm --needed --noprogressbar "${extra[@]}" python imagemagick \
         dbus dbus-glib ttf-dejavu noto-fonts adwaita-icon-theme kitty qt6ct qt6-base qt6-svg \
         qt6-imageformats gcc make pkgconf mesa vulkan-swrast xorg-server-xvfb xorg-xdpyinfo \
-        xorg-xprop xorg-xrandr xorg-xwayland xorg-xwininfo xdotool scrot grim sway webp-pixbuf-loader
+        xorg-xprop xorg-xrandr xorg-xwayland xorg-xwininfo xdotool scrot grim sway swaybg webp-pixbuf-loader polkit-gnome network-manager-applet
     dbus-uuidgen --ensure
     mkdir -p /run/dbus
     dbus-daemon --system --fork
+    # A container without logind has no seats. Let GNOME use its native
+    # non-systemd session backend instead of requesting a nonexistent seat.
+    rmdir /run/systemd/seats 2>/dev/null || true
     useradd -m novae
+    sed -i 's/^#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+    locale-gen
     chown novae:novae /frames
     cp -a packages/novae-branding/payload/usr/. /usr/
     install -m755 /usr/bin/sway /usr/local/bin/sway-headless
@@ -30,6 +35,13 @@ if ((EUID == 0)); then
     done
     cp -a packages/novae-welcome /tmp/welcome
     make -s -C /tmp/welcome -j2 install
+    if [[ $session == openbox ]]; then
+        cp -a packages/flamewall /tmp/flamewall
+        make -s -C /tmp/flamewall -j2
+        install -Dm755 /tmp/flamewall/flamewall-manager /usr/bin/flamewall-manager
+        install -Dm644 /tmp/flamewall/flamewall-manager.desktop /usr/share/applications/flamewall-manager.desktop
+        install -Dm644 /tmp/flamewall/flamewall-manager.svg /usr/share/icons/hicolor/scalable/apps/flamewall-manager.svg
+    fi
     for mode in dark light; do
         output=novae-wallpaper.png
         if [[ $mode == light ]]; then output=novae-wallpaper-light.png; fi
@@ -39,8 +51,8 @@ if ((EUID == 0)); then
     exec runuser -u novae -- dbus-run-session -- bash "$0" "$session"
 fi
 
-export HOME=/home/novae XDG_RUNTIME_DIR=/home/novae/run XDG_CONFIG_HOME=/home/novae/.config
-export LANG=C.UTF-8 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe NO_AT_BRIDGE=1
+export HOME=/home/novae XDG_RUNTIME_DIR=/home/novae/.runtime XDG_CONFIG_HOME=/home/novae/.config
+export LANG=en_US.UTF-8 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe NO_AT_BRIDGE=1
 export XDG_CURRENT_DESKTOP=$session NOVAE_COLOR_SCHEME=dark
 install -d -m700 "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME/Novae"
 cp -a packages/novae-branding/payload/etc/skel/.config/. "$XDG_CONFIG_HOME/"
@@ -57,11 +69,19 @@ exec > >(tee /frames/session.log) 2>&1
 start() { "$@" >"/frames/$(basename "$1").log" 2>&1 & }
 if [[ $session == openbox || $session == xfce ]]; then
     export DISPLAY=:90 XDG_SESSION_TYPE=x11
-    start Xvfb "$DISPLAY" -screen 0 1600x900x24 -nolisten tcp
+    start Xvfb "$DISPLAY" -screen 0 1600x900x24 -nolisten tcp -noreset
     for n in {1..50}; do xdpyinfo >/dev/null 2>&1 && break; sleep .1; done
+    xrandr --query
+    xrandr --output screen --mode 1600x900 || xrandr --fb 1600x900 || true
     if [[ $session == openbox ]]; then
+        # The Xvfb display has no physical vblank source.
+        sed -i 's/vsync = true/vsync = false/' "$XDG_CONFIG_HOME/openbox/picom.conf"
         start openbox-session
         sleep 4
+        xrandr --output screen --mode 1600x900 || true
+        "$XDG_CONFIG_HOME/openbox/novae-wallpaper"
+        sleep 1
+        scrot /frames/panel.png
         start pcmanfm "$HOME"
         sleep 3
         scrot /frames/files.png
@@ -69,7 +89,10 @@ if [[ $session == openbox || $session == xfce ]]; then
     else
         export XDG_CURRENT_DESKTOP=XFCE
         start xfwm4 --compositor=off
+        sleep 1
         start xfsettingsd --no-daemon
+        sleep 1
+        xrandr --output screen --mode 1600x900 || true
         start xfdesktop
         if [[ -f /etc/xdg/xfce4/panel/default.xml ]]; then
             install -Dm644 /etc/xdg/xfce4/panel/default.xml "$XDG_CONFIG_HOME/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
@@ -77,16 +100,26 @@ if [[ $session == openbox || $session == xfce ]]; then
         start xfce4-panel
         sleep 5
         novae-theme dark
+        xfconf-query -c xfce4-desktop -lv
+        sleep 2
+        scrot /frames/panel.png
         start thunar "$HOME"
+        sleep 2
+        window=$(xdotool search --onlyvisible --class Thunar | tail -1)
+        if [[ -n $window ]]; then xdotool windowmove "$window" 320 162; fi
     fi
     sleep 4
     xwininfo -root -tree | head -55 || true
     scrot /frames/desktop.png
+    if [[ $session == openbox ]]; then xdotool key Escape; fi
+    start novae-welcome
+    sleep 3
+    scrot /frames/welcome.png
     exit 0
 fi
 export XDG_SESSION_TYPE=wayland
-printf 'output * mode 1600x900\ndefault_border none\nfor_window [app_id=".*"] fullscreen enable\n' >host.conf
-config=$HOME/host.conf
+printf 'output * mode 1600x900\ndefault_border none\nfor_window [app_id=".*"] fullscreen enable\n' >.host.conf
+config=$HOME/.host.conf
 if [[ $session == sway ]]; then config="$XDG_CONFIG_HOME/sway/config"; fi
 start env WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 sway-headless -c "$config"
 sleep 3
@@ -107,6 +140,11 @@ child() {
 }
 case $session in
     sway)
+        capture panel
+        start wofi --show drun --allow-images --style "$HOME/.config/novae/wofi.css"
+        sleep 2
+        capture launcher
+        pkill -x wofi || true
         start thunar "$HOME"
         sleep 2
         start foot
@@ -116,8 +154,12 @@ case $session in
         ;;
     plasma)
         export XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 QT_QPA_PLATFORM=wayland
-        start kwin_wayland --wayland-display "$parent" --socket wayland-kde --width 1600 --height 900
+        export QT_QUICK_BACKEND=software KWIN_COMPOSE=Q QT_QPA_PLATFORMTHEME=kde
+        start kwin_wayland --virtual --socket wayland-kde --width 1600 --height 900
         child
+        capture() {
+            timeout 18s spectacle --background --nonotify --fullscreen --output "/frames/$1.png"
+        }
         start plasmashell
         sleep 7
         plasma-apply-wallpaperimage /usr/share/backgrounds/novae/novae-wallpaper-dark.webp || true
@@ -129,6 +171,7 @@ case $session in
         export XDG_CURRENT_DESKTOP=COSMIC COSMIC_BACKEND=winit
         start cosmic-comp
         child
+        start cosmic-notifications
         start cosmic-bg
         start cosmic-panel
         sleep 6
@@ -140,8 +183,29 @@ case $session in
         gsettings set org.gnome.desktop.interface color-scheme prefer-dark
         gsettings set org.gnome.desktop.background picture-uri-dark file:///usr/share/backgrounds/novae/novae-wallpaper-dark.webp
         gsettings set org.gnome.desktop.background picture-uri file:///usr/share/backgrounds/novae/novae-wallpaper-dark.webp
-        start gnome-shell --devkit --wayland-display wayland-novae
+        # Shell's native screenshot API captures the entire virtual monitor.
+        # This temporary extension exists only in this container's fresh home.
+        ext="$HOME/.local/share/gnome-shell/extensions/capture@novae.test"
+        mkdir -p "$ext"
+        major=$(gnome-shell --version | awk '{print int($NF)}')
+        printf '{"uuid":"capture@novae.test","name":"Capture","description":"CI capture","shell-version":["%s"]}\n' "$major" >"$ext/metadata.json"
+        cp /src/scripts/capture-gnome.js "$ext/extension.js"
+        gsettings set org.gnome.shell enabled-extensions "['capture@novae.test', 'user-theme@gnome-shell-extensions.gcampax.github.com']"
+        gsettings set org.gnome.shell.extensions.user-theme name NovaeDark || true
+        gsettings set org.gnome.shell welcome-dialog-last-shown-version "99.0" || true
+        dbus-update-activation-environment GSETTINGS_BACKEND XDG_CURRENT_DESKTOP XDG_RUNTIME_DIR
+        start gnome-shell --headless --virtual-monitor 1600x900 --wayland-display wayland-novae
         child
+        dbus-update-activation-environment WAYLAND_DISPLAY
+        capture() {
+            touch "/frames/$1.request"
+            for n in {1..50}; do
+                [[ ! -e /frames/$1.request && -s /frames/$1.png ]] && return 0
+                sleep .2
+            done
+            tail -40 /frames/gnome-shell.log
+            return 1
+        }
         sleep 8
         capture overview
         start nautilus "$HOME"
@@ -149,7 +213,7 @@ case $session in
 esac
 sleep 5
 capture desktop
-swaymsg -t get_tree | head -60 || true
+swaymsg -t get_tree > /frames/tree.log || true
 start novae-welcome
 sleep 3
 capture welcome

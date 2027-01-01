@@ -41,7 +41,18 @@ case "$desktop" in
     ;;
   xfce)
     xfconf-query -c xsettings -p /Net/ThemeName --create -t string -s "$theme"
+    # xfdesktop creates last-image lazily. Seed each connected output on
+    # first login even if its only property so far is image-style.
+    wallpaper=/usr/share/backgrounds/novae/novae-wallpaper.png
+    if [[ $mode == light ]]; then wallpaper=/usr/share/backgrounds/novae/novae-wallpaper-light.png; fi
     found=false
+    if command -v xrandr >/dev/null; then
+      while read -r output status _; do
+        [[ $status == connected ]] || continue
+        xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$output/workspace0/last-image" --create -t string -s "$wallpaper"
+        found=true
+      done < <(xrandr --query)
+    fi
     while IFS= read -r property; do
       if [[ $property == */last-image || $property == */image-path ]]; then
         xfconf-query -c xfce4-desktop -p "$property" -s "$wallpaper"
@@ -51,6 +62,7 @@ case "$desktop" in
     if [[ $found == false ]]; then
       xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image --create -t string -s "$wallpaper"
     fi
+    xfdesktop --reload || true
     ;;
   sway)
     if [[ -n ${SWAYSOCK:-} ]]; then
